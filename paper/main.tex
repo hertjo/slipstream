@@ -20,7 +20,8 @@ distribution exactly that of the target. The saving depends on how often the two
 from data that erodes when the traffic moves away from that data. Yet every verification pass computes the
 target's next-token distribution at every drafted position, which is exactly the supervision the draft lacks.
 We derive the guarantees that make speculative decoding exact on chains and trees, characterise when it pays
-off, and train a draft head online on the by-products of verification.
+off, and train a draft head online on the by-products of verification, measuring what earlier online drafting
+left open: how a tree-drafting head recovers, what it forgets, and what learning costs on the serving GPU.
 \pending{one sentence of results.}
 \end{noteabstract}
 
@@ -155,6 +156,17 @@ We train with the divergence and test total variation as a fine-tuning loss.
 % ------------------------------------------------------------------------------------------------------------
 \section{Learning from verification}\label{sec:online}
 
+Training the draft on served traffic is not new. Online speculative decoding~\cite{liu2024} distils a separate
+small draft on the queries it serves, shows acceptance recovering after a change of domain, and argues that the
+idle compute of memory-bound serving pays for the updates; a production system reports a 20\% higher median
+acceptance from training drafts on live hidden states on dedicated training nodes~\cite{baseten2026}. Three
+questions stay open, and they are what this note measures. The draft: a head that reads the target's features
+and drafts trees, where earlier work adapts a separate model drafting chains. Forgetting: earlier work releases
+its buffer after each update and judges forgetting from one figure; here it is the other side of a trade-off
+with recovery (\cref{prop:tradeoff}), measured with and without replay. Cost: updates run on the serving GPU
+between decoding steps and are priced in tokens per second, not estimated in floating-point operations. We also
+train on total variation, the quantity acceptance depends on, which earlier online work did not compare.
+
 Verifying a tree of $N$ nodes yields $N$ training pairs for free: the target's features at each node and
 $\pt(\cdot \given h_v)$, at rejected nodes as much as at accepted ones. The pairs are on-policy, drawn at the
 contexts the draft itself proposes, and we keep the target's top-$K$ probabilities rather than all
@@ -192,8 +204,8 @@ model and the head on chains, static and dynamic trees; MT-Bench, HumanEval, GSM
 Qwen3-8B on one H100. E2 ablations, E3 speedup against batch size.}
 
 \head{Drift.} \pending{E4: $\tau$ per request over a stream moving from chat to code to medical questions, for a
-frozen head, online updates and online updates with replay; recovery time and forgetting. E5: the cost of
-updating.}
+frozen head, online updates and online updates with replay, against a separate draft model distilled online
+as in~\cite{liu2024}; recovery time and forgetting. E5: the cost of updating on the serving GPU.}
 
 \begin{figure}[h]
   \begin{minipage}[t]{0.49\linewidth}\figslot{figures/e1.pdf}{3.6cm}\end{minipage}\hfill
@@ -220,6 +232,10 @@ verification. \emph{ASPLOS}, 2024.
 \bibitem{li2024}
 Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE: speculative sampling requires rethinking feature uncertainty.
 \emph{ICML}, 2024.
+\bibitem{liu2024}
+X.~Liu et al. Online speculative decoding. \emph{ICML}, 2024.
+\bibitem{baseten2026}
+Baseten. Live draft model training for speculative decoding. Engineering blog, June 2026.
 \end{thebibliography}
 \endgroup
 
