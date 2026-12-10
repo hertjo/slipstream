@@ -606,28 +606,7 @@ def fig_drift():
     raise NotImplementedError("drawn once E4 has run: Axes + series per policy + vref per phase change")
 
 
-def fig_style():
-    """A specimen of the plot helpers on synthetic curves, to keep the result figures' look in sight."""
-    def draw():
-        legend_top([(n, c) for n, c in METHODS], 250, 14)
-        rng = np.random.default_rng(0)
-        xs = np.array([1, 2, 4, 8, 16])
-        for j, (title, base) in enumerate([("MT-Bench", 3.1), ("HumanEval", 3.6)]):
-            ax = Axes(48 + j * 230, 34, 180, 110, (0, 17), (0.5, 3.5), [1, 2, 4, 8, 16], [1, 2, 3],
-                      xlabel=r"\textrm{batch size}", ylabel=r"\textrm{speedup}" if j == 0 else None,
-                      title=r"\textrm{" + title + " (synthetic)}")
-            ax.vref(8, text=r"\textrm{crossover}" if j == 1 else None)
-            for m_, (name, color) in enumerate(METHODS):
-                ys = 1 + (base - 1) * (0.55 + 0.15 * m_) * np.exp(-xs / (6 + 2 * m_))
-                pts = (np.repeat(xs, 6) + rng.normal(0, 0.15, 30), np.repeat(ys, 6) + rng.normal(0, 0.12, 30))
-                ax.series(xs, ys, color, scatter=pts)
-        return 180
-
-    write("style", 480, draw)
-
-
-FIGURES = {"method": fig_method, "hero": fig_hero, "style": fig_style, "speedup": fig_speedup,
-           "batch": fig_batch, "drift": fig_drift}
+FIGURES = {"method": fig_method, "hero": fig_hero, "speedup": fig_speedup, "batch": fig_batch, "drift": fig_drift}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
