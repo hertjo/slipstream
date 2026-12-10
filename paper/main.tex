@@ -26,6 +26,45 @@ left open: how a tree-drafting head recovers, what it forgets, and what learning
 \end{noteabstract}
 
 % ------------------------------------------------------------------------------------------------------------
+\section{From next-token prediction to the cost of a token}\label{sec:intro}
+
+A language model does one thing: given a piece of text, it assigns a probability to every possible next token,
+a word or a fragment of one. Everything else is built on that. Since the transformer~\cite{vaswani2017} made
+it practical to learn this from very large corpora, such models are made in stages. Pretraining shows the model
+trillions of tokens and asks it, at every position, for the next one; this is where it picks up grammar, facts
+and the habits of code. Post-training turns the text predictor into something that answers: supervised
+fine-tuning on written demonstrations, then reinforcement learning, first from human preferences and more
+recently from rewards that can be checked, such as passing tests or reaching the right result. Each stage
+changes the weights. None of them changes how the model produces text.
+
+That part is generation, and it is strictly sequential. A reply of a thousand tokens takes a thousand runs of
+the model, each consuming the token the previous run produced. On a GPU every run reads all weights from memory
+to produce a single token, and the arithmetic units sit mostly idle meanwhile (\cref{sec:roofline} puts numbers
+on this). Training is limited by compute; serving one user is limited by memory. For whoever serves a model,
+that waiting is the bill.
+
+The way out is old in computing. Processors have long guessed the outcome of a branch, run ahead on the guess,
+and discarded the work when it was wrong, because being right often enough beats waiting. For language models
+the idea first appeared as blockwise parallel decoding~\cite{stern2018}: extra output heads guess several tokens
+at once, and the model keeps the longest stretch it agrees with. Speculative decoding~\cite{leviathan2023,
+chen2023} made it exact for sampling. A small draft proposes, the large target checks every proposal in one
+pass, and a rejection rule guarantees that the output has exactly the target's distribution. What remains is
+one number: how often draft and target agree. Since then the draft has moved closer to the target, as heads
+that read its hidden states~\cite{cai2024, li2024}, trees of guesses in place of a single line~\cite{miao2024,
+li2024b}, and training that lets the head practise on its own mistakes~\cite{li2025}. Inference engines now ship
+such heads for the models they serve.
+
+A draft is trained once, on a fixed collection of text, and then meets whatever its users send. A head trained
+on chat that receives code or clinical notes agrees less often, and the speedup goes with it, although nothing
+about the target has changed. This is where the note sits. Each verification pass already computes what the
+target would have said at every drafted position, which is precisely the label the draft is missing, so a
+server can keep training its draft on the traffic in front of it without a single extra target pass. Earlier
+work distilled a separate draft model this way~\cite{liu2024}. We ask the same of the heads used today: how fast
+they recover when the traffic moves, what they forget about the traffic they left, and what learning costs on a
+GPU that is also serving. \Cref{sec:roofline,sec:sampling,sec:trees} derive the machinery and its guarantees,
+\cref{sec:head,sec:online} the head and how it learns, and \cref{sec:experiments} the measurements.
+
+% ------------------------------------------------------------------------------------------------------------
 \section{Decoding at batch size one is a memory problem}\label{sec:roofline}
 
 A pass that reads $P$ parameters in bf16 and scores $N$ tokens moves at least $2P$ bytes and performs about
@@ -221,7 +260,13 @@ as in~\cite{liu2024}; recovery time and forgetting. E5: the cost of updating on 
 \begingroup\footnotesize
 \setlength{\bibsep}{1pt}
 \renewcommand{\refname}{\normalsize\spacedlowsmallcaps{References}}
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{vaswani2017}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez, L.~Kaiser, I.~Polosukhin.
+Attention is all you need. \emph{NeurIPS}, 2017.
+\bibitem{stern2018}
+M.~Stern, N.~Shazeer, J.~Uszkoreit. Blockwise parallel decoding for deep autoregressive models.
+\emph{NeurIPS}, 2018.
 \bibitem{leviathan2023}
 Y.~Leviathan, M.~Kalman, Y.~Matias. Fast inference from transformers via speculative decoding. \emph{ICML}, 2023.
 \bibitem{chen2023}
