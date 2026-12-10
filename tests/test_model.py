@@ -24,6 +24,30 @@ def test_prefill_logits_match(small_fp32, reference, tokenizer, dev, prompt):
     assert torch.equal(ours.argmax(-1), ref.argmax(-1))
 
 
+GREEDY_PROMPTS = PROMPTS + [
+    "Write a haiku about rain.", "What is 17 * 23?", "Translate 'good morning' into German.",
+    "Name the capital of Australia.", "Summarise the plot of Hamlet in one sentence.",
+    "import numpy as np\nx = np.arange(10)\n", "What does a beta blocker do?",
+    "Give me a SQL query that counts users per country.", "Why do cats purr?",
+    "Explain gradient descent to a ten-year-old.", "The derivative of sin(x) is",
+    "Write a limerick about a GPU.", "What is the boiling point of water at sea level?",
+    "class Stack:\n    def __init__(self):", "Describe the symptoms of type 2 diabetes.",
+    "How many legs does a spider have?",
+]
+
+
+def test_greedy_generation_matches_reference(small_fp32, reference, tokenizer, dev):
+    from slipstream.decode import generate
+    assert len(GREEDY_PROMPTS) == 20
+    eos = set(reference.generation_config.eos_token_id)
+    for prompt in GREEDY_PROMPTS:
+        ids = tokenizer(prompt, return_tensors="pt").input_ids.to(dev)
+        ours = generate(small_fp32, ids[0], 32, stop=eos).tokens
+        ref = reference.generate(ids, max_new_tokens=32, do_sample=False, top_k=None, top_p=None,
+                                 temperature=None)[0, ids.shape[1]:]
+        assert ours == ref.tolist(), prompt
+
+
 def test_incremental_equals_prefill(small_fp32, tokenizer, dev):
     """Feeding a prompt in pieces through the cache gives the logits of feeding it at once."""
     ids = tokenizer(PROMPTS[2], return_tensors="pt").input_ids.to(dev)
