@@ -1,0 +1,107 @@
+"""Prompts per domain, and responses written by the target itself.
+
+The head has to predict the target, not the people who wrote a dataset, so every training response is the
+target's own continuation. Held-out prompts come from splits that training never reads.
+
+    python -m slipstream.train.data --target Qwen/Qwen3-0.6B --domain chat --n 600 --out data/chat-0.6b.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from pathlib import Path
+
+import torch
+
+os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
+
+
+def prompts(domain: str, split: str, n: int, seed: int = 0) -> list[str]:
+    """n user prompts for a domain. split is "train" or "test"; the two never overlap."""
+    from datasets import load_dataset
+    if domain == "chat":
+        ds = load_dataset("HuggingFaceH4/ultrachat_200k", split="train_sft" if split == "train" else "test_sft")
+        rows = (r["messages"][0]["content"] for r in ds.shuffle(seed=seed))
+    elif domain == "code":
+        if split == "train":
+            ds = load_dataset("ise-uiuc/Magicoder-OSS-Instruct-75K", split="train").shuffle(seed=seed)
+            rows = (r["problem"] for r in ds)
+        else:
+            ds = load_dataset("openai/openai_humaneval", split="test")
+            rows = ("Complete this Python function.\n\n" + r["prompt"] for r in ds)
+    elif domain == "math":
+        ds = load_dataset("openai/gsm8k", "main", split=split).shuffle(seed=seed)
+        rows = (r["question"] for r in ds)
+    elif domain == "medical":
+        ds = load_dataset("GBaker/MedQA-USMLE-4-options", split=split).shuffle(seed=seed)
+        rows = (r["question"] + "\n" + "\n".join(f"{k}. {v}" for k, v in sorted(r["options"].items()))
+                + "\nExplain your reasoning, then give the answer." for r in ds)
+    elif domain == "mtbench":
+        ds = load_dataset("HuggingFaceH4/mt_bench_prompts", split="train")
+        rows = (r["prompt"][0] for r in ds)
+    else:
+        raise ValueError(domain)
+    out = []
+    for text in rows:
+        if 20 <= len(text) <= 2000:            # drop empty and very long prompts
+            out.append(text)
+        if len(out) == n:
+            break
+    return out
+
+
+def chat_ids(tokenizer, prompt: str) -> list[int]:
+    """The prompt in the target's chat template, non-thinking mode."""
+    text = tokenizer.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
+                                         add_generation_prompt=True, enable_thinking=False)
+    return tokenizer(text).input_ids
+
+
+@torch.no_grad()
+def respond(target_id: str, texts: list[str], out: Path, max_new: int, temperature: float, batch: int,
+            device: str) -> None:
+    """Append {"prompt", "response"} token ids to `out`, skipping prompts already there (resumable)."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(target_id, token=False, padding_side="left")
+    model = AutoModelForCausalLM.from_pretrained(target_id, dtype=torch.bfloat16, token=False).to(device).eval()
+    done = sum(1 for _ in out.open()) if out.exists() else 0
+    eos = set(model.generation_config.eos_token_id)
+    t0, made = time.time(), 0
+    with out.open("a") as f:
+        for i in range(done, len(texts), batch):
+            ids = [chat_ids(tok, t) for t in texts[i:i + batch]]
+            enc = tok.pad({"input_ids": ids}, return_tensors="pt").to(device)
+            gen = model.generate(**enc, max_new_tokens=max_new, do_sample=temperature > 0,
+                                 temperature=temperature or None, top_p=None, top_k=None)
+            for p, row in zip(ids, gen[:, enc.input_ids.shape[1]:].tolist()):
+                end = next((j + 1 for j, t in enumerate(row) if t in eos), len(row))
+                f.write(json.dumps({"prompt": p, "response": row[:end]}) + "\n")
+                made += end
+            f.flush()
+            print(f"{min(i + batch, len(texts))}/{len(texts)} prompts, {made / (time.time() - t0):.0f} tok/s",
+                  flush=True)
+    meta = out.with_suffix(".meta.json")
+    meta.write_text(json.dumps({"target": target_id, "max_new": max_new, "temperature": temperature,
+                                "prompts": len(texts)}, indent=1))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", required=True)
+    ap.add_argument("--domain", default="chat")
+    ap.add_argument("--split", default="train")
+    ap.add_argument("--n", type=int, default=1000)
+    ap.add_argument("--max-new", type=int, default=384)
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    respond(a.target, prompts(a.domain, a.split, a.n), a.out, a.max_new, a.temperature, a.batch, dev)
+
+
+if __name__ == "__main__":
+    main()
