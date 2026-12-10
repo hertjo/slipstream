@@ -251,7 +251,7 @@ difference:
 \end{equation}
 \besidetext{grads}{The divergence pulls up every token the target prefers, however unlikely the draft currently finds it. The
 total variation gradient carries the factor $\qd_\theta(j)$: it cannot see a token the draft has not yet learned
-to consider, which is exactly where an untrained draft is weakest. So we train with the divergence and try
+to consider, which is exactly where an untrained draft is weakest (\cref{app:grads}; both cases beside). So we train with the divergence and try
 total variation only as a fine-tuning loss on a head that is already close.}
 
 % ------------------------------------------------------------------------------------------------------------
@@ -434,4 +434,7 @@ $\qd - \pt$. Total variation has $\partial \TV/\partial \qd(y) = \tfrac12 s_y$ w
   = \frac12\, \qd(j)\parens[\Big]{s_j - \sum_y s_y \qd(y)}.
 \]
 A token with $\pt(j) > 0 = \qd(j)$ receives no gradient from total variation and $-\pt(j)$ from the divergence.
+With $O = \braces{j : \qd(j) > \pt(j)}$ and $U$ its complement, $\sum_y s_y \qd(y) = \qd(O) - \qd(U)$, so the
+gradient is $\qd(j)\,\qd(U)$ on $O$ and $-\qd(j)\,\qd(O)$ on $U$, and $\norm{\nabla_z \TV}_1 = 2\,\qd(O)\,\qd(U)$: it
+vanishes when the draft puts no mass on the tokens it underrates.
 \end{document}

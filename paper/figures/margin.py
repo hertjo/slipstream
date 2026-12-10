@@ -641,38 +641,43 @@ def fig_head():
 
 # ================================================================ 10. the two gradients
 def fig_grads():
-    """Gradients in the head's logits after 'Short'. The divergence pushes hard on 'wavelengths', which the
-    draft gives almost nothing; total variation, scaled by the draft's own probability, does not move it."""
-    r = pick(pq()["candidates_gradient"], "Short")
-    toks = [t.strip() for t in r["tokens"]]
-    p, q = np.array(r["p"]), np.array(r["q"])
-    pr, qr = max(0.0, 1 - p.sum()), max(0.0, 1 - q.sum())      # the rest of the vocabulary as one bucket
-    s_all = np.sign(np.append(q, qr) - np.append(p, pr))
-    e_s = float((s_all * np.append(q, qr)).sum())
-    kl = q - p
-    tv = 0.5 * q * (np.sign(q - p) - e_s)
+    """Gradients in the head's logits at two real positions. Where the draft misses the target's token, the
+    divergence pushes on it and total variation is flat on every token: its size is 2 q(O) q(U), and the draft
+    has no mass on what it underrates. Where the draft holds mass on both sides, both losses push."""
+    data = pq()
+    cases = [("the draft misses a token", pick(data["candidates_gradient"], "Short")),
+             ("the draft has mass on both sides", pick(data["candidates_acceptance"], "interacts with"))]
     legend([(CHIP, r"\nabla_z \mathrm{KL}"), (TEAL, r"\nabla_z \mathrm{TV}")])
-    x0 = max(wid(t) for t in toks) + 4
-    lo, hi = -0.9, 0.25
+    n = 4                                                               # tokens shown per case
+    x0 = max(wid(t.strip()) for _, r in cases for t in r["tokens"][:n]) + 4
+    lo, hi = -0.9, 0.45
     X = lambda v: x0 + (v - lo) / (hi - lo) * (W - 4 - x0)
-    top, pitch, bh = 12.0, 10.0, 3.0
-    bottom = top + len(toks) * pitch
-    for v in (-0.8, 0.0):
-        sx.line(X(v), top, X(v), bottom, stroke=GRID, width=HAIR)
-    for i, (tk, a, b) in enumerate(zip(toks, kl, tv)):
-        yc = top + (i + 0.5) * pitch
-        label(tk, x0 - 4, mid(yc), SM, TXT, anchor="right")
-        for v, col, y in ((a, CHIP, yc - bh - 0.25), (b, TEAL, yc + 0.25)):
-            sx.rect(min(X(0), X(v)), y, max(abs(X(v) - X(0)), 0.8), bh, fill=col, stroke=None)
-    sx.line(X(0), top, X(0), bottom, stroke=AXIS, width=LINE)          # the zero line
+    pitch, bh = 8.0, 2.6
+    y = 12.0
+    blocks = []
+    for title, r in cases:
+        label(title, 0, y + 6, S, NAVY)
+        norm = 2 * r["q_over"] * r["q_under"]                           # appendix D
+        math_(rf"\|\nabla \mathrm{{TV}}\|_1\!=\!{norm:.2f}", W, y + 6, SM, sx.lerp_color(TEAL, NAVY, 0.25),
+              anchor="right")
+        top = y + 10
+        blocks.append((top, top + n * pitch))
+        for v in (-0.8, 0.4):
+            sx.line(X(v), top, X(v), top + n * pitch, stroke=GRID, width=HAIR)
+        for k in range(n):
+            yc = top + (k + 0.5) * pitch
+            label(r["tokens"][k].strip(), x0 - 4, mid(yc), SM, TXT, anchor="right")
+            for v, col, yy in ((r["kl_grad"][k], CHIP, yc - bh - 0.2), (r["tv_grad"][k], TEAL, yc + 0.2)):
+                sx.rect(min(X(0), X(v)), yy, max(abs(X(v) - X(0)), 0.5), bh, fill=col, stroke=None)
+        sx.line(X(0), top, X(0), top + n * pitch, stroke=AXIS, width=LINE)          # the zero line
+        y = top + n * pitch + 6
+    r = cases[0][1]                                                     # the token the draft is missing
+    math_(rf"p={r['p'][0]:.2f},\ q={r['q'][0]:.2f}", X(0) - 4, blocks[0][0] + pitch + 6.5, SM, NAVY, anchor="right")
+    bottom = blocks[1][1]
     sx.line(x0, bottom, W - 4, bottom, stroke=AXIS, width=LINE)
-    for v in (-0.8, 0.0):
+    for v in (-0.8, 0.0, 0.4):
         sx.line(X(v), bottom, X(v), bottom + TICK, stroke=AXIS, width=HAIR)
         math_(f"{v:g}", X(v), bottom + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
-    i = int(np.argmax(p - q))                                          # the token the draft is missing
-    yc = top + (i + 0.5) * pitch
-    math_(rf"p={p[i]:.2f},\ q={q[i]:.2f}", X(0) - 4, yc + 6.5, SM, NAVY, anchor="right")
-    math_(f"{abs(tv[i]):.2f}", X(0) + 4, mid(yc), SM, TEAL)                 # the TV gradient there, in numbers
     return bottom + TICK + 1.5 + SM + 1
 
 
