@@ -7,12 +7,12 @@ Writes docs/figures/<name>.pdf for the paper and <name>.png for the README (the 
 Needs pdftoppm. A result figure whose json does not exist yet is skipped.
 """
 import json
-import math
 import os
 import subprocess
 import sys
 import tempfile
 
+import numpy as np
 from splinx import draw as sx
 from splinx import tex as sxtex
 
@@ -21,68 +21,79 @@ RES = os.path.join(ROOT, "docs", "results")
 OUT = os.path.join(ROOT, "docs", "figures")
 
 # ---------------------------------------------------------------- the look
-# The palette of the thesis the paper is typeset like: one ink, one accent, one warning colour.
-INK = "#1A254B"      # text, structure, the root
-BLUE = "#2B50AA"     # what the target accepted
-PINK = "#E05F60"     # where the target disagreed
-LIGHT = "#A7BED3"    # secondary marks: draft probabilities, the prefix
-GREY = "#9A8F97"     # quiet text
-FAINT = "#C9CDD8"    # outlines of nodes that were not used
-RULE = "#E4E6EE"     # hairlines
-WASH = "#F4F6FA"     # the faintest fill
+# Every glyph is LaTeX in Computer Modern: labels as \textrm, math as math, one typeface for both.
+NAVY = "#0500B5"                           # ink: math, the kept path, the root
+BOX_FILL, BOX_EDGE = "#EDECFF", "#635FED"   # equation boxes
+CYAN_FILL, CYAN_EDGE = "#C5EEFF", "#1EAAF3" # secondary boxes: the target's own token, the prefix
+CHIP = "#6762D0"                           # token tags
+VIOLET = "#6B67EE"                         # draft edges
+DASH = "#8F89F2"                           # rejected drafts
+SERIES = ["#6B67EE", "#93BDF8", "#50B2D7", "#7FE5C1"]
+TXT = "#333333"
+GRID, AXIS, REF = "#DEDEDE", "#262626", "#444444"
 PAPER = "#FFFFFF"
 
-SANS, MONO = "Inter", "JetBrains Mono"
-
-# Math in Palatino, so labels read like the paper around them.
 sxtex.set_preamble(r"""\documentclass[border=0pt]{standalone}
 \usepackage[T1]{fontenc}
-\usepackage{mathpazo}\usepackage{amsmath,amssymb,graphicx}
+\usepackage{lmodern}\usepackage{amsmath,amssymb,graphicx}
 \usepackage{xcolor}
 \begin{document}
 """)
 
 
-def t(s, x, y, size=7.5, color=INK, weight="regular", anchor="left", font=SANS, **kw):
-    """Plain text; y is the baseline. Returns the width."""
-    return sx.text(s, x, y, size, color=color, font=font, weight=weight, anchor=anchor, **kw)
+def fade(color, amount):
+    """`color` with `amount` of the white paper mixed in (0 = as is, 1 = gone). Stands in for opacity, which
+    LaTeX labels don't take."""
+    return sx.lerp_color(color, PAPER, max(0.0, min(1.0, amount)))
 
 
-def tw(s, size=7.5, weight="regular", font=SANS):
-    return sx.textw(s, size, font=font, weight=weight)
+def esc(s):
+    """Plain text made safe for \\textrm."""
+    rep = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&", "#": r"\#", "%": r"\%",
+           "_": r"\_", "^": r"\^{}", "~": r"\~{}", "<": r"\textless{}", ">": r"\textgreater{}", "'": "'",
+           "\n": r"\textbackslash n"}
+    return "".join(rep.get(c, c) for c in s)
 
 
-def m(s, x, y, size=8, color=INK, anchor="left"):
-    """LaTeX in Palatino; y is the baseline."""
-    return sx.tex(s, x, y, size, color, anchor=anchor)
+def rm(s):
+    return r"\textrm{" + esc(s) + "}"
 
 
-def panel(letter, title, x, y, note=None):
-    """A panel heading: the letter, a title, and an optional quiet note on the same line."""
-    t(letter, x, y, 8.5, INK, "bold")
-    w = t(title, x + 11, y, 8.5, INK, "semibold")
-    if note:
-        m(note, x + 11 + w + 6, y, 8, GREY)
+def label(s, x, y, size=7.5, color=TXT, anchor="left", valign="baseline", math=False):
+    """Text or math in Computer Modern; y is the baseline unless valign says otherwise. Returns the width."""
+    return sx.tex(s if math else rm(s), x, y, size, color, anchor=anchor, valign=valign)
 
 
-def write(name, W, draw, margin=14, check=True):
-    """Draw twice: once on a tall page to learn where the content ends, then at exactly that height.
+def width(s, size=7.5, math=False):
+    return sx.texw(s if math else rm(s), size)
 
-    `draw()` returns the y where its content ends. Writes <name>.pdf and a 300 dpi <name>.png.
-    """
+
+def space(size):
+    """The width of one interword space at this size (a lone space typesets as nothing)."""
+    return width("a a", size) - width("aa", size)
+
+
+def eqbox(x, y, w, h, cyan=False):
+    """A rounded equation box: lavender with a violet border, or the cyan variant."""
+    fill, edge = (CYAN_FILL, CYAN_EDGE) if cyan else (BOX_FILL, BOX_EDGE)
+    sx.rect(x, y, w, h, radius=0 if cyan else 6, fill=fill, stroke=edge, width=1.1 if not cyan else 0.8)
+
+
+def write(name, W, draw, margin=12):
+    """Draw twice: once on a tall page to learn where the content ends, then at exactly that height, with the
+    layout check. `draw()` returns the y where its content ends. Writes <name>.pdf and a 300 dpi <name>.png."""
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        box = {}
         sx.OUT = tmp
+        box = {}
         sx.single(name, W, 2000, lambda: box.update(y=draw()))
-        H = int(math.ceil(box["y"] + margin))
+        H = int(np.ceil(box["y"] + margin))
 
         def final():
             draw()
-            if check:
-                issues = sx.check()
-                if issues:
-                    raise SystemExit(f"{name}: layout check failed\n  " + "\n  ".join(issues))
+            issues = sx.check()
+            if issues:
+                raise SystemExit(f"{name}: layout check failed\n  " + "\n  ".join(issues))
 
         sx.single(name, W, H, final)
         pdf = os.path.join(tmp, name + ".pdf")
@@ -97,52 +108,142 @@ def load(name):
     return json.load(open(p)) if os.path.exists(p) else None
 
 
-# ---------------------------------------------------------------- plots for the result figures
-def axes(P, xt, yt, xl=None, yl=None):
-    """Quiet axes: hairline grid at the y ticks, no box, tick labels in Inter."""
-    x0, x1 = P.X(P.xlim[0]), P.X(P.xlim[1])
-    y0, y1 = P.Y(P.ylim[0]), P.Y(P.ylim[1])
-    for v, label in yt:
-        y = P.Y(v)
-        sx.line(x0, y, x1, y, stroke=RULE, width=0.5)
-        t(label, x0 - 5, y + 2.4, 6.5, GREY, anchor="right")
-    sx.line(x0, y0, x1, y0, stroke=INK, width=0.6)
-    for v, label in xt:
-        x = P.X(v)
-        sx.line(x, y0, x, y0 + 2.5, stroke=INK, width=0.6)
-        t(label, x, y0 + 11, 6.5, GREY, anchor="center")
-    if xl:
-        t(xl, (x0 + x1) / 2, y0 + 24, 7, INK, anchor="center")
-    if yl:
-        t(yl, x0, y1 - 8, 7, INK)
+# ---------------------------------------------------------------- plots (for the result figures)
+class Axes:
+    """A plot in the house style: CM tick labels, a light grid, a dark L-shaped frame."""
+
+    def __init__(self, x, y, w, h, xlim, ylim, xticks, yticks, xlabel=None, ylabel=None, title=None):
+        self.x, self.y, self.w, self.h, self.xlim, self.ylim = x, y, w, h, xlim, ylim
+        for v in xticks:
+            sx.line(self.X(v), y, self.X(v), y + h, stroke=GRID, width=0.5)
+        for v in yticks:
+            sx.line(x, self.Y(v), x + w, self.Y(v), stroke=GRID, width=0.5)
+        sx.line(x, y, x, y + h + 3, stroke=AXIS, width=0.7)
+        sx.line(x - 3, y + h, x + w, y + h, stroke=AXIS, width=0.7)
+        for v in xticks:
+            sx.line(self.X(v), y + h, self.X(v), y + h + 2.5, stroke=AXIS, width=0.5)
+            label(f"${v:g}$", self.X(v), y + h + 10, 5.6, TXT, anchor="center", math=True)
+        for v in yticks:
+            sx.line(x - 2.5, self.Y(v), x, self.Y(v), stroke=AXIS, width=0.5)
+            label(f"${v:g}$", x - 5, self.Y(v), 5.6, TXT, anchor="right", valign="middle", math=True)
+        if xlabel:
+            sx.tex(xlabel, x + w / 2, y + h + 22, 6.8, "#222222", anchor="center")
+        if ylabel:
+            sx.tex(r"\rotatebox{90}{" + ylabel + "}", x - 24, y + h / 2, 6.8, "#222222", anchor="center",
+                   valign="middle")
+        if title:
+            sx.tex(title, x + w / 2, y - 5, 6.8, TXT, anchor="center")
+
+    def X(self, v):
+        a, b = self.xlim
+        return self.x + (v - a) / (b - a) * self.w
+
+    def Y(self, v):
+        a, b = self.ylim
+        return self.y + self.h - (v - a) / (b - a) * self.h
+
+    def series(self, xs, ys, color, scatter=None):
+        """A solid line with round markers; `scatter` = (xs, ys) of per-prompt points drawn faintly behind."""
+        if scatter is not None:
+            for px, py in zip(*scatter):
+                sx.circle(self.X(px), self.Y(py), 1.1, fill=fade(color, 0.6), stroke=None)
+        pts = [(self.X(a), self.Y(b)) for a, b in zip(xs, ys)]
+        sx.poly(pts, stroke=color, width=1.2, fill=None, cap="round")
+        for px, py in pts:
+            sx.circle(px, py, 1.5, fill=color, stroke=None)
+
+    def vref(self, v, color=REF, text=None):
+        """A dotted vertical reference line, optionally named along its top."""
+        sx.line(self.X(v), self.y, self.X(v), self.y + self.h, stroke=color, width=0.8, dash=[0.1, 2.2], cap="round")
+        if text:
+            sx.tex(text, self.X(v) + 3, self.y + 7, 5.4, color)
 
 
-def series_label(P, xs, ys, label, color, dy=0):
-    """Name a line at its right end instead of in a legend."""
-    t(label, P.X(xs[-1]) + 5, P.Y(ys[-1]) + 2.4 + dy, 7, color, "semibold")
+def legend_top(items, cx, y, size=6.4):
+    """A one-line legend centred at cx: a short line with a marker, then the name, for each (name, colour)."""
+    gap = 14
+    widths = [16 + 4 + width(n, size, math="$" in n) for n, _ in items]
+    x = cx - (sum(widths) + gap * (len(items) - 1)) / 2
+    for (name, color), w in zip(items, widths):
+        sx.line(x, y, x + 16, y, stroke=color, width=1.2, cap="round")
+        sx.circle(x + 8, y, 1.5, fill=color, stroke=None)
+        if "$" in name:
+            sx.tex(name, x + 20, y, size, TXT, valign="middle")
+        else:
+            label(name, x + 20, y, size, TXT, valign="middle")
+        x += w + gap
 
 
 # ---------------------------------------------------------------- tokens and trees
 def show(token):
-    """A token as it reads on a chip: no leading space, visible newlines."""
-    s = token.replace("\n", "↵").strip(" ")
-    return s if s else "␣"
+    """A token as it reads on a tag: no surrounding spaces, a visible newline."""
+    s = token.strip(" ")
+    return s.replace("\n", "\u21b5") if s else "\u2423"
+
+
+TAG_H, TAG_PAD, TAG_SIZE = 12.0, 4.2, 7.2
+
+
+def tag_w(token):
+    return width(show(token), TAG_SIZE) + 2 * TAG_PAD
+
+
+def tag(token, x, y, kind="draft", gone=0.0):
+    """A token tag, left edge at x, centred on y. Returns its width.
+
+    kind: "root" (navy), "draft" (periwinkle), "kept" (deep violet), "rejected" (dashed outline),
+    "bonus" (the target's own token, in a cyan box). `gone` fades it into the paper.
+    """
+    w = tag_w(token)
+    top = y - TAG_H / 2
+    if kind == "bonus":
+        sx.rect(x, top, w, TAG_H, fill=fade(CYAN_FILL, gone), stroke=fade(CYAN_EDGE, gone), width=0.8)
+        ink = fade(NAVY, gone)
+    elif kind == "rejected":
+        g = 0.55 + 0.45 * gone
+        sx.rect(x, top, w, TAG_H, fill=fade(CHIP, g), stroke=None)
+        ink = PAPER if g < 0.8 else fade(CHIP, 0.55)
+    else:
+        fill = {"root": NAVY, "draft": CHIP, "kept": "#2A22C8"}[kind]
+        sx.rect(x, top, w, TAG_H, fill=fade(fill, gone * 0.999 + 0.06 * (kind == "draft")), stroke=None)
+        ink = fade(PAPER, 0)
+        if gone > 0:
+            ink = sx.lerp_color(PAPER, fade(fill, gone), gone)
+    label(show(token), x + w / 2, y, TAG_SIZE, ink, anchor="center", valign="middle")
+    return w
+
+
+def edge(x0, y0, x1, y1, kind="draft", gone=0.0, upto=1.0):
+    """Parent right edge to child left edge: a short straight run, then a smooth bend. `upto` draws only the
+    first part of it (for growing edges)."""
+    run = min(10, (x1 - x0) / 3)
+    pts = [(x0, y0)]
+    for i in range(25):
+        u = i / 24
+        s = u * u * (3 - 2 * u)
+        pts.append((x0 + run + (x1 - x0 - run) * u, y0 + (y1 - y0) * s))
+    if upto < 1:
+        pts = pts[: max(2, int(len(pts) * upto))]
+    if kind == "kept":
+        sx.poly(pts, stroke=fade(NAVY, gone), width=1.4, fill=None, cap="round")
+    elif kind == "rejected":
+        sx.poly(pts, stroke=fade(DASH, gone), width=0.7, fill=None, dash=[2.0, 1.6])
+    else:
+        sx.poly(pts, stroke=fade(VIOLET, 0.35 + 0.65 * gone), width=0.7, fill=None)
 
 
 def tree_layout(nodes):
-    """Depth to the right; leaves get consecutive rows in depth-first order and parents sit between their
-    first and last child. Returns (depth, row) per node."""
+    """Depth to the right; leaves on consecutive rows in depth-first order, parents centred on their
+    children. Returns ([(depth, row)], children)."""
     kids = [[] for _ in nodes]
     for i, n in enumerate(nodes):
         if n["parent"] >= 0:
             kids[n["parent"]].append(i)
-    row = [0.0] * len(nodes)
-    nxt = [0]
+    row, nxt = [0.0] * len(nodes), [0]
 
     def visit(i):
         if not kids[i]:
-            row[i] = nxt[0]
-            nxt[0] += 1
+            row[i], nxt[0] = nxt[0], nxt[0] + 1
             return
         for c in kids[i]:
             visit(c)
@@ -152,91 +253,54 @@ def tree_layout(nodes):
     return [(n["depth"], row[i]) for i, n in enumerate(nodes)], kids
 
 
-CHIP_H, CHIP_PAD, CHIP_SIZE = 13.0, 5.5, 7.2
-
-
-def chip_w(token):
-    return tw(show(token), CHIP_SIZE, "medium") + 2 * CHIP_PAD
-
-
-def chip(token, x, y, kind, opacity=100):
-    """A token on a rounded chip, left edge at x, vertically centred on y.
-
-    kind: "root" (ink), "kept" (blue), "open" (still a proposal), "dropped" (not on the kept path),
-    "rejected" (dropped, at the moment the target turns it down), "bonus" (the target's own token).
-    """
-    w = chip_w(token)
-    fill, stroke, ink, weight = {
-        "root": (INK, None, PAPER, "medium"),
-        "kept": (BLUE, None, PAPER, "medium"),
-        "open": (PAPER, INK, INK, "medium"),
-        "dropped": (PAPER, FAINT, GREY, "medium"),
-        "rejected": (PAPER, PINK, PINK, "medium"),
-        "bonus": (PAPER, BLUE, BLUE, "semibold"),
-    }[kind]
-    dash = [2, 1.5] if kind == "bonus" else None
-    sx.rect(x, y - CHIP_H / 2, w, CHIP_H, radius=CHIP_H / 2, fill=fill, stroke=stroke, width=0.7, dash=dash,
-            opacity=opacity)
-    t(show(token), x + w / 2, y + 2.5, CHIP_SIZE, ink, weight, anchor="center", opacity=opacity)
-    return w
-
-
-def link(x0, y0, x1, y1, color, width=0.7, opacity=100, run=14):
-    """A straight run out of the parent (clear of the labels under it), then a smooth S-curve to (x1, y1)."""
-    n = 24
-    xs = x0 + min(run, (x1 - x0) / 2)
-    pts = [(x0, y0)]
-    for i in range(n + 1):
-        u = i / n
-        s = u * u * (3 - 2 * u)
-        pts.append((xs + (x1 - xs) * u, y0 + (y1 - y0) * s))
-    sx.poly(pts, stroke=color, width=width, fill=None, opacity=opacity)
-
-
-def draw_tree(rnd, x, y, colw, rowh, status=None, reveal=None, fade=None):
-    """Draw one round's draft tree with the root's left edge at x and the first row at y.
-
-    status: node -> chip kind (default "open"). reveal: depth up to which nodes are shown (fractional for
-    the newest level fading in). fade: opacity per node. Returns the node centres and widths.
-    """
+def place_tree(rnd, x, y, gap, rowh):
+    """Left-edge positions and widths of every tag; columns as wide as their widest tag."""
     nodes = rnd["nodes"]
     pos, kids = tree_layout(nodes)
-    width = [chip_w(n["text"]) for n in nodes]
-    # Each column is as wide as its widest chip, so edges have room and columns line up.
-    depth_max = max(d for d, _ in pos)
+    ws = [tag_w(n["text"]) for n in nodes]
     colx, cx = [], x
-    for d in range(depth_max + 1):
+    for d in range(max(p[0] for p in pos) + 1):
         colx.append(cx)
-        cx += max(width[i] for i in range(len(nodes)) if pos[i][0] == d) + colw
-    place = [(colx[d], y + r * rowh) for d, r in pos]
-    status = status or {}
-    reveal = depth_max + 1 if reveal is None else reveal
+        cx += max(ws[i] for i in range(len(nodes)) if pos[i][0] == d) + gap
+    return [(colx[d], y + r * rowh) for d, r in pos], ws, kids
 
-    def seen(i):
-        return max(0.0, min(1.0, reveal - pos[i][0] + 1))
 
+def draw_tree(rnd, place, ws, state=None, gone=None, grow=None):
+    """state: node -> "draft" | "kept" | "rejected". gone: node -> fade. grow: node -> 0..1 how far it has
+    appeared (edge drawn first, then the tag)."""
+    nodes = rnd["nodes"]
+    state, gone, grow = state or {}, gone or {}, grow or {}
     for i, n in enumerate(nodes):
         p = n["parent"]
-        if p < 0 or seen(i) <= 0:
+        g = grow.get(i, 1.0)
+        if p < 0 or g <= 0 or gone.get(i, 0.0) >= 0.97:
             continue
-        kind = status.get(i, "open")
-        on_path = kind == "kept" and status.get(p) in ("kept", "root")
-        op = int(100 * seen(i) * (fade or {}).get(i, 1.0))
-        col = BLUE if on_path else {"dropped": FAINT, "rejected": PINK}.get(kind, LIGHT)
-        link(place[p][0] + width[p], place[p][1], place[i][0], place[i][1], col, 0.9 if on_path else 0.6, op)
+        kind = state.get(i, "draft")
+        kind = "kept" if kind == "kept" and (p == 0 or state.get(p) == "kept") else kind
+        edge(place[p][0] + ws[p], place[p][1], place[i][0], place[i][1], kind, gone.get(i, 0.0), min(1.0, g * 2))
     for i, n in enumerate(nodes):
-        if seen(i) <= 0:
+        g = grow.get(i, 1.0)
+        if (g <= 0.5 and i) or gone.get(i, 0.0) >= 0.97:
             continue
-        op = int(100 * seen(i) * (fade or {}).get(i, 1.0))
-        kind = "root" if i == 0 else status.get(i, "open")
-        chip(n["text"], place[i][0], place[i][1], kind, op)
-    return place, width, kids
+        a = 0.0 if i == 0 else 1 - min(1.0, (g - 0.5) * 2)
+        kind = "root" if i == 0 else state.get(i, "draft")
+        tag(n["text"], place[i][0], place[i][1], kind, max(a, gone.get(i, 0.0)))
+    # Dots where the kept path enters and leaves each tag.
+    for i in range(1, len(nodes)):
+        if state.get(i) == "kept" and grow.get(i, 1.0) >= 1:
+            p = nodes[i]["parent"]
+            c = fade(NAVY, gone.get(i, 0.0))
+            sx.circle(place[p][0] + ws[p], place[p][1], 1.6, fill=c, stroke=None)
+            sx.circle(place[i][0], place[i][1], 1.6, fill=c, stroke=None)
 
 
-def statuses(rnd):
-    """Kept path in blue; everything else dropped."""
+def verdict(rnd):
     keep = set(rnd["path"])
-    return {i: ("root" if i == 0 else "kept" if i in keep else "dropped") for i in range(len(rnd["nodes"]))}
+    return {i: ("kept" if i in keep else "rejected") for i in range(1, len(rnd["nodes"]))}
+
+
+def best_round(ex):
+    return max(ex["rounds"], key=lambda r: (len(r["path"]), len(r["nodes"])))
 
 
 # ---------------------------------------------------------------- figure: the method
@@ -245,60 +309,52 @@ def fig_method():
     if ex is None:
         print("skip method: no docs/results/example_tree.json (run docs/figures/example.py)")
         return
-    rnd = max(ex["rounds"], key=lambda r: (len(r["path"]), len(r["nodes"])))   # the most telling round
+    rnd = best_round(ex)
     nodes, path = rnd["nodes"], rnd["path"]
     N = len(nodes)
-    W = 470
+    W = 500
 
     def draw():
-        L = 8
-        # (a) the tree, with the draft probability of each node under it
-        panel("a", "Draft", L, 16, r"the draft $q$ grows a tree from the last token")
-        rowh = 24
-        top = 42
-        place, width, _ = draw_tree(rnd, L + 2, top, 34, rowh, statuses(rnd))
-        for i, n in enumerate(nodes):
-            if i == 0:
-                continue
+        # ---- the tree, top left
+        sx.tex(r"\textrm{draft tree from } $q$ \textrm{ (Qwen3-0.6B-Base)}", 12, 16, 7.4, NAVY)
+        top, rowh = 40, 21
+        place, ws, _ = place_tree(rnd, 14, top, 30, rowh)
+        draw_tree(rnd, place, ws, verdict(rnd))
+        for i in range(1, N):
             x, y = place[i]
-            # The draft probability under the chip: a hairline bar as long as q, and its value.
-            by = y + CHIP_H / 2 + 3
-            sx.line(x + 3, by, x + 3 + 26 * n["q"], by, stroke=LIGHT, width=1.2, cap="round")
-            sx.line(x + 3 + 26 * n["q"], by, x + 29, by, stroke=WASH, width=1.2, cap="round")
-            t(f"{n['q']:.2f}".lstrip("0"), x + 32, by + 2, 5.2, GREY)
+            label(f".{round(nodes[i]['q'] * 100):02d}" if nodes[i]["q"] < 1 else "1", x + 1, y + TAG_H / 2 + 6.4,
+                  5.2, DASH if i not in path else VIOLET)
         last = path[-1]
-        bx = place[last][0] + width[last] + 18
-        by = place[last][1]
-        link(place[last][0] + width[last], by, bx, by, BLUE, 0.9)
-        chip(rnd["bonus"], bx, by, "bonus")
-        bonus_right = bx + chip_w(rnd["bonus"])
+        bx = place[last][0] + ws[last] + 22
+        edge(place[last][0] + ws[last], place[last][1], bx, place[last][1], "kept")
+        sx.circle(bx, place[last][1], 1.6, fill=NAVY, stroke=None)
+        tag(rnd["bonus"], bx, place[last][1], "bonus")
+        bonus_right = bx + tag_w(rnd["bonus"])
+        tree_right = max(bonus_right, max(p[0] + w for p, w in zip(place, ws)))
+        tree_bottom = top + max(r for _, r in tree_layout(nodes)[0]) * rowh + TAG_H / 2 + 10
+        label("from the target", bx + tag_w(rnd["bonus"]) / 2, place[last][1] - TAG_H / 2 - 4, 5.8, CYAN_EDGE,
+              anchor="center")
 
-        # A key in the free space to the right of the tree.
-        kx = max(bonus_right, max(p[0] + w for p, w in zip(place, width))) + 34
-        ky = top + 2
-        sx.line(kx - 14, top - 6, kx - 14, top + 4 * rowh + 2, stroke=RULE, width=0.6)
-        for kind, label in [("root", "last token, not yet verified"), ("kept", "draft the target agreed with"),
-                            ("dropped", "draft the target did not take"), ("bonus", "the target's own next token")]:
-            w = chip("tok", kx, ky, kind)
-            t(label, kx + w + 7, ky + 2.4, 6.6, INK)
-            ky += 19
-        sx.line(kx + 3, ky, kx + 3 + 26 * 0.6, ky, stroke=LIGHT, width=1.2, cap="round")
-        sx.line(kx + 3 + 26 * 0.6, ky, kx + 29, ky, stroke=WASH, width=1.2, cap="round")
-        t(".60", kx + 32, ky + 2, 5.2, GREY)
-        t("draft probability", kx + 46, ky + 2.4, 6.6, INK)
-        rows = max(r for _, r in tree_layout(nodes)[0])
-        tree_bottom = top + rows * rowh + CHIP_H / 2 + 8
+        # ---- the rule, top right, in the big equation box
+        ex0 = tree_right + 22
+        ew = W - 12 - ex0
+        eqbox(ex0, 8, ew, 100)
+        sx.tex(r"\textrm{Speculative sampling, exact for } $p$", ex0 + ew / 2, 26, 8.2, NAVY, anchor="center")
+        sx.tex(r"$x \sim q:\ \textrm{keep with prob. } \min\!\Bigl(1, \dfrac{p(x)}{q(x)}\Bigr)$",
+               ex0 + ew / 2, 56, 9.5, NAVY, anchor="center")
+        sx.tex(r"$\textrm{else } y \sim \dfrac{(p - q)_+}{\lVert (p - q)_+ \rVert_1}$",
+               ex0 + ew / 2, 90, 9.5, NAVY, anchor="center")
 
-        # (b) the mask the target verifies the tree with
-        yb = tree_bottom + 26
-        panel("b", "Verify", L, yb, r"the target $p$ scores every node in one pass")
-        cell = 8.6
-        label_w = max(tw(show(n["text"]), 6.4) for n in nodes) + 6
-        mx = L + 2 + label_w
-        my = yb + 24
-        pre = 4                                         # columns standing for the committed prefix
-        t("prefix", mx + pre * cell / 2, my - 4, 5.6, GREY, anchor="center")
-        t("tree", mx + (pre + 0.6) * cell + N * cell / 2, my - 4, 5.6, GREY, anchor="center")
+        # ---- the mask, bottom left
+        my0 = max(tree_bottom, 116) + 18
+        sx.tex(r"\textrm{one target pass over the whole tree: attention mask}", 12, my0, 7.4, NAVY)
+        cell = 8.4
+        lab_w = max(width(show(n["text"]), 6.2) for n in nodes) + 7
+        mx = 14 + lab_w
+        my = my0 + 20
+        pre = 4
+        label("prefix", mx + pre * cell / 2, my - 5, 5.8, CYAN_EDGE, anchor="center")
+        label("tree", mx + (pre + 0.7) * cell + N * cell / 2, my - 5, 5.8, VIOLET, anchor="center")
         anc = []
         for i in range(N):
             a, j = set(), i
@@ -306,186 +362,272 @@ def fig_method():
                 a.add(j)
                 j = nodes[j]["parent"]
             anc.append(a)
-        on_path = set(path)
+        on = set(path)
         for i in range(N):
             y = my + i * cell
-            t(show(nodes[i]["text"]), mx - 4, y + cell / 2 + 2.2, 6.4, BLUE if i in on_path else INK, anchor="right")
+            label(show(nodes[i]["text"]), mx - 4, y + cell / 2, 6.2, NAVY if i in on else TXT, anchor="right",
+                  valign="middle")
             for c in range(pre):
-                sx.rect(mx + c * cell + 0.6, y + 0.6, cell - 1.2, cell - 1.2, fill=LIGHT, stroke=None, opacity=55)
+                sx.rect(mx + c * cell + 0.5, y + 0.5, cell - 1, cell - 1, fill=CYAN_FILL, stroke=None)
             for j in range(N):
-                x = mx + (pre + 0.6) * cell + j * cell
+                x = mx + (pre + 0.7) * cell + j * cell
                 if j in anc[i]:
-                    col = BLUE if (i in on_path and j in on_path) else INK
-                    sx.rect(x + 0.6, y + 0.6, cell - 1.2, cell - 1.2, fill=col, stroke=None)
+                    col = NAVY if (i in on and j in on) else CHIP
                 else:
-                    sx.rect(x + 0.6, y + 0.6, cell - 1.2, cell - 1.2, fill=WASH, stroke=None)
-        mask_right = mx + (pre + 0.6) * cell + N * cell
-        mask_bottom = my + N * cell
+                    col = "#F3F2FF"
+                sx.rect(x + 0.5, y + 0.5, cell - 1, cell - 1, fill=col, stroke=None)
+        mask_r = mx + (pre + 0.7) * cell + N * cell
+        mask_b = my + N * cell
 
-        # (c) the rule, beside the mask
-        cx = mask_right + 26
-        panel("c", "Keep", cx, yb)
-        yy = yb + 24
-        for k, line in enumerate([
-            "The target walks down from the root while its",
-            "own next token is one of the node's children,",
-            "then appends that token. Every token written",
-            "is the target's own choice, so the output is",
-            "exactly what it would have produced alone.",
-        ]):
-            t(line, cx, yy + 11 * k, 7, INK)
-        yy += 11
-        # The resulting text: context, kept tokens, bonus.
-        ty = yy + 54
-        ctx = rnd["context"].replace("\n", " ")
-        ctx = ("…" + ctx[-34:]) if len(ctx) > 34 else ctx
-        x = cx
-        x += t(ctx, x, ty, 7.4, GREY)
-        tokens = [nodes[i]["text"] for i in path[1:]] + [rnd["bonus"]]
-        for k, s_ in enumerate(tokens):
-            body = s_.lstrip()
-            # The leading space, not underlined. A lone space measures 0, so measure it between letters.
-            x += (len(s_) - len(body)) * (tw("a a", 7.4, "semibold") - tw("aa", 7.4, "semibold"))
-            w = t(body, x, ty, 7.4, BLUE, "semibold")
-            sx.line(x, ty + 2.4, x + w, ty + 2.4, stroke=BLUE, width=0.8,
-                    dash=[1.6, 1.2] if k == len(tokens) - 1 else None)
+        # ---- the result, bottom right: the sentence and tau, with the chain formula in the cyan box
+        rx = mask_r + 26
+        sx.tex(r"\textrm{kept path, then the target's own token}", rx, my0, 7.4, NAVY)
+        size = 8.4
+        x, ty = rx, my + 4
+        ctx = rnd["context"].strip()
+        x += label(ctx, x, ty, size, "#888888") + space(size)
+        toks = [nodes[i]["text"] for i in path[1:]] + [rnd["bonus"]]
+        for k, tok in enumerate(toks):
+            body = tok.strip(" ")
+            if k:
+                x += space(size) * (len(tok) - len(tok.lstrip(" ")))
+            w = label(body, x, ty, size, NAVY if k < len(toks) - 1 else CYAN_EDGE)
+            sx.line(x, ty + 2.6, x + w, ty + 2.6, stroke=NAVY if k < len(toks) - 1 else CYAN_EDGE, width=0.7,
+                    dash=[1.6, 1.2] if k == len(toks) - 1 else None)
             x += w
-        n_new = len(path)
-        m(rf"$\tau = {n_new}$", cx, ty + 22, 8.5, INK)
-        t("tokens from one target pass, against 1 without a draft", cx + 34, ty + 21.5, 6.6, GREY)
-        return max(mask_bottom, ty + 26)
+        sx.tex(rf"$\tau = {len(path)}$", rx, ty + 24, 11, NAVY)
+        sx.tex(r"\textrm{tokens per target pass (1 without a draft)}", rx + 36, ty + 23, 6.6, TXT)
+        cy = ty + 36
+        cw = W - 12 - rx
+        eqbox(rx, cy, cw, 36, cyan=True)
+        sx.tex(r"$\alpha = \sum_x \min(p, q) = 1 - \mathrm{TV}(p, q),\quad"
+               r"\mathbb{E}[\tau] = \dfrac{1 - \alpha^{\gamma + 1}}{1 - \alpha}$",
+               rx + cw / 2, cy + 18, 8.6, NAVY, anchor="center", valign="middle", maxw=cw - 12)
+        return max(mask_b, cy + 36)
 
     write("method", W, draw)
 
 
 # ---------------------------------------------------------------- figure: the README animation
 def fig_hero():
-    """Real rounds of one generation: a tree grows level by level, the target's verdict sweeps down it (kept
-    drafts turn blue, rejected ones flash pink), the kept tokens slide into the sentence, and the next round
-    starts from the target's own token."""
+    """Real rounds of one generation. Each round the draft tree grows level by level, the verdict runs down
+    it (a point travels the kept path, rejected drafts dash out), the kept tags fly into the sentence and turn
+    into text, and the next round starts from the target's own token."""
     ex = load("example_tree")
     if ex is None:
         print("skip hero: no docs/results/example_tree.json")
         return
     # The first round's root is the chat template's newline; start where the drafts read as words.
-    rounds = [r for r in ex["rounds"] if r["context"].strip() or len(r["path"]) > 1]
-    first = ex["rounds"].index(rounds[0])
+    first = next(i for i, r in enumerate(ex["rounds"]) if r["context"].strip() or len(r["path"]) > 1)
+    rounds = ex["rounds"][first:]
     lead = "".join(r["nodes"][i]["text"] for r in ex["rounds"][:first] for i in r["path"][1:])
     lead += "".join(r["bonus"] for r in ex["rounds"][:first])
     depth = ex["depth"]
-    W, H = 400, 196
-    GROW, HOLD, JUDGE, SETTLE, MOVE, END = 0.42, 0.2, 0.7, 0.35, 0.6, 1.6
-    per = GROW * depth + HOLD + JUDGE + SETTLE + MOVE
+    W, H = 372, 200
+    GROW, HOLD, JUDGE, SETTLE, FLY, END = 0.5, 0.15, 0.85, 0.3, 0.75, 1.8
+    per = GROW * depth + HOLD + JUDGE + SETTLE + FLY
     total = per * len(rounds) + END
-    X0, TEXT_Y, TREE_Y = 22, 58, 92
+    X0, TEXT_Y, TREE_Y, SIZE = 20, 62, 96, 8.6
     words = [[r["nodes"][i]["text"] for i in r["path"][1:]] + [r["bonus"]] for r in rounds]
+    sp = space(SIZE)
 
-    def phase(u, start, length):
-        v = max(0.0, min(1.0, (u - start) / length))
-        return v * v * (3 - 2 * v)
+    def smooth(v):
+        v = max(0.0, min(1.0, v))
+        return v * v * v * (v * (6 * v - 15) + 10)
+
+    def sentence_x(tokens):
+        """x after the lead text and these tokens, and the left edge of each token's word."""
+        x = X0 + width(lead.strip(), SIZE)
+        starts = []
+        for tok in tokens:
+            x += sp * (len(tok) - len(tok.lstrip(" ")))
+            starts.append(x)
+            x += width(tok.strip(" "), SIZE)
+        return x, starts
 
     def scene(time):
         s_ = time * total
         k = min(int(s_ // per), len(rounds) - 1)
         u = s_ - k * per
         rnd = rounds[k]
-        keep = set(rnd["path"])
+        nodes, path = rnd["nodes"], rnd["path"]
+        done = s_ >= per * len(rounds)
         sx.rect(0, 0, W, H, fill=PAPER, stroke=None)
-        w = t("Slipstream", X0, 26, 8.5, INK, "semibold")
-        t("draft a tree, verify it in one pass, keep what the target agrees with", X0 + w + 8, 26, 6.6, GREY)
-        sx.line(X0, 35, W - X0, 35, stroke=RULE, width=0.5)
+        sx.tex(r"\textrm{Slipstream: draft a tree with } $q$\textrm{, verify it with } $p$"
+               r"\textrm{ in one pass, keep what } $p$ \textrm{ agrees with}", X0, 26, 7.4, NAVY)
+        sx.line(X0, 35, W - X0, 35, stroke=GRID, width=0.6)
 
         g_end = GROW * depth
-        judge = phase(u, g_end + HOLD, JUDGE)
-        settle = phase(u, g_end + HOLD + JUDGE, SETTLE)
-        move = phase(u, g_end + HOLD + JUDGE + SETTLE, MOVE)
-        done = s_ >= per * len(rounds)
+        judge = (u - g_end - HOLD) / JUDGE
+        settle = smooth((u - g_end - HOLD - JUDGE) / SETTLE)
+        fly = smooth((u - g_end - HOLD - JUDGE - SETTLE) / FLY)
 
-        # The sentence: everything kept so far, this round's tokens arriving in blue.
-        x = X0 + t(lead, X0, TEXT_Y, 8.6, INK)
-        for r in words[:k]:
-            for tok in r:
-                x += t(tok, x, TEXT_Y, 8.6, INK)
-        if move > 0:
-            for tok in words[k]:
-                x += t(tok, x, TEXT_Y, 8.6, INK if done else BLUE,
-                       opacity=int(100 * move))
-        if not done:
-            sx.line(x + 1.5, TEXT_Y - 7, x + 1.5, TEXT_Y + 2, stroke=BLUE, width=0.8)      # the cursor
+        # The sentence so far.
+        before = [tok for r in words[:k] for tok in r]
+        label(lead.strip(), X0, TEXT_Y, SIZE, TXT)
+        end_x, starts = sentence_x(before + (words[k] if done or fly >= 1 else []))
+        for tok, x in zip(before, starts):
+            label(tok.strip(" "), x, TEXT_Y, SIZE, TXT)
 
         if done:
+            for tok, x in zip(words[k], starts[len(before):]):
+                label(tok.strip(" "), x, TEXT_Y, SIZE, TXT)
             n = sum(len(r) for r in words)
-            t(f"{n} tokens in {len(rounds)} target passes", W - X0, H - 16, 6.6, BLUE, "semibold", anchor="right")
+            sx.tex(rf"\textrm{{{n} tokens in {len(rounds)} target passes:}} $\bar\tau = {n / len(rounds):.1f}$",
+                   W - X0, H - 16, 7.6, NAVY, anchor="right")
             return
+        if fly == 0 or fly >= 1:                       # the caret steps aside while words land
+            caret_x = end_x if fly < 1 else sentence_x(before + words[k])[0]
+            sx.line(caret_x + 1.5, TEXT_Y - 7, caret_x + 1.5, TEXT_Y + 2, stroke=NAVY, width=0.8)
 
-        status, fade = {}, {}
-        for i in range(1, len(rnd["nodes"])):
-            d = rnd["nodes"][i]["depth"]
-            if judge * (depth + 0.4) >= d:                 # the verdict sweeps down level by level
-                if i in keep:
-                    status[i] = "kept"
-                else:
-                    status[i] = "rejected" if settle < 0.5 else "dropped"
-                    fade[i] = 1.0 - 0.7 * settle
-            if move > 0:
-                fade[i] = (1.0 - move) * (1.0 if i in keep else 0.3)
-        if move > 0:
-            fade[0] = 1.0 - move
-        reveal = 1 + min(depth, u / GROW)
-        draw_tree(rnd, X0, TREE_Y, 22, 16, status, reveal, fade)
+        place, ws, _ = place_tree(rnd, X0, TREE_Y, 26, 18)
+        grow = {i: smooth((u - GROW * (n["depth"] - 1)) / GROW) for i, n in enumerate(nodes) if i}
+        state, gone = {}, {}
+        if judge > 0:
+            for i in range(1, len(nodes)):
+                if judge * (depth + 0.3) >= nodes[i]["depth"]:
+                    state[i] = "kept" if i in path else "rejected"
+            for i in range(1, len(nodes)):
+                if i not in path:
+                    gone[i] = 0.5 * min(1.0, max(0.0, judge)) + 0.5 * settle    # dimmed, then gone before the flight
+        if fly > 0:
+            for i in path:
+                gone[i] = 1.0                       # the kept tags leave the tree and fly
+        draw_tree(rnd, place, ws, state, gone, grow)
 
-        n_kept = len(rnd["path"])
-        label = f"round {k + 1}"
+        # The point that carries the verdict down the kept path.
+        if 0 < judge < 1:
+            hops = [(place[a][0] + ws[a], place[a][1], place[b][0], place[b][1]) for a, b in zip(path, path[1:])]
+            if hops:
+                v = smooth(judge) * len(hops)
+                h = min(int(v), len(hops) - 1)
+                f = v - h
+                x0, y0, x1, y1 = hops[h]
+                e = f * f * (3 - 2 * f)
+                sx.circle(x0 + (x1 - x0) * f, y0 + (y1 - y0) * e, 2.6, fill=NAVY, stroke=None)
+                sx.circle(x0 + (x1 - x0) * f, y0 + (y1 - y0) * e, 4.6, fill=None, stroke=CYAN_EDGE, width=0.7)
+
+        # The bonus token appears at the end of the kept path once the verdict reaches it.
+        last = path[-1]
+        bx = place[last][0] + ws[last] + 20
+        by = place[last][1]
+        if judge >= 1:
+            a = smooth((u - g_end - HOLD - JUDGE) / (SETTLE * 0.8))
+            if fly == 0:
+                edge(place[last][0] + ws[last], by, bx, by, "kept", 0, a)
+                tag(rnd["bonus"], bx, by, "bonus", 1 - a)
+
+        # The kept tags (and the bonus) fly into the sentence and turn into words.
+        if fly > 0:
+            tags = [(place[i][0], place[i][1], nodes[i]["text"], "kept") for i in path[1:]]
+            tags.append((bx, by, rnd["bonus"], "bonus"))
+            _, dst = sentence_x(before + words[k])
+            dst = dst[len(before):]
+            for j, ((x, y, tok, kind), tx) in enumerate(zip(tags, dst)):
+                f = fly       # one progress for all: gaps blend tree and sentence spacing, so words never meet
+                # The tag leaves the tree; halfway it sheds its box and the bare word lands in the sentence.
+                sx_, sy = x + TAG_PAD, y + 2.6                   # where the tag's text sits, baseline
+                # Across first, below the sentence, then up into its own slot: no word passes through another.
+                cx = sx_ + (tx - sx_) * smooth(min(1.0, f * 1.5))
+                cy = sy + (TEXT_Y - sy) * smooth(max(0.0, f * 1.5 - 0.5))
+                if f < 0.5:
+                    tag(tok, cx - TAG_PAD, cy - 2.6, kind, gone=f * 1.2)
+                elif f > 0:
+                    label(tok.strip(" "), cx, cy, SIZE, sx.lerp_color(NAVY, TXT, smooth((f - 0.5) / 0.5)))
+
+        # tau for this round, once settled.
         if settle > 0:
-            t(f"{n_kept} tokens from one target pass", W - X0, H - 16, 6.6, BLUE, "semibold", anchor="right",
-              opacity=int(100 * settle))
-            label_x = W - X0 - tw(f"{n_kept} tokens from one target pass", 6.6, "semibold") - 10
+            sx.tex(rf"$\tau = {len(path)}$", W - X0, H - 16, 9, fade(NAVY, 1 - settle), anchor="right")
+            sx.tex(rf"\textrm{{round {k + 1}}}", W - X0 - 34, H - 16, 6.8, fade(TXT, 1 - settle), anchor="right")
         else:
-            label_x = W - X0
-        t(label, label_x, H - 16, 6.6, GREY, anchor="right")
+            sx.tex(rf"\textrm{{round {k + 1}}}", W - X0, H - 16, 6.8, TXT, anchor="right")
 
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         sx.OUT = tmp
         a = sx.Anim("hero", W, H, scene, duration=total, fps=24, loop=True)
-        a.gif(scale=2, colors=48, workers=6)
+        a.gif(scale=2, colors=128, workers=6)
         a.mp4(scale=3, bg=PAPER, workers=6)
+        whiten(os.path.join(tmp, "hero.gif"))
         for ext in ("gif", "mp4"):
             src = os.path.join(tmp, f"hero.{ext}")
             if os.path.exists(src):
                 subprocess.run(["cp", src, os.path.join(OUT, f"hero.{ext}")], check=True)
                 print(f"wrote docs/figures/hero.{ext} ({os.path.getsize(src) / 1e6:.2f} MB)")
+    return scene, W, H, total
+
+
+def whiten(path, fps=24):
+    """Re-encode a GIF so its paper is pure white: Pillow's quantiser averages the background with the pale
+    fills and tints it. Near-white pixels are snapped to white, then ffmpeg builds one palette for all frames."""
+    from PIL import Image
+    im = Image.open(path)
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in range(im.n_frames):
+            im.seek(k)
+            a = np.asarray(im.convert("RGB")).copy()
+            a[(a >= 246).all(-1)] = 255
+            Image.fromarray(a).save(os.path.join(tmp, f"{k:04d}.png"))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(fps), "-i",
+                        os.path.join(tmp, "%04d.png"), "-filter_complex",
+                        "[0]split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];"
+                        "[b][p]paletteuse=dither=none", "-loop", "0", path], check=True)
 
 
 # ---------------------------------------------------------------- result figures (drawn once results exist)
+METHODS = [("draft model", SERIES[1]), ("head, chain", SERIES[2]), ("head, tree", SERIES[3]),
+           ("head, dynamic tree", SERIES[0])]
+
+
+def fig_batch():
+    """E3: speedup against batch size, one line per method, the per-prompt speedups faint behind."""
+    rows = load("e3_batch")
+    if rows is None:
+        print("skip batch: no docs/results/e3_batch.json yet")
+        return
+    raise NotImplementedError("drawn once E3 has run: Axes + series per method + vref at speedup 1")
+
+
 def fig_speedup():
     """E1: speedup per method and dataset, with bootstrap intervals."""
     rows = load("e1_main")
     if rows is None:
         print("skip speedup: no docs/results/e1_main.json yet")
         return
-    raise NotImplementedError("drawn once E1 has run; the json schema is fixed by bench/run.py")
-
-
-def fig_batch():
-    """E3: speedup against batch size, one line per method."""
-    rows = load("e3_batch")
-    if rows is None:
-        print("skip batch: no docs/results/e3_batch.json yet")
-        return
-    raise NotImplementedError("drawn once E3 has run")
+    raise NotImplementedError("drawn once E1 has run")
 
 
 def fig_drift():
-    """E4: tokens per target pass over a drifting request stream, frozen against online heads."""
+    """E4: tokens per target pass over a drifting request stream; dotted lines at the phase changes."""
     rows = load("e4_drift")
     if rows is None:
         print("skip drift: no docs/results/e4_drift.json yet")
         return
-    raise NotImplementedError("drawn once E4 has run")
+    raise NotImplementedError("drawn once E4 has run: Axes + series per policy + vref per phase change")
 
 
-FIGURES = {"method": fig_method, "hero": fig_hero, "speedup": fig_speedup, "batch": fig_batch, "drift": fig_drift}
+def fig_style():
+    """A specimen of the plot helpers on synthetic curves, to keep the result figures' look in sight."""
+    def draw():
+        legend_top([(n, c) for n, c in METHODS], 250, 14)
+        rng = np.random.default_rng(0)
+        xs = np.array([1, 2, 4, 8, 16])
+        for j, (title, base) in enumerate([("MT-Bench", 3.1), ("HumanEval", 3.6)]):
+            ax = Axes(48 + j * 230, 34, 180, 110, (0, 17), (0.5, 3.5), [1, 2, 4, 8, 16], [1, 2, 3],
+                      xlabel=r"\textrm{batch size}", ylabel=r"\textrm{speedup}" if j == 0 else None,
+                      title=r"\textrm{" + title + " (synthetic)}")
+            ax.vref(8, text=r"\textrm{crossover}" if j == 1 else None)
+            for m_, (name, color) in enumerate(METHODS):
+                ys = 1 + (base - 1) * (0.55 + 0.15 * m_) * np.exp(-xs / (6 + 2 * m_))
+                pts = (np.repeat(xs, 6) + rng.normal(0, 0.15, 30), np.repeat(ys, 6) + rng.normal(0, 0.12, 30))
+                ax.series(xs, ys, color, scatter=pts)
+        return 180
+
+    write("style", 480, draw)
+
+
+FIGURES = {"method": fig_method, "hero": fig_hero, "style": fig_style, "speedup": fig_speedup,
+           "batch": fig_batch, "drift": fig_drift}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
