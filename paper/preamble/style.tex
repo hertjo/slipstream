@@ -90,6 +90,23 @@
 % A result that is not in yet: says so in the thesis' pink, never a made-up number.
 \newcommand{\pending}[1]{{\color{pink}\footnotesize\spacedlowsmallcaps{pending}\enspace #1}}
 
+% A small drawing beside the text it explains, 5.3 cm wide (its natural size), `lines` lines tall.
+\usepackage{wrapfig}
+\setlength{\intextsep}{2pt}
+\newcommand{\aside}[2]{%
+  \begin{wrapfigure}[#2]{R}{5.5cm}\vspace{-0.6\baselineskip}%   R: moves on if it would not fit on the page
+    \hfill\includegraphics[width=5.3cm]{figures/#1}%
+  \end{wrapfigure}}
+% One paragraph and its drawing side by side, for a spot where a wrap would float away (near a heading).
+\newcommand{\besidetext}[2]{%
+  \par\smallskip\noindent
+  \begin{minipage}[t]{\dimexpr\textwidth-5.7cm}\vspace{0pt}\setlength{\parindent}{1em}\indent #2\end{minipage}\hfill
+  \begin{minipage}[t]{5.3cm}\vspace{0pt}\includegraphics[width=5.3cm]{figures/#1}\end{minipage}\par\smallskip}
+% Two drawings side by side between paragraphs, where the text beside them would be too short.
+\newcommand{\asidepair}[2]{%
+  \par\smallskip\noindent\hfill\includegraphics[width=5.3cm]{figures/#1}\hfill
+  \includegraphics[width=5.3cm]{figures/#2}\hfill\null\par\smallskip}
+
 % A figure slot: the PDF when it exists, a labelled frame of the right size until then.
 \newcommand{\figslot}[2]{%
   \IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{%
