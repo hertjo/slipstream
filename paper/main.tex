@@ -33,7 +33,7 @@ $2PN$ floating-point operations. On a device with bandwidth $\bw$ and peak throu
 \begin{equation}\label{eq:roofline}
   T(N) \;\geq\; \max\braces*{2P/\bw,\; 2PN/\peak},
 \end{equation}
-which is flat in $N$ up to the ridge point $N^\ast = \peak/\bw$. Qwen3-8B on an H100 reads $15.1$\,GB a pass,
+which is flat in $N$ up to the ridge point $N^\ast = \peak/\bw$. Qwen3-8B~\cite{qwen3} on an H100 reads $15.1$\,GB a pass,
 so every pass takes at least $4.5$\,ms, plain decoding is capped at 221 tokens per second, and $N^\ast \approx
 295$ (\cref{app:roofline}). Kernels this skinny reach neither peak and the flat region ends earlier in practice,
 but verifying a few dozen tokens still costs about one decoding step.
@@ -96,10 +96,11 @@ falls with depth, so the experiments report measured $\tau$, not \eqref{eq:tau}.
 % ------------------------------------------------------------------------------------------------------------
 \section{Trees}\label{sec:trees}
 
-A chain spends its budget on one guess per depth; a tree $\gT$ spends it where the draft is unsure. Its root is
+A chain spends its budget on one guess per depth; a tree $\gT$ spends it where the draft is unsure, and growing it by the draft's own confidence
+places it well~\cite{li2024b}. Its root is
 the last emitted token, node $v$ stands for the prefix $h_v$ spelled by its path, and $C(v)$ are its children.
 One target pass scores every node, each attending to the committed prefix and its own ancestors at position
-$\abs{h}$ plus its depth~\cite{miao2024}. Two rules keep the output exact.
+$\abs{h}$ plus its depth~\cite{miao2024, cai2024}. Two rules keep the output exact.
 
 \begin{proposition}[Draw and match]\label{prop:match}
 At node $v$ draw $y \sim \pt(\cdot \given h_v)$; if $y$ is the token of a child $u \in C(v)$, move to $u$ and
@@ -130,7 +131,7 @@ trees and rejects on sampled chains.
 % ------------------------------------------------------------------------------------------------------------
 \section{The draft head and what to train it for}\label{sec:head}
 
-The draft is a head on the target~\cite{li2024}. At position $t$ a linear map fuses the target's hidden states
+The draft is a head on the target~\cite{li2024, li2025}. At position $t$ a linear map fuses the target's hidden states
 from a low, a middle and a high layer, the result is joined with the embedding of token $t + 1$, and one
 decoder block predicts the next hidden state, which the target's final norm and output projection turn into
 $\qd_\theta$. Drafting further feeds the head its own predicted states, and training unrolls the same
@@ -232,6 +233,17 @@ verification. \emph{ASPLOS}, 2024.
 \bibitem{li2024}
 Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE: speculative sampling requires rethinking feature uncertainty.
 \emph{ICML}, 2024.
+\bibitem{li2024b}
+Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE-2: faster inference of language models with dynamic draft trees.
+\emph{EMNLP}, 2024.
+\bibitem{li2025}
+Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE-3: scaling up inference acceleration of large language models via
+training-time test. \emph{NeurIPS}, 2025.
+\bibitem{cai2024}
+T.~Cai, Y.~Li, Z.~Geng, H.~Peng, J.~D.~Lee, D.~Chen, T.~Dao. Medusa: simple LLM inference acceleration framework
+with multiple decoding heads. \emph{ICML}, 2024.
+\bibitem{qwen3}
+Qwen Team. Qwen3 technical report. \emph{arXiv:2505.09388}, 2025.
 \bibitem{liu2024}
 X.~Liu et al. Online speculative decoding. \emph{ICML}, 2024.
 \bibitem{baseten2026}
