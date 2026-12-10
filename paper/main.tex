@@ -1,0 +1,296 @@
+\RequirePackage{fix-cm}
+\documentclass[paper=a4, fontsize=10pt, numbers=noenddot, parskip=false]{scrartcl}
+
+\input{preamble/style}
+\input{preamble/math}
+
+\begin{document}
+\frenchspacing
+\raggedbottom
+
+\notetitle{Slipstream}
+  {Speculative decoding with a draft head that learns from verification}
+  {Johannes Herter \enspace\textperiodcentered\enspace December 2026}
+
+\begin{noteabstract}
+At batch size one, a decoding step of a large language model is bounded by how fast its weights can be read,
+so checking several guessed tokens costs about as much as producing one. Speculative decoding uses this slack:
+a cheap draft proposes tokens, the target scores them in one pass, and a rejection rule keeps the output
+distribution exactly that of the target. The saving depends on how often the two agree, an agreement learned
+from data that erodes when the traffic moves away from that data. Yet every verification pass computes the
+target's next-token distribution at every drafted position, which is exactly the supervision the draft lacks.
+We derive the guarantees that make speculative decoding exact on chains and trees, characterise when it pays
+off, and train a draft head online on the by-products of verification.
+\pending{one sentence of results.}
+\end{noteabstract}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Decoding at batch size one is a memory problem}\label{sec:roofline}
+
+A pass that reads $P$ parameters in bf16 and scores $N$ tokens moves at least $2P$ bytes and performs about
+$2PN$ floating-point operations. On a device with bandwidth $\bw$ and peak throughput $\peak$,
+\begin{equation}\label{eq:roofline}
+  T(N) \;\geq\; \max\braces*{2P/\bw,\; 2PN/\peak},
+\end{equation}
+which is flat in $N$ up to the ridge point $N^\ast = \peak/\bw$. Qwen3-8B on an H100 reads $15.1$\,GB a pass,
+so every pass takes at least $4.5$\,ms, plain decoding is capped at 221 tokens per second, and $N^\ast \approx
+295$ (\cref{app:roofline}). Kernels this skinny reach neither peak and the flat region ends earlier in practice,
+but verifying a few dozen tokens still costs about one decoding step.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Speculative sampling}\label{sec:sampling}
+
+Fix a prefix $h$ and write $\pt = \pt(\cdot \given h)$, $\qd = \qd(\cdot \given h)$ for the target's and the
+draft's next-token distributions on the vocabulary $\vocab$, temperature included, and
+$\TV(\pt, \qd) = \tfrac12 \norm{\pt - \qd}_1$. The rule is the standard one~\cite{leviathan2023, chen2023}.
+
+\begin{theorem}[Exactness]\label{thm:exact}
+Draw $x \sim \qd$ and accept it with probability $\min\braces{1, \pt(x)/\qd(x)}$; otherwise output
+$y \sim \res = \pospart{\pt - \qd} / \norm{\pospart{\pt - \qd}}_1$. The output is distributed as $\pt$, and the
+draft is accepted with probability
+\begin{equation}\label{eq:alpha}
+  \acc \;=\; \textstyle\sum_{x \in \vocab} \min\braces{\pt(x), \qd(x)} \;=\; 1 - \TV(\pt, \qd).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Accepting $x$ has probability $\qd(x)\min\braces{1, \pt(x)/\qd(x)} = \min\braces{\pt(x), \qd(x)}$, which sums to
+$\acc$. As $\min\braces{a, b} = a - \pospart{a - b}$, the rejection probability $1 - \acc$ is
+$\norm{\pospart{\pt - \qd}}_1$, so $\prob(\text{output} = y) = \min\braces{\pt(y), \qd(y)} + \pospart{\pt(y) -
+\qd(y)} = \pt(y)$. If $\acc = 1$ the rejection branch has probability zero. The second form of
+\eqref{eq:alpha} is $\min\braces{a, b} = \tfrac12(a + b - \abs{a - b})$.
+\end{proof}
+
+Greedy decoding is the zero-temperature limit, where $\pt$ and $\qd$ are one-hot: a draft is kept exactly when
+it is the target's argmax, which is also the residual. The implementation has one code path for both.
+
+\head{Chains.} The draft proposes $x_i \sim \qd(\cdot \given h, x_{<i})$ for $i \leq \gamma$, one target pass returns
+$\pt(\cdot \given h, x_{<i})$ for all $\gamma + 1$ prefixes, and \cref{thm:exact} runs left to right. The first
+rejection ends the round with its residual sample; if all drafts survive, a bonus token comes from
+$\pt(\cdot \given h, x_{\leq\gamma})$. A round emits $\tau \in \braces{1, \dots, \gamma + 1}$ tokens per target
+pass, with the law of ancestral sampling from $\pt$ (\cref{app:proofs}).
+
+\begin{proposition}[When speculation pays]\label{prop:speedup}
+If positions are accepted independently with probability $\acc < 1$, then $\prob(\tau > i) = \acc^i$ for
+$i \leq \gamma$ and
+\begin{equation}\label{eq:tau}
+  \exof{\tau} = \textstyle\sum_{i=0}^{\gamma} \acc^i = \dfrac{1 - \acc^{\gamma+1}}{1 - \acc},
+  \qquad
+  S(\gamma) = \dfrac{1 - \acc^{\gamma+1}}{(1 - \acc)(1 + \gamma\cost)},
+\end{equation}
+where $S$ is the speedup when a draft step costs $\cost$ target passes and a pass over $\gamma + 1$ tokens costs
+one. Some $\gamma \geq 1$ beats plain decoding if and only if $\acc > \cost$, and the best real $\gamma$ has a
+closed form in the Lambert function (\cref{app:gamma}).
+\end{proposition}
+
+\begin{proof}[Proof of the threshold]
+If $\acc \leq \cost$, then $\sum_{i \leq \gamma} \acc^i \leq 1 + \gamma\acc \leq 1 + \gamma\cost$, so $S \leq 1$
+for every $\gamma$. If $\acc > \cost$, then $S(1) = (1 + \acc)/(1 + \cost) > 1$.
+\end{proof}
+
+The head of \cref{sec:head} reads $0.9$\,B parameters a step against the target's $7.6$\,B, so $\cost \approx
+0.12$; at $\acc = 0.8$ the best chain has $\gamma = 5$, $\exof{\tau} = 3.7$ and $S = 2.3$. Acceptance in fact
+falls with depth, so the experiments report measured $\tau$, not \eqref{eq:tau}.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Trees}\label{sec:trees}
+
+A chain spends its budget on one guess per depth; a tree $\gT$ spends it where the draft is unsure. Its root is
+the last emitted token, node $v$ stands for the prefix $h_v$ spelled by its path, and $C(v)$ are its children.
+One target pass scores every node, each attending to the committed prefix and its own ancestors at position
+$\abs{h}$ plus its depth~\cite{miao2024}. Two rules keep the output exact.
+
+\begin{proposition}[Draw and match]\label{prop:match}
+At node $v$ draw $y \sim \pt(\cdot \given h_v)$; if $y$ is the token of a child $u \in C(v)$, move to $u$ and
+repeat, otherwise emit the path and then $y$. For any tree the output has the law of ancestral sampling from
+$\pt$, and the walk descends from $v$ with probability $m(v) = \sum_{u \in C(v)} \pt(x_u \given h_v)$.
+\end{proposition}
+
+\begin{proof}
+Every emitted token, the path included, is a draw from $\pt$ given what precedes it; the tree only decides when
+the round stops. Draws at nodes the walk never visits are independent of it and unused.
+\end{proof}
+
+\begin{proposition}[Recursive rejection]\label{prop:recursive}
+Let $v$ have children $x_1, \dots, x_k$ drawn independently from $\qd(\cdot \given h_v)$. Starting from $\res_1 =
+\pt(\cdot \given h_v)$, accept $x_i$ with probability $\min\braces{1, \res_i(x_i)/\qd(x_i)}$ and otherwise set
+$\res_{i+1} = \pospart{\res_i - \qd}/\norm{\pospart{\res_i - \qd}}_1$; if all are rejected, emit $y \sim
+\res_{k+1}$. The token leaving $v$ is distributed as $\pt(\cdot \given h_v)$.
+\end{proposition}
+
+Stage $i$ is \cref{thm:exact} with target $\res_i$; the proof inducts backwards from the last stage
+(\cref{app:proofs}). The rules reward different drafts. For a child drawn from $\qd$, rejection accepts with
+probability $\sum_x \min\braces{\pt(x), \qd(x)}$ and matching with $\ex_{x \sim \qd}\pt(x) = \sum_x
+\pt(x)\qd(x)$, never more, since $\pt\qd \leq \min\braces{\pt, \qd}$ on $[0, 1]$. Matching only asks that the
+children cover the target's mass, so it suits children chosen as the draft's top $k$: a draft that ranks like
+the target scores well even if miscalibrated, and no two children repeat a token. Slipstream matches on top-$k$
+trees and rejects on sampled chains.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{The draft head and what to train it for}\label{sec:head}
+
+The draft is a head on the target~\cite{li2024}. At position $t$ a linear map fuses the target's hidden states
+from a low, a middle and a high layer, the result is joined with the embedding of token $t + 1$, and one
+decoder block predicts the next hidden state, which the target's final norm and output projection turn into
+$\qd_\theta$. Drafting further feeds the head its own predicted states, and training unrolls the same
+recursion so that the head learns on the inputs it will see.
+
+By \eqref{eq:alpha} a position contributes $1 - \TV(\pt, \qd_\theta)$. The usual loss is the forward divergence
+$\KL(\pt \,\Vert\, \qd_\theta)$, cross-entropy against the target's soft labels, and Pinsker's inequality ties the
+two together:
+\begin{equation}\label{eq:pinsker}
+  1 - \acc = \TV(\pt, \qd_\theta) \leq \sqrt{\tfrac12 \KL(\pt \,\Vert\, \qd_\theta)}.
+\end{equation}
+The gradients in the head's logits $z$ (\cref{app:grads}) say which to start from:
+\begin{equation}\label{eq:grads}
+  \nabla_z \KL(\pt \,\Vert\, \qd_\theta) = \qd_\theta - \pt,
+  \qquad
+  \partial_{z_j} \TV(\pt, \qd_\theta) = \tfrac12\, \qd_\theta(j)\parens[\big]{s_j - \ex_{\qd_\theta} s},
+  \quad s_j = \sign\parens[\big]{\qd_\theta(j) - \pt(j)}.
+\end{equation}
+The divergence pulls up every token the target prefers, however unlikely the draft finds it; the total
+variation gradient carries a factor $\qd_\theta(j)$ and vanishes on exactly the tokens a poor draft is missing.
+We train with the divergence and test total variation as a fine-tuning loss.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Learning from verification}\label{sec:online}
+
+Verifying a tree of $N$ nodes yields $N$ training pairs for free: the target's features at each node and
+$\pt(\cdot \given h_v)$, at rejected nodes as much as at accepted ones. The pairs are on-policy, drawn at the
+contexts the draft itself proposes, and we keep the target's top-$K$ probabilities rather than all
+$151{,}936$. Between decoding steps the server updates the head from a buffer of its last $B$ requests, mixed
+with replay of the original data at rate $\lambda$. If the traffic switches from $\gD_0$ to $\gD_1$, with head
+losses $\gL_0$ and $\gL_1$, then $n$ requests later the update minimises
+\begin{equation}\label{eq:mixture}
+  \gL_{w}(\theta) = w\,\gL_0(\theta) + (1 - w)\,\gL_1(\theta),
+  \qquad w = \lambda + (1 - \lambda)\pospart{1 - n/B}.
+\end{equation}
+Buffer lag and replay act through one weight on the old traffic: it decays to $\lambda$ over $B$ requests, which
+sets the recovery time, and $\lambda$ sets where it settles.
+
+\begin{proposition}[Bias against forgetting]\label{prop:tradeoff}
+If $\theta_w$ minimises $\gL_w$, then $w \mapsto \gL_1(\theta_w)$ is nondecreasing and $w \mapsto
+\gL_0(\theta_w)$ is nonincreasing.
+\end{proposition}
+
+The proof uses only the optimality of $\theta_w$ and $\theta_{w'}$, no convexity (\cref{app:proofs}). With
+\eqref{eq:pinsker}, a lower loss on a distribution bounds acceptance there from below, so replay buys acceptance
+on old traffic, should it return, with acceptance on current traffic, and no $\lambda$ improves both.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Experiments}\label{sec:experiments}
+
+\head{Correctness.} The hand-written model matches the reference implementation to $1.1 \cdot 10^{-4}$ in the
+logits of Qwen3-0.6B in fp32. Greedy speculative decoding reproduces greedy decoding token for token on every
+test prompt, for chains, top-$k$ trees and sampled trees, with drafts kept in every case. On a toy model with
+known $\pt$ and $\qd$ over six tokens, a chi-squared test on the joint law of two generated tokens
+($3 \cdot 10^4$ samples) gives $p = 0.67$, $0.51$ and $0.15$ for chains, matching and recursive rejection, and
+rejects at $p < 10^{-6}$ a rule that resamples from $\pt$ instead of the residual.
+
+\head{Speed.} \pending{E1: $\tau$, tokens per second and speedup with 95\% intervals for plain decoding, a draft
+model and the head on chains, static and dynamic trees; MT-Bench, HumanEval, GSM8K, MedQA; temperatures 0 and 1;
+Qwen3-8B on one H100. E2 ablations, E3 speedup against batch size.}
+
+\head{Drift.} \pending{E4: $\tau$ per request over a stream moving from chat to code to medical questions, for a
+frozen head, online updates and online updates with replay; recovery time and forgetting. E5: the cost of
+updating.}
+
+\begin{figure}[h]
+  \begin{minipage}[t]{0.49\linewidth}\figslot{figures/e1.pdf}{3.6cm}\end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\figslot{figures/drift.pdf}{3.6cm}\end{minipage}
+  \caption{\pending{Left: speedup and tokens per pass by method and dataset. Right: acceptance over a drifting
+  stream for the three policies.}}\label{fig:results}
+\end{figure}
+
+\head{Limitations.} \pending{written with the results.}
+
+% ------------------------------------------------------------------------------------------------------------
+\begingroup\footnotesize
+\setlength{\bibsep}{1pt}
+\renewcommand{\refname}{\normalsize\spacedlowsmallcaps{References}}
+\begin{thebibliography}{9}
+\bibitem{leviathan2023}
+Y.~Leviathan, M.~Kalman, Y.~Matias. Fast inference from transformers via speculative decoding. \emph{ICML}, 2023.
+\bibitem{chen2023}
+C.~Chen, S.~Borgeaud, G.~Irving, J.-B.~Lespiau, L.~Sifre, J.~Jumper. Accelerating large language model decoding
+with speculative sampling. \emph{arXiv:2302.01318}, 2023.
+\bibitem{miao2024}
+X.~Miao et al. SpecInfer: accelerating large language model serving with tree-based speculative inference and
+verification. \emph{ASPLOS}, 2024.
+\bibitem{li2024}
+Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE: speculative sampling requires rethinking feature uncertainty.
+\emph{ICML}, 2024.
+\end{thebibliography}
+\endgroup
+
+% ------------------------------------------------------------------------------------------------------------
+\clearpage
+\appendix
+\section{The roofline for Qwen3-8B}\label{app:roofline}
+
+Qwen3-8B has hidden size $H = 4096$, 36 blocks, 32 query and 8 key-value heads of dimension 128, an MLP of width
+$12{,}288$ and an untied vocabulary of $151{,}936$. A block holds $2H^2$ query and output weights, $2 \cdot H \cdot
+1024$ key and value weights and $3 \cdot H \cdot 12{,}288$ MLP weights, $192.9$\,M in all. A pass reads the 36
+blocks and the output projection, $P = 36 \cdot 192.9\,\mathrm{M} + 622\,\mathrm{M} = 7.57$\,B parameters or
+$15.1$\,GB in bf16; the input embedding is gathered row by row. At $\bw = 3.35$\,TB/s this takes $4.52$\,ms,
+while the $2P = 15.1$\,GFLOP of one token take $15.3\,\mu$s at $\peak = 989$\,TFLOP/s (dense bf16). A pass over
+$N$ tokens has an arithmetic intensity of about $N$ FLOP per byte against the device's $\peak/\bw = 295$, so it
+is memory-bound for every $N$ below that.
+
+The cache adds $2 \cdot 36 \cdot 8 \cdot 128$ values per token of context, $147{,}456$ bytes in bf16, so a pass
+at context $L$ moves $15.1\,\mathrm{GB} + 0.147\,\mathrm{MB} \cdot L$, two percent more at $L = 2048$.
+Attention adds $4 \cdot 36 \cdot 4096 \cdot L$ FLOP per scored token, small next to $2P$ until $L$ reaches tens of
+thousands.
+
+\section{The best chain length}\label{app:gamma}
+
+With $a = -\ln \acc > 0$, maximise $f(\gamma) = (1 - e^{-a(\gamma+1)})/(1 + \gamma\cost)$ over $\gamma \geq 0$.
+The condition $f' = 0$ reads $e^{-a(\gamma+1)}\parens{\cost + a(1 + \gamma\cost)} = \cost$. With
+$z = \cost + a + a\gamma\cost$, so that $a(\gamma + 1) = (z - \cost - a + a\cost)/\cost$, it becomes
+$-(z/\cost)\, e^{-z/\cost} = -e^{-1 - a(1-\cost)/\cost}$. For $\cost < 1$ the right-hand side lies in $(-1/e, 0)$, so $-z/\cost$ is a value of the Lambert function, on the
+lower branch because $z/\cost = 1 + a/\cost + a\gamma > 1$. Solving for $\gamma$,
+\[
+  \gamma^\ast = \frac{-\cost\, W_{-1}\!\parens*{-e^{-1 - a(1-\cost)/\cost}} - \cost - a}{a\cost},
+\]
+and the chain length is the better of the two neighbouring integers. For $\acc = 0.8$ and $\cost = 0.12$,
+$\gamma^\ast = 5.25$; for $\acc = 0.9$, $\gamma^\ast = 8.78$ and $S = 3.1$.
+
+\section{Proofs}\label{app:proofs}
+
+\head{Chains.} Condition on the history up to position $i$ and on the acceptance of $x_1, \dots, x_{i-1}$. The
+draft drew $x_i$ from $\qd(\cdot \given h, x_{<i})$ with randomness independent of the earlier acceptance coins,
+so on this event $x_i$ is still a fresh draw from it, and \cref{thm:exact} makes the token emitted at position
+$i$ a draw from $\pt(\cdot \given h, x_{<i})$. The bonus token is drawn from $\pt$ directly. The chain rule of
+probability assembles the joint law.
+
+\head{Recursive rejection.} Let $Z_i$ be the token emitted when the procedure starts at stage $i$ with residual
+$\res_i$. By definition $Z_{k+1} \sim \res_{k+1}$. If $Z_{i+1} \sim \res_{i+1}$, stage $i$ proposes $x_i \sim
+\qd$ independently of the later children, accepts with probability $\min\braces{1, \res_i(x_i)/\qd(x_i)}$ and
+otherwise returns a draw from $\res_{i+1} = \pospart{\res_i - \qd}/\norm{\pospart{\res_i - \qd}}_1$. That is
+\cref{thm:exact} with target $\res_i$, so $Z_i \sim \res_i$, and $Z_1 \sim \res_1 = \pt(\cdot \given h_v)$. The walk
+leaves $v$ downwards with probability $1 - \prod_{i \leq k}(1 - \acc_i)$, $\acc_i = \sum_x \min\braces{\res_i(x),
+\qd(x)}$.
+
+\head{Bias against forgetting.} Let $w < w'$ and $\Delta_j = \gL_j(\theta_{w'}) - \gL_j(\theta_w)$. Optimality of
+$\theta_w$ for $\gL_w$ and of $\theta_{w'}$ for $\gL_{w'}$ gives
+\[
+  w\,\Delta_0 + (1 - w)\,\Delta_1 \geq 0,
+  \qquad
+  w'\,\Delta_0 + (1 - w')\,\Delta_1 \leq 0.
+\]
+Subtracting, $(w' - w)(\Delta_0 - \Delta_1) \leq 0$, so $\Delta_0 \leq \Delta_1$. The first inequality then
+gives $\Delta_1 \geq w(\Delta_1 - \Delta_0) \geq 0$, and the second $\Delta_0 \leq -(1 - w')(\Delta_1 - \Delta_0)
+\leq 0$.
+
+\section{Gradients of the two losses}\label{app:grads}
+
+With $\qd = \softmax(z)$, $\partial \qd(y)/\partial z_j = \qd(y)(\one[y = j] - \qd(j))$. The divergence is
+$\KL(\pt \,\Vert\, \qd) = \sum_y \pt(y)\ln \pt(y) - \sum_y \pt(y) z_y + \ln\sum_y e^{z_y}$, with gradient
+$\qd - \pt$. Total variation has $\partial \TV/\partial \qd(y) = \tfrac12 s_y$ wherever $\qd(y) \neq \pt(y)$, so
+\[
+  \frac{\partial \TV}{\partial z_j}
+  = \frac12 \sum_y s_y\, \qd(y)\parens[\big]{\one[y = j] - \qd(j)}
+  = \frac12\, \qd(j)\parens[\Big]{s_j - \sum_y s_y \qd(y)}.
+\]
+A token with $\pt(j) > 0 = \qd(j)$ receives no gradient from total variation and $-\pt(j)$ from the divergence.
+\end{document}
