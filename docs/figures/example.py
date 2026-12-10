@@ -35,6 +35,14 @@ cache.commit(len(ids) - 1)
 drafter.start(ids)
 root, generated, rounds = int(ids[-1]), [], []
 
+
+def next_tokens(p, q, top=8):
+    """The union of p's and q's top tokens, most likely first, each with both probabilities."""
+    ids_ = set(p.topk(top).indices.tolist()) | (set(q.topk(top).indices.tolist()) if q is not None else set())
+    rows = [{"text": tok.decode([j]), "p": round(float(p[j]), 4),
+             "q": None if q is None else round(float(q[j]), 4)} for j in ids_]
+    return sorted(rows, key=lambda r: -max(r["p"], r["q"] or 0))
+
 with torch.no_grad():
     for _ in range(ROUNDS):
         tree, q = drafter.propose(root, 1.0, None)
@@ -45,11 +53,16 @@ with torch.no_grad():
         nodes = []
         for i, t in enumerate(toks):
             par = tree.parents[i]
+            drafted = bool(q[i].sum() > 0)          # the draft ran at this node (leaves of the last level: no)
             nodes.append({
                 "token": t, "text": tok.decode([t]), "parent": par, "depth": int(tree.depth[i]),
                 "q": None if par < 0 else round(float(q[par, t]), 4),       # draft probability given the parent
                 "p": None if par < 0 else round(float(p[par, t]), 4),       # target probability given the parent
                 "argmax": tok.decode([int(p[i].argmax())]),                 # the token the target wants next
+                # Both next-token distributions after this node at temperature 1: the overlap over the whole
+                # vocabulary, and the top tokens of either, with both probabilities each.
+                "alpha": round(float(torch.minimum(p[i], q[i]).sum()), 4) if drafted else None,
+                "next": next_tokens(p[i], q[i] if drafted else None),
             })
         rounds.append({"context": tok.decode(generated), "nodes": nodes, "path": path,
                        "bonus": tok.decode([token]), "bonus_token": token})

@@ -136,20 +136,23 @@ def load(name):
 class Axes:
     """A plot in the house style: CM tick labels, a light grid, a dark L-shaped frame."""
 
-    def __init__(self, x, y, w, h, xlim, ylim, xticks, yticks, xlabel=None, ylabel=None, title=None):
+    def __init__(self, x, y, w, h, xlim, ylim, xticks, yticks, xlabel=None, ylabel=None, title=None, size=5.6):
+        """Ticks are values, or (value, LaTeX label) pairs for scales the numbers don't show (log axes)."""
         self.x, self.y, self.w, self.h, self.xlim, self.ylim = x, y, w, h, xlim, ylim
-        for v in xticks:
+        xticks = [t if isinstance(t, tuple) else (t, f"${t:g}$") for t in xticks]
+        yticks = [t if isinstance(t, tuple) else (t, f"${t:g}$") for t in yticks]
+        for v, _ in xticks:
             sx.line(self.X(v), y, self.X(v), y + h, stroke=GRID, width=0.5)
-        for v in yticks:
+        for v, _ in yticks:
             sx.line(x, self.Y(v), x + w, self.Y(v), stroke=GRID, width=0.5)
         sx.line(x, y, x, y + h + 3, stroke=AXIS, width=0.7)
         sx.line(x - 3, y + h, x + w, y + h, stroke=AXIS, width=0.7)
-        for v in xticks:
+        for v, s_ in xticks:
             sx.line(self.X(v), y + h, self.X(v), y + h + 2.5, stroke=AXIS, width=0.5)
-            label(f"${v:g}$", self.X(v), y + h + 10, 5.6, TXT, anchor="center", math=True)
-        for v in yticks:
+            sx.tex(s_, self.X(v), y + h + 4, size, TXT, anchor="center", valign="top")
+        for v, s_ in yticks:
             sx.line(x - 2.5, self.Y(v), x, self.Y(v), stroke=AXIS, width=0.5)
-            label(f"${v:g}$", x - 5, self.Y(v), 5.6, TXT, anchor="right", valign="middle", math=True)
+            sx.tex(s_, x - 5, self.Y(v), size, TXT, anchor="right", valign="middle")
         if xlabel:
             sx.tex(xlabel, x + w / 2, y + h + 22, 6.8, "#222222", anchor="center")
         if ylabel:
@@ -466,31 +469,212 @@ def hero_parts():
     return ex, ex["rounds"][first:], lead
 
 
+# The roofline of one target pass, from the numbers derived in the write-up: Qwen3-8B in bf16 reads
+# 2P = 15.1 GB of weights per pass, an H100 streams beta = 3.35 TB/s and computes phi = 989 TFLOP/s.
+ROOF_BYTES, ROOF_BW, ROOF_FLOPS = 15.1e9, 3.35e12, 989e12
+
+
+def pass_ms(n):
+    """Time of one forward pass that scores n tokens: max(2P / beta, 2PN / phi), with P = bytes / 2."""
+    return 1e3 * np.maximum(ROOF_BYTES / ROOF_BW, ROOF_BYTES * n / ROOF_FLOPS)
+
+
+RIDGE = ROOF_FLOPS / ROOF_BW          # tokens per pass where the two limits meet, about 295
+DRAFT_COST = 0.12                     # c: a draft step's cost relative to a target pass, as in the write-up
+
+
+def speedup(a, g, c=DRAFT_COST):
+    """Expected speedup of a chain of g drafts accepted with probability a each."""
+    return (1 - a ** (g + 1)) / ((1 - a) * (1 + g * c))
+
+
+def roofline_panel(x, y, w, h, n_scored, appear):
+    """Time per target pass against tokens scored in it; a marker at the tree being verified."""
+    title = r"\textrm{why verifying a tree is free}"
+    top = group(x, y, w, h, title)
+    sx.tex(r"$T(N) = \max\bigl(2P/\beta,\ 2PN/\varphi\bigr)$\textrm{, Qwen3-8B on an H100}", x + 1.5 * U, top,
+           7.4, TXT, valign="top")
+    ax_x, ax_y = x + 1.5 * U + 3.5 * U, top + 3 * U
+    ax_w, ax_h = w - (ax_x - x) - 2 * U, h - (ax_y - y) - 5.5 * U
+    lx = (0, np.log10(4096))
+    ly = (np.log10(2), 2)
+    with ground(BOX_FILL):
+        ax = Axes(ax_x, ax_y, ax_w, ax_h, lx, ly,
+                  [(np.log10(v), f"${v}$") for v in (1, 16, 256, 4096)],
+                  [(np.log10(v), f"${v}$") for v in (3, 10, 30, 100)], size=6)
+        sx.tex(r"\textrm{tokens scored in one pass, } $N$", ax_x + ax_w / 2, ax_y + ax_h + 2.6 * U, 6.6,
+               "#222222", anchor="center", valign="middle")
+        sx.tex(r"\rotatebox{90}{\textrm{ms}}", ax_x - 3.2 * U, ax_y + ax_h / 2, 6.6, "#222222", anchor="center",
+               valign="middle")
+        ns = np.logspace(0, np.log10(4096), 80)
+        pts = [(ax.X(np.log10(n)), ax.Y(np.log10(pass_ms(n)))) for n in ns]
+        sx.poly(pts, stroke=VIOLET, width=1.3, fill=None, cap="round")
+        ax.vref(np.log10(RIDGE))
+        sx.tex(rf"$N^\star \approx {RIDGE:.0f}$", ax.X(np.log10(RIDGE)) + 3, ax.Y(1.62), 6.2, REF)
+        # Plain decoding scores one token; this round's pass scores the whole tree, at the same cost.
+        px, py = ax.X(0), ax.Y(np.log10(pass_ms(1)))
+        sx.circle(px, py, 1.8, fill=GREY_DOT, stroke=None)
+        if appear > 0:
+            n = max(1, n_scored)
+            mx, my = ax.X(np.log10(n)), ax.Y(np.log10(pass_ms(n)))
+            sx.circle(mx, my, 2.8, fill=fade(NAVY, 1 - appear), stroke=None)
+            sx.circle(mx, my, 5, fill=None, stroke=fade(CYAN_EDGE, 1 - appear), width=0.8)
+    n = max(1, n_scored)
+    sx.tex(rf"\textrm{{this pass: }}$N = {n}$\textrm{{, {pass_ms(n):.1f} ms}}", x + w - 1.5 * U, y + 1.5 * U, 8,
+           NAVY, anchor="right", valign="top")
+
+
+GREY_DOT = "#9A9AB8"
+RESID = "#7FE5C1"
+
+
+def pq_panel(x, y, w, h, node, kept_child, appear, show_p):
+    """The node being checked: target p against draft q over the next token, with the overlap alpha."""
+    name = show(node["text"])
+    title = (r"\textrm{after ``" + esc(name) + r"'': target } $p$ \textrm{ against draft } $q$")
+    top = group(x, y, w, h, title)
+    aw = 18 * U                                        # the alpha box on the right
+    lab_w = 7 * U
+    bx = x + 1.5 * U + lab_w
+    bw = w - 1.5 * U - lab_w - 2 * U - aw - 1.5 * U - 9 * U
+    rows = node["next"][:6]
+    rh = 1.6 * U
+    drafted = node["alpha"] is not None             # the draft ran here (not at the last level's leaves)
+    with ground(BOX_FILL):
+        for j, r in enumerate(rows):
+            cy = top + U + j * rh + rh / 2
+            p_, q_ = r["p"] * appear * (1 if show_p else 0), (r["q"] or 0) * appear
+            mine = r["text"] == kept_child
+            label(show(r["text"]), bx - U, cy, 7.6, NAVY if mine else TXT, anchor="right", valign="middle")
+            sx.rect(bx, cy - 2.6, bw, 5.2, fill=PAPER, stroke=None)
+            if drafted and not show_p:                  # while the tree grows: the draft's proposals alone
+                sx.rect(bx, cy - 2.6, bw * q_, 5.2, fill=VIOLET, stroke=None)
+                val = rf"$q\,{r['q']:.2f}$"
+            elif drafted:
+                m = min(p_, q_)
+                sx.rect(bx, cy - 2.6, bw * m, 5.2, fill=NAVY, stroke=None)
+                if p_ > q_:
+                    sx.rect(bx + bw * m, cy - 2.6, bw * (p_ - m), 5.2, fill=RESID, stroke=None)
+                elif q_ > p_:
+                    sx.rect(bx + bw * m, cy - 2.6, bw * (q_ - m), 5.2, fill=sx.lerp_color(DASH, BOX_FILL, 0.45),
+                            stroke=None)
+                val = rf"$p\,{r['p']:.2f}\ \ q\,{r['q']:.2f}$"
+            else:
+                sx.rect(bx, cy - 2.6, bw * p_, 5.2, fill=CHIP, stroke=None)
+                val = rf"$p\,{r['p']:.2f}$"
+            sx.tex(val, bx + bw + U, cy, 6.8, fade(TXT, 1 - appear), valign="middle")
+        # The key under the bars.
+        ky = y + h - 1.5 * U - 3
+        kx = x + 1.5 * U
+        for color, text in ([(NAVY, r"$\min(p, q)$\textrm{: kept}"), (RESID, r"$(p - q)_+$\textrm{: resampled from}"),
+                             (sx.lerp_color(DASH, BOX_FILL, 0.45), r"$(q - p)_+$\textrm{: draft's excess}")]
+                            if drafted else [(CHIP, r"\textrm{no draft here: the target picks}")]):
+            sx.rect(kx, ky - 2.6, 2 * U, 5.2, fill=color, stroke=None)
+            kx += 2 * U + 0.6 * U + sx.tex(text, kx + 2 * U + 0.6 * U, ky, 6.4, TXT, valign="middle") + 2 * U
+
+    # The overlap, in its own cyan box.
+    ax0 = x + w - 1.5 * U - aw
+    ay0, ah = top, y + h - 1.5 * U - top
+    group(ax0, ay0, aw, ah, cyan=True)
+    cx = ax0 + aw / 2
+    sx.tex(r"$\alpha = \sum_x \min(p, q)$", cx, ay0 + 2.2 * U, 8.2, NAVY, anchor="center", valign="middle")
+    sx.tex(r"$\phantom{\alpha} = 1 - \mathrm{TV}(p, q)$", cx, ay0 + 4.4 * U, 8.2, NAVY, anchor="center",
+           valign="middle")
+    with ground(CYAN_FILL):
+        if drafted and show_p:
+            sx.tex(rf"${node['alpha']:.2f}$", cx, ay0 + ah - 3.6 * U, 22, fade(NAVY, 1 - appear), anchor="center",
+                   valign="middle")
+            sx.tex(r"\textrm{chance a draft is kept}", cx, ay0 + ah - 1.3 * U, 6.4, fade(TXT, 1 - appear),
+                   anchor="center", valign="middle")
+        elif not drafted:
+            sx.tex(r"\textrm{the target's own token}", cx, ay0 + ah - 1.3 * U, 6.4, TXT, anchor="center",
+                   valign="middle")
+            tag(node["argmax"], cx - tag_w(node["argmax"]) / 2, ay0 + ah - 3.8 * U, "bonus", 1 - appear)
+        else:
+            sx.tex(r"\textrm{the draft proposes}", cx, ay0 + ah - 2.6 * U, 6.8, TXT, anchor="center",
+                   valign="middle")
+
+
+def surface_panel(x, y, w, h, alpha_hat, n_seen, gamma, time):
+    """The expected speedup over (alpha, gamma), with the run's measured alpha on it; a slow camera swing."""
+    title = rf"\textrm{{expected speedup }} $S(\alpha, \gamma)$\textrm{{, }} $c = {DRAFT_COST}$"
+    top = group(x, y, w, h, title)
+    box = ((0.3, 0.97), (1, 8), (0, 4.5))
+    az = -58 + 16 * np.sin(2 * np.pi * time)
+    sc = sx.Scene3D(w - 2 * U, h - (top - y) - 4 * U, az=az, el=26, box=box, aspect=(1, 1, 0.8), margin=8, zoom=1.28,
+                    ox=x + U, oy=top)
+    al = np.linspace(*box[0], 36)
+    ga = np.linspace(*box[1], 30)
+    A, G = np.meshgrid(al, ga, indexing="ij")
+    Z = np.minimum(speedup(A, G), box[2][1])
+    sc.surface(A, G, Z, stops=[(0, "#93BDF8"), (0.4, VIOLET), (1, NAVY)], zlim=box[2], shade=0.45)
+    sc.surface(A, G, np.ones_like(Z), stops=[(0, RESID), (1, RESID)], alpha=95)
+    sc.place()
+    # The floor's edges, the S = 1 level (break-even) on the surface, and the run's point with its drop line.
+    (a0, a1), (g0, g1), _ = box
+    sc.lines([([a0, a1, a1, a0, a0], [g0, g0, g1, g1, g0], [0, 0, 0, 0, 0])], col="#B9B6E8", w=0.5, hidden=False)
+    sc.lines([([a0, a0], [g1, g1], [0, box[2][1]])], col="#B9B6E8", w=0.5, hidden=False)     # the S axis
+    gs = np.linspace(g0, g1, 40)
+    a_even = []
+    for g in gs:
+        lo, hi = a0, a1
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if speedup(mid, g) < 1 else (lo, mid)
+        a_even.append(lo)
+    sc.lines([(np.array(a_even), gs, np.ones_like(gs))], col="#2E9E80", w=1.0)
+    for text, (a_, g_, z_), dx, anchor in ((r"$\alpha$", (a1 + 0.06, g0, 0), 0, "center"),
+                                          (r"$\gamma$", (a1, g1 + 0.8, 0), 0, "center"),
+                                          (r"$S$", (a0, g1, box[2][1] * 0.92), 5, "left")):   # beside its axis
+        P = sc.proj(np.array([a_]), np.array([g_]), np.array([z_]))
+        sx.tex(text, float(np.ravel(P[0])[0]) + dx, float(np.ravel(P[1])[0]), 8.4, TXT, anchor=anchor,
+               valign="middle")
+    if n_seen:
+        s_ = speedup(alpha_hat, gamma)
+        sc.lines([([alpha_hat, alpha_hat], [gamma, gamma], [0, s_])], col=NAVY, w=0.6, dash=[1.2, 1.2], hidden=False)
+        P = sc.proj(np.array([alpha_hat]), np.array([gamma]), np.array([s_]))
+        px, py = float(np.ravel(P[0])[0]), float(np.ravel(P[1])[0])
+        sx.circle(px, py, 2.8, fill=NAVY, stroke=None)
+        sx.circle(px, py, 5, fill=None, stroke=CYAN_EDGE, width=0.8)
+        sx.tex(rf"$\hat\alpha = {alpha_hat:.2f}$\textrm{{ over {n_seen} checked node{"s" if n_seen > 1 else ""}, }}"
+               rf"$\gamma = {gamma}$\textrm{{: }}$S = {s_:.2f}$", x + w / 2, y + h - 1.5 * U, 7, NAVY,
+               anchor="center")
+    sx.tex(r"\textrm{break-even } $S = 1$", x + w - 1.5 * U, top, 6.6, "#2E9E80", anchor="right", valign="top")
+
+
 def hero_anim():
-    """The README animation as an sx.Anim. Real rounds of one generation: the draft tree grows level by
-    level, a point carries the verdict down the kept path, rejected drafts fade out, the kept tags slide
-    under the sentence and rise into it as words, and the next round starts from the target's own token."""
+    """The README animation as an sx.Anim. Real rounds of one generation. Each round the draft tree grows
+    level by level while the roofline marker counts the tokens one pass will score; then a point carries the
+    verdict down the kept path, and at each node the panel below shows the target's and the draft's real
+    next-token distributions and their overlap; the measured alpha moves the point on the speedup surface;
+    rejected drafts fade, and the kept tags rise into the sentence as words."""
     ex, rounds, lead = hero_parts()
     depth = ex["depth"]
-    GROW, HOLD, JUDGE, SETTLE, FLY, END = 0.5, 0.15, 0.85, 0.3, 0.75, 1.8
+    GROW, HOLD, JUDGE, SETTLE, FLY, END = 0.55, 0.2, 2.6, 0.35, 0.8, 2.2
     per = GROW * depth + HOLD + JUDGE + SETTLE + FLY
     total = per * len(rounds) + END
-    SIZE, GAP, ROWH, PAD = 10.0, 3 * U, 2.5 * U, 1.5 * U
+    SIZE, GAP, ROWH, PAD = 10.0, 5 * U, 2.5 * U, 1.5 * U
     sp = space(SIZE)
     words = [[r["nodes"][i]["text"] for i in r["path"][1:]] + [r["bonus"]] for r in rounds]
+    # Running alpha: the mean overlap over every node verified so far (in play order).
+    checked = [[r["nodes"][i]["alpha"] for i in r["path"] if r["nodes"][i]["alpha"] is not None] for r in rounds]
 
-    # Geometry: a title line, the sentence box, then the tree box with the readout box beside it.
-    W = 520
+    # Geometry on the 8 pt grid: title; the sentence; row C: tree | tau | roofline; row D: p and q | surface.
+    W = 800
     X0 = 2 * U
     title_y = 2 * U
     sent_y, sent_h = title_y + 3 * U, 5 * U
-    tree_y = sent_y + sent_h + 2 * U
+    row_c = sent_y + sent_h + 2 * U
     sizes = [tree_size(r, GAP, ROWH) for r in rounds]
     tree_title = r"\textrm{draft tree, round 1 of 3}"
-    tree_h = title_h(tree_title, 8) + 2 * U + max(s[1] for s in sizes) + PAD
-    read_w = 15 * U
-    tree_w = W - 2 * X0 - 2 * U - read_w
-    H = tree_y + tree_h + 2 * U
+    tree_h = max(title_h(tree_title, 8) + 2 * U + max(s[1] for s in sizes) + PAD, 23 * U)
+    tree_w, read_w = 47.5 * U, 13 * U
+    roof_x = X0 + tree_w + 2 * U + read_w + 2 * U
+    roof_w = W - X0 - roof_x
+    row_d = row_c + tree_h + 2 * U
+    row_d_h = 20 * U
+    pq_w = tree_w + 2 * U + read_w
+    H = row_d + row_d_h + 2 * U
     TEXT_Y = sent_y + sent_h / 2 + 3.4
     TEXT_X = X0 + PAD
 
@@ -499,7 +683,6 @@ def hero_anim():
         return v * v * v * (v * (6 * v - 15) + 10)
 
     def sentence_x(tokens):
-        """The x after the lead text and these tokens, and where each token's word starts."""
         x = TEXT_X + width(lead.strip(), SIZE)
         starts = []
         for tok in tokens:
@@ -517,15 +700,21 @@ def hero_anim():
         done = s_ >= per * len(rounds)
         sx.rect(0, 0, W, H, fill=PAPER, stroke=None)
         sx.tex(r"\textrm{\textbf{Slipstream}\quad draft a tree with } $q$\textrm{, verify it with } $p$"
-               r"\textrm{ in one pass, keep what } $p$ \textrm{ agrees with}", X0, title_y + 1.2 * U, 9, NAVY,
+               r"\textrm{ in one pass, keep what } $p$ \textrm{ agrees with}", X0, title_y + 1.2 * U, 9.5, NAVY,
                valign="middle")
 
         g_end = GROW * depth
-        judge = (u - g_end - HOLD) / JUDGE
+        jt = (u - g_end - HOLD) / JUDGE                 # 0 .. 1 over the verdict
         settle = smooth((u - g_end - HOLD - JUDGE) / SETTLE)
         fly = 0.0 if done else smooth((u - g_end - HOLD - JUDGE - SETTLE) / FLY)
+        hops = len(path) - 1
+        # The verdict visits the kept path's nodes in turn: one segment per hop, then one at the last node.
+        v = max(0.0, min(1.0, jt)) * (hops + 1)
+        at = min(int(v), hops)                          # index into path of the node being checked
+        seg = v - at
+        verdict_depth = v if jt > 0 else -1
 
-        # ---- the sentence box
+        # ---- the sentence
         group(X0, sent_y, W - 2 * X0, sent_h, cyan=True)
         before = [tok for r in words[:k] for tok in r]
         landed = before + (words[k] if done or fly >= 1 else [])
@@ -533,39 +722,78 @@ def hero_anim():
         end_x, starts = sentence_x(landed)
         for tok, x in zip(landed, starts):
             label(tok.strip(" "), x, TEXT_Y, SIZE, TXT)
-        if fly == 0 or fly >= 1:                       # the caret steps aside while words land
+        if fly == 0 or fly >= 1:
             sx.line(end_x + 2, TEXT_Y - 8, end_x + 2, TEXT_Y + 2.5, stroke=NAVY, width=0.9)
 
-        # ---- the tree box
+        # ---- the tree
         n_total = sum(len(r) for r in words)
         title = (rf"\textrm{{draft tree, round {k + 1} of {len(rounds)}}}" if not done
                  else r"\textrm{every round verified by the target}")
-        group(X0, tree_y, tree_w, tree_h)
-        if fly == 0:                                   # the title steps aside for the words in flight
+        group(X0, row_c, tree_w, tree_h)
+        if fly == 0:
             with ground(BOX_FILL):
-                sx.tex(title, X0 + PAD, tree_y + PAD, 8, fade(NAVY, 0 if done else settle), valign="top")
+                sx.tex(title, X0 + PAD, row_c + PAD, 8, fade(NAVY, 0 if done else settle), valign="top")
         _, th_k, rel, ws = sizes[k]
-        body_h = max(s_[1] for s_ in sizes)
-        first_row = tree_y + title_h(tree_title, 8) + 2 * U + TAG_H / 2 + (body_h - th_k) / 2   # centred
+        body_h = tree_h - title_h(tree_title, 8) - 2 * U - PAD
+        first_row = row_c + title_h(tree_title, 8) + 2 * U + TAG_H / 2 + (body_h - th_k) / 2
         place = [(X0 + PAD + px, first_row + py) for px, py in rel]
         last = path[-1]
         bx, by = place[last][0] + ws[last] + 2.5 * U, place[last][1]
 
-        # ---- the readout box
+        # ---- tau
         rx = X0 + tree_w + 2 * U
-        group(rx, tree_y, read_w, tree_h, cyan=True)
+        group(rx, row_c, read_w, tree_h, cyan=True)
         rcx = rx + read_w / 2
         if done:
-            sx.tex(r"$\bar\tau$", rcx, tree_y + 3 * U, 11, NAVY, anchor="center", valign="middle")
-            sx.tex(rf"${n_total / len(rounds):.1f}$", rcx, tree_y + tree_h / 2, 26, NAVY, anchor="center",
+            sx.tex(r"$\bar\tau$", rcx, row_c + 3 * U, 11, NAVY, anchor="center", valign="middle")
+            sx.tex(rf"${n_total / len(rounds):.1f}$", rcx, row_c + tree_h / 2, 26, NAVY, anchor="center",
                    valign="middle")
-            sx.tex(rf"\textrm{{{n_total} tokens in}}", rcx, tree_y + tree_h - 4.5 * U, 7.6, TXT, anchor="center")
-            sx.tex(rf"\textrm{{{len(rounds)} target passes}}", rcx, tree_y + tree_h - 2.5 * U, 7.6, TXT,
+            sx.tex(rf"\textrm{{{n_total} tokens in}}", rcx, row_c + tree_h - 4.5 * U, 7.6, TXT, anchor="center")
+            sx.tex(rf"\textrm{{{len(rounds)} target passes}}", rcx, row_c + tree_h - 2.5 * U, 7.6, TXT,
                    anchor="center")
-            # A recap: each round's kept chain and the target's own token, one row per round.
+        else:
+            sx.tex(r"$\tau$", rcx, row_c + 3 * U, 11, NAVY, anchor="center", valign="middle")
+            if settle > 0:
+                with ground(CYAN_FILL):
+                    sx.tex(rf"${len(path)}$", rcx, row_c + tree_h / 2, 26, fade(NAVY, 1 - settle), anchor="center",
+                           valign="middle")
+            sx.tex(r"\textrm{tokens from}", rcx, row_c + tree_h - 4.5 * U, 7.6, TXT, anchor="center")
+            sx.tex(r"\textrm{one target pass}", rcx, row_c + tree_h - 2.5 * U, 7.6, TXT, anchor="center")
+
+        # ---- the roofline: the marker counts the tree's tokens as it grows
+        if done:
+            n_scored, appear = len(rounds[-1]["nodes"]), 1.0
+        else:
+            n_scored = 1 + sum(1 for i, n in enumerate(nodes) if i and u >= GROW * (n["depth"] - 1) + GROW * 0.5)
+            appear = 1.0
+        roofline_panel(roof_x, row_c, roof_w, tree_h, n_scored, appear)
+
+        # ---- p and q at the node being checked (the root while the tree grows)
+        if done:
+            node_i, show_p, ap = path[-1], True, 1.0
+        elif jt <= 0:
+            node_i, show_p, ap = 0, False, smooth(u / (GROW * 0.8))
+        else:
+            node_i, show_p, ap = path[at], True, smooth(seg * 3) if jt < 1 else 1.0
+        kept_child = nodes[path[path.index(node_i) + 1]]["text"] if node_i != path[-1] else nodes[node_i]["argmax"]
+        pq_panel(X0, row_d, pq_w, row_d_h, nodes[node_i], kept_child, ap, show_p)
+
+        # ---- the speedup surface: the measured alpha so far, over every node verified
+        seen = [a for r in checked[:k] for a in r]
+        if not done and jt > 0:
+            seen += [nodes[i]["alpha"] for i in path[: at + 1] if nodes[i]["alpha"] is not None]
+        elif not done and jt <= 0:
+            pass
+        else:
+            seen = [a for r in checked for a in r]
+        alpha_hat = sum(seen) / len(seen) if seen else None
+        surface_panel(X0 + pq_w + 2 * U, row_d, W - 2 * X0 - pq_w - 2 * U, row_d_h, alpha_hat, len(seen), depth,
+                      time)
+
+        if done:
             appear = smooth((s_ - per * len(rounds)) / 0.6)
-            top = tree_y + title_h(tree_title, 8) + 1.5 * U
-            row = (tree_h - (top - tree_y) - PAD) / len(rounds)
+            top = row_c + title_h(tree_title, 8) + 1.5 * U
+            row = (tree_h - (top - row_c) - PAD) / len(rounds)
             with ground(BOX_FILL):
                 for j, r in enumerate(rounds):
                     y = top + row * (j + 0.5)
@@ -577,48 +805,43 @@ def hero_anim():
                             edge(x - 1.5 * U, y, x, y, "kept", 1 - appear)
                         x += tag(tok, x, y, "bonus" if m == len(toks) - 1 else "kept", 1 - appear) + 1.5 * U
             return
-        sx.tex(r"$\tau$", rcx, tree_y + 3 * U, 11, NAVY, anchor="center", valign="middle")
-        if settle > 0:
-            with ground(CYAN_FILL):
-                sx.tex(rf"${len(path)}$", rcx, tree_y + tree_h / 2, 26, fade(NAVY, 1 - settle), anchor="center",
-                       valign="middle")
-        sx.tex(r"\textrm{tokens from}", rcx, tree_y + tree_h - 4.5 * U, 7.6, TXT, anchor="center")
-        sx.tex(r"\textrm{one target pass}", rcx, tree_y + tree_h - 2.5 * U, 7.6, TXT, anchor="center")
 
         with ground(BOX_FILL):
             grow = {i: smooth((u - GROW * (n["depth"] - 1)) / GROW) for i, n in enumerate(nodes) if i}
             state, gone = {}, {}
-            if judge > 0:
+            if jt > 0:
                 for i in range(1, len(nodes)):
-                    if judge * (depth + 0.3) >= nodes[i]["depth"]:
+                    if verdict_depth >= nodes[i]["depth"]:
                         state[i] = "kept" if i in path else "rejected"
                 for i in range(1, len(nodes)):
                     if i not in path:
-                        gone[i] = 0.5 * min(1.0, max(0.0, judge)) + 0.5 * settle    # dimmed, gone before the flight
+                        gone[i] = 0.5 * min(1.0, max(0.0, v / (hops + 1))) + 0.5 * settle
             if fly > 0:
                 for i in path:
-                    gone[i] = 1.0                          # the kept tags leave the tree and fly
+                    gone[i] = 1.0
             draw_tree(rnd, place, ws, state, gone, grow)
 
-            if 0 < judge < 1:                              # the point that carries the verdict
-                hops = [(place[a][0] + ws[a], place[a][1], place[b][0], place[b][1]) for a, b in zip(path, path[1:])]
-                if hops:
-                    v = smooth(judge) * len(hops)
-                    h = min(int(v), len(hops) - 1)
-                    f = v - h
-                    xa, ya, xb, yb = hops[h]
-                    e = f * f * (3 - 2 * f)
-                    sx.circle(xa + (xb - xa) * f, ya + (yb - ya) * e, 2.8, fill=NAVY, stroke=None)
-                    sx.circle(xa + (xb - xa) * f, ya + (yb - ya) * e, 5, fill=None, stroke=CYAN_EDGE, width=0.8)
+            # The node being checked, ringed in the tree as in the panel below.
+            if fly == 0:
+                ring = node_i
+                rxx, ryy = place[ring]
+                sx.rect(rxx - 2.5, ryy - TAG_H / 2 - 2.5, ws[ring] + 5, TAG_H + 5, fill=None,
+                        stroke=fade(CYAN_EDGE, settle), width=1.1)
 
-            if judge >= 1 and fly == 0:                    # the target's own token at the end of the path
-                a = smooth((u - g_end - HOLD - JUDGE) / (SETTLE * 0.8))
+            if 0 < jt < 1 and at < hops:               # the point that carries the verdict along a hop
+                a_, b_ = path[at], path[at + 1]
+                xa, ya, xb, yb = place[a_][0] + ws[a_], place[a_][1], place[b_][0], place[b_][1]
+                f = smooth(seg)
+                e = f * f * (3 - 2 * f)
+                sx.circle(xa + (xb - xa) * f, ya + (yb - ya) * e, 2.8, fill=NAVY, stroke=None)
+                sx.circle(xa + (xb - xa) * f, ya + (yb - ya) * e, 5, fill=None, stroke=CYAN_EDGE, width=0.8)
+
+            if jt >= 1 - 1 / (hops + 1) and fly == 0:  # the target's own token, once the last node is reached
+                a = smooth((v - hops) * 1.5) if jt < 1 else 1.0
                 edge(place[last][0] + ws[last], by, bx, by, "kept", 0, a)
                 tag(rnd["bonus"], bx, by, "bonus", 1 - a)
 
         if fly > 0:
-            # One progress for all words in flight: their gaps blend tree and sentence spacing, so they never
-            # meet. Across first, below the sentence, then up into the slot.
             tags = [(place[i][0], place[i][1], nodes[i]["text"], "kept") for i in path[1:]]
             tags.append((bx, by, rnd["bonus"], "bonus"))
             _, dst = sentence_x(before + words[k])
@@ -643,8 +866,8 @@ def fig_hero():
     with tempfile.TemporaryDirectory() as tmp:
         sx.OUT = tmp
         a = hero_anim()
-        a.gif(scale=2, colors=128, workers=6)
-        a.mp4(scale=3, bg=PAPER, workers=6)
+        a.gif(scale=1.5, colors=160, workers=6)
+        a.mp4(scale=2.4, bg=PAPER, workers=6)
         whiten(os.path.join(tmp, "hero.gif"))
         for ext in ("gif", "mp4"):
             src = os.path.join(tmp, f"hero.{ext}")
