@@ -122,7 +122,7 @@ def main():
             seen += 1
             loss, _ = train_step(head, target, torch.tensor([ids], device=dev), start, a.steps, a.loss, a.decay)
             (loss / a.accumulate).backward()
-            losses.append(float(loss))
+            losses.append(loss.item())                # a plain number, detached from the graph
         torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)
         opt.step()
         sched.step()

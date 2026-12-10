@@ -47,11 +47,14 @@ class Head(nn.Module):
         """g from a target pass: the fused taps, or the last hidden state for the ablation."""
         return self.fuse(torch.cat(taps, -1) if self.config.fused else hidden)
 
+    # The borrowed target layers may be in bf16 while the head trains in fp32, so cast at the boundary.
     def logits(self, h: torch.Tensor) -> torch.Tensor:
-        return self.target.lm_head(self.norm(h))
+        lm_head = self.target.lm_head
+        return lm_head(self.norm(h).to(lm_head.weight.dtype))
 
     def pair_inputs(self, g: torch.Tensor, tokens: torch.Tensor) -> torch.Tensor:
-        return self.fc(torch.cat([g, self.target.embed_tokens(tokens)], -1))
+        embedding = self.target.embed_tokens(tokens).to(g.dtype)
+        return self.fc(torch.cat([g, embedding], -1))
 
     # ------------------------------------------------------------------ drafting
     def new_cache(self, batch: int, max_len: int) -> KVCache:

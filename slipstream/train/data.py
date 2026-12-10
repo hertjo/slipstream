@@ -4,6 +4,7 @@ The head has to predict the target, not the people who wrote a dataset, so every
 target's own continuation. Held-out prompts come from splits that training never reads.
 
     python -m slipstream.train.data --target Qwen/Qwen3-0.6B --domain chat --n 600 --out data/chat-0.6b.jsonl
+    python -m slipstream.train.data ... --engine vllm      # on a GPU, much faster
 """
 from __future__ import annotations
 
@@ -87,6 +88,33 @@ def respond(target_id: str, texts: list[str], out: Path, max_new: int, temperatu
                                 "prompts": len(texts)}, indent=1))
 
 
+def respond_vllm(target_id: str, texts: list[str], out: Path, max_new: int, temperature: float,
+                 chunk: int = 2000) -> None:
+    """Like `respond`, with vLLM's batched engine: about 20x faster on a GPU. Used for data only, never
+    for decoding experiments. Written in chunks so a preempted run resumes where it stopped."""
+    from vllm import LLM, SamplingParams
+    from vllm.inputs import TokensPrompt
+    llm = LLM(target_id, dtype="bfloat16", gpu_memory_utilization=0.85, seed=0)
+    tok = llm.get_tokenizer()
+    params = SamplingParams(temperature=temperature, max_tokens=max_new, seed=0)
+    done = sum(1 for _ in out.open()) if out.exists() else 0
+    t0, made = time.time(), 0
+    with out.open("a") as f:
+        for i in range(done, len(texts), chunk):
+            ids = [chat_ids(tok, t) for t in texts[i:i + chunk]]
+            outs = llm.generate([TokensPrompt(prompt_token_ids=p) for p in ids], params, use_tqdm=False)
+            for p, o in zip(ids, outs):
+                response = list(o.outputs[0].token_ids)
+                f.write(json.dumps({"prompt": p, "response": response}) + "\n")
+                made += len(response)
+            f.flush()
+            print(f"{min(i + chunk, len(texts))}/{len(texts)} prompts, {made / (time.time() - t0):.0f} tok/s",
+                  flush=True)
+    out.with_suffix(".meta.json").write_text(json.dumps(
+        {"target": target_id, "max_new": max_new, "temperature": temperature, "prompts": len(texts),
+         "engine": "vllm"}, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
@@ -96,11 +124,16 @@ def main():
     ap.add_argument("--max-new", type=int, default=384)
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--engine", default="hf", choices=["hf", "vllm"])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    respond(a.target, prompts(a.domain, a.split, a.n), a.out, a.max_new, a.temperature, a.batch, dev)
+    texts = prompts(a.domain, a.split, a.n)
+    if a.engine == "vllm":
+        respond_vllm(a.target, texts, a.out, a.max_new, a.temperature)
+    else:
+        respond(a.target, texts, a.out, a.max_new, a.temperature, a.batch, dev)
 
 
 if __name__ == "__main__":
