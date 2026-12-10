@@ -16,6 +16,35 @@ hidden states and next-token distributions at every drafted position. Those are 
 draft needs, and they cost nothing extra. Slipstream trains the draft head online on that signal and measures
 how much speedup it recovers, how quickly, and what it costs.
 
+## Prior work and what is new here
+
+Learning the draft from served traffic has been done before.
+
+- **Online speculative decoding** (Liu et al., ICML 2024, code public): distils a separate small draft model
+  (LLaMA-160M for Vicuna-7B) on the queries it serves.
+  - Its loss is forward KL. Reverse KL and JSD are mentioned without numbers.
+  - Acceptance recovers after a change of domain.
+  - The buffer is released after every update.
+  - Forgetting is judged from a single figure.
+  - The training cost is estimated in FLOPs and bandwidth, not measured in a serving loop.
+- **A production report** (Baseten engineering blog, June 2026, no code): trains EAGLE-3-style drafts on live
+  hidden states streamed to separate training nodes, for about 20% higher median acceptance. It publishes no
+  drift, forgetting or cost analysis.
+
+Slipstream is built against these, and each difference is something we measure rather than claim:
+
+| | Earlier work | Slipstream |
+|---|---|---|
+| Draft | A separate model drafting chains | A head reading fused target features and drafting trees |
+| Training signal | Target distributions at drafted tokens | The same plus target features, all produced by verification itself |
+| Forgetting | Buffer dropped after each update; one figure | Recovery against forgetting as a stated trade-off (replay rate λ), measured both ways |
+| Cost | Estimated, or a separate cluster | Updates on the serving GPU between decode steps, priced in tokens/s, with a break-even point |
+| Loss | Forward KL | Forward KL against total variation, the quantity acceptance is |
+| Baseline in E4 | none | An online-distilled draft model in the earlier style, on the same stream |
+
+"Better" is only claimed where E4 and E5 show it. If the head adapts no faster than the online-distilled
+draft model, that is the result.
+
 ## What gets built from scratch
 
 Nothing in the decode path comes from an inference library. Hugging Face `transformers` appears only as the
@@ -73,6 +102,7 @@ shrinks as batching fills that compute. Showing where it crosses 1× is the hone
 - the frozen head
 - online updates on recent traffic only
 - online updates mixed with replay of the original data
+- a separate draft model (Qwen3-0.6B) distilled online in the earlier style, as the baseline to beat
 
 Measured:
 - τ per request over time
