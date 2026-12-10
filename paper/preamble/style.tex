@@ -92,7 +92,11 @@
 
 % A small drawing beside the text it explains, 5.3 cm wide (its natural size), `lines` lines tall.
 \usepackage{wrapfig}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
 \setlength{\intextsep}{2pt}
+% Before a heading that is followed by a wrapped drawing: break the page here unless this much room is left
+% (the drawing sits between the heading and its paragraph, so the usual bond between the two is gone).
+\newcommand{\roomfor}[1]{\par\vspace{0pt plus #1}\penalty-200\vspace{0pt plus -#1}}
 \newcommand{\aside}[2]{%
   \begin{wrapfigure}[#2]{R}{5.5cm}\vspace{-0.6\baselineskip}%   R: moves on if it would not fit on the page
     \hfill\includegraphics[width=5.3cm]{figures/#1}%
@@ -104,8 +108,8 @@
   \begin{minipage}[t]{5.3cm}\vspace{0pt}\includegraphics[width=5.3cm]{figures/#1}\end{minipage}\par\smallskip}
 % Two drawings side by side between paragraphs, where the text beside them would be too short.
 \newcommand{\asidepair}[2]{%
-  \par\smallskip\noindent\hfill\includegraphics[width=5.3cm]{figures/#1}\hfill
-  \includegraphics[width=5.3cm]{figures/#2}\hfill\null\par\smallskip}
+  \par\smallskip\noindent\hfill$\vcenter{\hbox{\includegraphics[width=5.3cm]{figures/#1}}}$\hfill
+  $\vcenter{\hbox{\includegraphics[width=5.3cm]{figures/#2}}}$\hfill\null\par\smallskip}
 
 % A figure slot: the PDF when it exists, a labelled frame of the right size until then.
 \newcommand{\figslot}[2]{%

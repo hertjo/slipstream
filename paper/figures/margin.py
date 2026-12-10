@@ -1,8 +1,10 @@
-"""The small figures beside the paper's text, drawn with Splinx at print size: SPLINX_CLI=<splinx>/target/release/splinx-cli PYTHONPATH=<splinx>/clients/python <splinx>/clients/python/.venv/bin/python paper/figures/margin.py [name ...]
+"""The small figures beside the paper's text, drawn with Splinx at print size: paper/figures/render.sh [name ...]
 
-Each figure explains one idea at a glance and is set 150 pt wide, the width of the wrap it sits in, so its
-labels print at the sizes drawn here (6-7.5 pt). Writes paper/figures/<name>.pdf; PREVIEW=<dir> also writes a
-PNG there to look at. Real numbers come from pq.json (record.py) and from the paper's own formulas.
+Every figure is drawn at the width it is printed at (150 pt beside the text, 420 pt for the system diagram
+that spans it), so a size written here is the size on paper. All of them follow the one design system below;
+no figure function sets a type size, stroke weight or colour of its own.
+Writes paper/figures/<name>.pdf; PREVIEW=<dir> also writes a PNG. Real numbers come from pq.json (record.py)
+and from the paper's own formulas.
 """
 import json
 import math
@@ -16,16 +18,39 @@ from splinx import draw as sx
 from splinx import tex as sxtex
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W = 150.0                                   # the wrap's width in points
 
-# ---------------------------------------------------------------- the look (the transport papers' figures)
-NAVY = "#0500B5"
-BOX_FILL, BOX_EDGE = "#EDECFF", "#635FED"
-CYAN_FILL, CYAN_EDGE = "#C5EEFF", "#1EAAF3"
-CHIP = "#6762D0"
-KEPT = "#2A22C8"
-VIOLET = "#6B67EE"
-DASH = "#8F89F2"
+# ================================================================ the design system
+W = 150.0                      # figure width in points = printed width
+
+# Type: Computer Modern, two sizes and nothing else.
+S, SM = 7.0, 6.0               # labels; ticks, chips and secondary labels
+
+# Strokes: three weights.
+HAIR, LINE, BOLD = 0.4, 0.7, 1.2      # grids and ticks; outlines, links, axes; data curves and kept paths
+DASHED = [2.0, 1.5]                   # the one dash pattern
+DOTTED = [0.1, 1.8]                   # reference lines (round caps make the dots)
+E = LINE / 2                          # boxes are inset by half their stroke so the page edge never clips them
+
+# Geometry on a 2 pt grid.
+R = 2.0                        # corner radius of every box
+PAD = 4.0                      # inner padding of boxes
+GAP = 2.0                      # gap between an arrow and the box it leaves or reaches
+CHIP_H, CHIP_PAD = 10.0, 3.0   # token chips
+LINK = 5.0                     # distance between chips in a row
+DOT = 1.5                      # radius of a marker on a curve
+SW_W, SW_H = 6.0, 5.0          # legend swatch
+TICK = 2.0                     # tick length; tick labels sit 1.5 pt beyond it
+YL = 26.0                      # left edge of every plot area (room for tick labels and a rotated axis label)
+
+# Colour, by role. The same quantity has the same colour in every figure and in the README animation.
+NAVY = "#0500B5"               # ink; kept mass min(p, q); kept tokens; the main curve
+CHIP = "#6762D0"               # a drafted token; the draft's side
+VIOLET = "#6B67EE"             # links and secondary outlines
+BOX_FILL, BOX_EDGE = "#EDECFF", "#635FED"      # a box
+CYAN_FILL, CYAN_EDGE = "#C5EEFF", "#1EAAF3"    # the target's side: its weights, its own token
+MINT = "#7FE5C1"               # the residual (p - q)+
+EXCESS = "#B9B5F8"             # the draft's excess (q - p)+; a rejected draft
+TEAL = "#50B2D7"               # the second series where two are compared
 SERIES = ["#6B67EE", "#93BDF8", "#50B2D7", "#7FE5C1"]
 TXT = "#333333"
 GRID, AXIS, REF = "#DEDEDE", "#262626", "#444444"
@@ -37,65 +62,111 @@ sxtex.set_preamble(r"""\documentclass[border=0pt]{standalone}
 \begin{document}
 """)
 
-S = 6.6        # label size
-SM = 5.8       # tick and small-label size
 
-
+# ---------------------------------------------------------------- text
 def rm(s):
     return r"\textrm{" + s + "}"
 
 
-def label(s, x, y, size=S, color=TXT, anchor="left", valign="baseline"):
-    """Plain words in Computer Modern."""
-    return sx.tex(rm(s), x, y, size, color, anchor=anchor, valign=valign)
+def label(s, x, y, size=SM, color=TXT, anchor="left"):
+    """Plain words; y is the baseline."""
+    return sx.tex(rm(s), x, y, size, color, anchor=anchor)
 
 
-def math_(s, x, y, size=S, color=NAVY, anchor="left", valign="baseline"):
-    return sx.tex("$" + s + "$", x, y, size, color, anchor=anchor, valign=valign)
+def math_(s, x, y, size=SM, color=TXT, anchor="left"):
+    return sx.tex("$" + s + "$", x, y, size, color, anchor=anchor)
 
 
-def wid(s, size=S, is_math=False):
+def wid(s, size=SM, is_math=False):
     return sx.texw(("$" + s + "$") if is_math else rm(s), size)
+
+
+def mid(yc, size=SM):
+    """The baseline that centres a line of text on yc. Using the font's cap height, not each word's own box,
+    keeps the baselines of 'sky' and 'appears' level."""
+    return yc + 0.34 * size
 
 
 def fade(color, t):
     return sx.lerp_color(color, PAPER, t)
 
 
-def box(x, y, w, h, cyan=False, r=3.0, lw=0.7):
+# ---------------------------------------------------------------- shapes
+def box(x, y, w, h, cyan=False):
     fill, edge = (CYAN_FILL, CYAN_EDGE) if cyan else (BOX_FILL, BOX_EDGE)
-    sx.rect(x, y, w, h, radius=r, fill=fill, stroke=edge, width=lw)
+    sx.rect(x, y, w, h, radius=R, fill=fill, stroke=edge, width=LINE)
 
 
-CHIP_H, CHIP_PAD, CHIP_S = 9.5, 2.6, 6.0
+def panel(x, y, w, h, title):
+    """A zoom level of a system diagram: a pale frame with its title inside."""
+    sx.rect(x, y, w, h, radius=R, fill=fade(BOX_FILL, 0.55), stroke=BOX_EDGE, width=LINE)
+    label(title, x + PAD + 2, y + 11, S, NAVY)
+
+
+def part(name, x, y, w, h, fill=BOX_FILL, edge=BOX_EDGE):
+    """A component inside a panel, its name centred."""
+    sx.rect(x, y, w, h, radius=R, fill=fill, stroke=edge, width=LINE)
+    if name:
+        label(name, x + w / 2, mid(y + h / 2), SM, NAVY, anchor="center")
+
+
+def named_box(name, x, y, w, h, cyan=False, size=S, is_math=False):
+    box(x, y, w, h, cyan)
+    (math_ if is_math else label)(name, x + w / 2, mid(y + h / 2, size), size, NAVY, anchor="center")
 
 
 def chip_w(word):
-    return wid(word, CHIP_S) + 2 * CHIP_PAD
+    return wid(word, SM) + 2 * CHIP_PAD
 
 
-def chip(word, x, y, kind="draft"):
-    """A token tag, left edge x, centred on y. kind: root, draft, kept, rejected, target (cyan). Returns width."""
+def chip(word, x, yc, kind="draft"):
+    """A token, left edge x, centred on yc. root: given; draft: proposed; kept: a draft the target kept;
+    rejected: a draft it did not; target: the target's own token. Returns the width."""
     w = chip_w(word)
-    top = y - CHIP_H / 2
+    top = yc - CHIP_H / 2
     if kind == "target":
-        sx.rect(x, top, w, CHIP_H, fill=CYAN_FILL, stroke=CYAN_EDGE, width=0.6)
+        sx.rect(x + E, top + E, w - 2 * E, CHIP_H - 2 * E, fill=CYAN_FILL, stroke=CYAN_EDGE, width=LINE)
         ink = NAVY
     elif kind == "rejected":
-        sx.rect(x, top, w, CHIP_H, fill=PAPER, stroke=DASH, width=0.6, dash=[1.6, 1.2])
-        ink = DASH
-    elif kind == "faded":
-        sx.rect(x, top, w, CHIP_H, fill=fade(CHIP, 0.75), stroke=None)
-        ink = PAPER
+        sx.rect(x, top, w, CHIP_H, fill=fade(EXCESS, 0.55), stroke=None)
+        ink = CHIP
     else:
-        sx.rect(x, top, w, CHIP_H, fill={"root": NAVY, "draft": CHIP, "kept": KEPT}[kind], stroke=None)
+        sx.rect(x, top, w, CHIP_H, fill={"root": NAVY, "draft": CHIP, "kept": NAVY}[kind], stroke=None)
         ink = PAPER
-    label(word, x + w / 2, y, CHIP_S, ink, anchor="center", valign="middle")
+    label(word, x + w / 2, mid(yc), SM, ink, anchor="center")
     return w
 
 
-def arrow(x0, y0, x1, y1, color=NAVY, w=0.7, head=3.2, dash=None, bend=0.0):
-    sx.arrow((x0, y0), (x1, y1), col=color, w=w, head=head, dash=dash, bend=bend)
+def arrow(x0, y0, x1, y1, color=NAVY, w=LINE, dash=None):
+    """A straight arrow whose tip is exactly (x1, y1). The head grows with the stroke; the shaft stops inside
+    the head so its square end never shows past the point."""
+    L = 3.0 + 2.2 * w
+    half = 0.36 * L
+    d = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / d, (y1 - y0) / d
+    bx, by = x1 - L * ux, y1 - L * uy
+    sx.line(x0, y0, x1 - 0.8 * L * ux, y1 - 0.8 * L * uy, stroke=color, width=w, dash=dash)
+    sx.poly([(x1, y1), (bx - half * uy, by + half * ux), (x1 - 0.8 * L * ux, y1 - 0.8 * L * uy),
+             (bx + half * uy, by - half * ux)], closed=True, fill=color, stroke=None)
+
+
+def link(x0, y0, x1, y1, color=VIOLET, w=LINE, dash=None):
+    """A link between two tokens: leaves and arrives horizontally."""
+    if abs(y1 - y0) < 0.01:
+        sx.line(x0, y0, x1, y1, stroke=color, width=w, dash=dash)
+        return
+    xm = (x0 + x1) / 2
+    ts = np.linspace(0, 1, 24)
+    pts = [((1 - t) ** 3 * x0 + 3 * (1 - t) ** 2 * t * xm + 3 * (1 - t) * t ** 2 * xm + t ** 3 * x1,
+            (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * y0 + 3 * (1 - t) * t ** 2 * y1 + t ** 3 * y1) for t in ts]
+    sx.poly(pts, stroke=color, width=w, fill=None, dash=dash)
+
+
+def legend(items, x=0.0, y=0.0):
+    """Swatches with math labels in one row, starting at the figure's left edge. items: (fill, latex)."""
+    for fill, name in items:
+        sx.rect(x, y, SW_W, SW_H, fill=fill, stroke=None)
+        x += SW_W + 2.5 + math_(name, x + SW_W + 2.5, y + SW_H - 0.4, SM, TXT) + 8
 
 
 def write(name, draw, width=W):
@@ -104,11 +175,11 @@ def write(name, draw, width=W):
         sx.OUT = tmp
         box_ = {}
         sx.single(name, width, 1000, lambda: box_.update(y=draw()))
-        H = math.ceil(box_["y"] + 2)
+        H = math.ceil(box_["y"])
 
         def final():
             draw()
-            issues = sx.check(scale=1.0, min_pt=5.0)
+            issues = sx.check(scale=1.0, min_pt=5.5)
             if issues:
                 raise SystemExit(f"{name}: layout check failed\n  " + "\n  ".join(issues))
 
@@ -122,28 +193,37 @@ def write(name, draw, width=W):
 
 
 class Axes:
-    """A small plot: CM ticks, a light grid, a dark L-shaped frame."""
+    """A small plot: hairline grid, an L-shaped frame, ticks outside. Every plot uses the same offsets."""
 
-    def __init__(self, x, y, w, h, xlim, ylim, xticks, yticks, xlabel=None, ylabel=None):
+    def __init__(self, y, h, xlim, ylim, xticks, yticks, xlabel=None, ylabel=None, x=YL, right=4.0,
+                 ylabel_upright=False):
+        w = W - right - x
         self.x, self.y, self.w, self.h, self.xlim, self.ylim = x, y, w, h, xlim, ylim
         xticks = [t if isinstance(t, tuple) else (t, f"${t:g}$") for t in xticks]
         yticks = [t if isinstance(t, tuple) else (t, f"${t:g}$") for t in yticks]
         for v, _ in xticks:
-            sx.line(self.X(v), y, self.X(v), y + h, stroke=GRID, width=0.4)
+            sx.line(self.X(v), y, self.X(v), y + h, stroke=GRID, width=HAIR)
         for v, _ in yticks:
-            sx.line(x, self.Y(v), x + w, self.Y(v), stroke=GRID, width=0.4)
-        sx.line(x, y, x, y + h, stroke=AXIS, width=0.6)
-        sx.line(x, y + h, x + w, y + h, stroke=AXIS, width=0.6)
+            sx.line(x, self.Y(v), x + w, self.Y(v), stroke=GRID, width=HAIR)
+        sx.line(x, y, x, y + h, stroke=AXIS, width=LINE)
+        sx.line(x - E, y + h, x + w, y + h, stroke=AXIS, width=LINE)
         for v, s in xticks:
-            sx.line(self.X(v), y + h, self.X(v), y + h + 2, stroke=AXIS, width=0.4)
-            sx.tex(s, self.X(v), y + h + 3.2, SM, TXT, anchor="center", valign="top")
+            sx.line(self.X(v), y + h, self.X(v), y + h + TICK, stroke=AXIS, width=HAIR)
+            sx.tex(s, self.X(v), y + h + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
         for v, s in yticks:
-            sx.line(x - 2, self.Y(v), x, self.Y(v), stroke=AXIS, width=0.4)
-            sx.tex(s, x - 3.5, self.Y(v), SM, TXT, anchor="right", valign="middle")
+            sx.line(x - TICK, self.Y(v), x, self.Y(v), stroke=AXIS, width=HAIR)
+            sx.tex(s, x - TICK - 1.5, mid(self.Y(v)), SM, TXT, anchor="right")
         if xlabel:
-            sx.tex(xlabel, x + w / 2, y + h + 17, S, TXT, anchor="center")
-        if ylabel:
-            sx.tex(r"\rotatebox{90}{" + ylabel + "}", x - 19, y + h / 2, S, TXT, anchor="center", valign="middle")
+            sx.tex(xlabel, x + w / 2, self.bottom - 2.0, S, TXT, anchor="center")
+        if ylabel and ylabel_upright:
+            sx.tex(ylabel, 2, mid(y + h / 2, S), S, TXT)
+        elif ylabel:
+            sx.tex(r"\rotatebox{90}{" + ylabel + "}", 4.5, y + h / 2, S, TXT, anchor="center", valign="middle")
+
+    @property
+    def bottom(self):
+        """The y where a plot with an x label ends."""
+        return self.y + self.h + TICK + 1.5 + SM + 10.0
 
     def X(self, v):
         a, b = self.xlim
@@ -152,6 +232,15 @@ class Axes:
     def Y(self, v):
         a, b = self.ylim
         return self.y + self.h - (v - a) / (b - a) * self.h
+
+    def curve(self, pts, color=NAVY):
+        sx.poly([(self.X(a), self.Y(b)) for a, b in pts], stroke=color, width=BOLD, fill=None, cap="round")
+
+    def hline(self, v):
+        sx.line(self.x, self.Y(v), self.x + self.w, self.Y(v), stroke=REF, width=LINE, dash=DOTTED, cap="round")
+
+    def vline(self, v):
+        sx.line(self.X(v), self.y, self.X(v), self.y + self.h, stroke=REF, width=LINE, dash=DOTTED, cap="round")
 
 
 def pq():
@@ -162,36 +251,142 @@ def pick(rows, tail):
     return next(r for r in rows if r["context"].endswith(tail))
 
 
-# ================================================================ 1. one decoding step on the hardware
-def fig_hbm():
-    """Weights stream from memory once per step; scoring more tokens only adds arithmetic."""
-    def row(y, n, title):
-        sx.tex(title, 0, y + 4, S, NAVY)
-        top = y + 9
-        # memory: stacked weight slabs
-        box(0, top, 40, 34, cyan=True)
-        for i in range(5):
-            sx.rect(5, top + 5 + i * 5.2, 30, 3.4, fill=fade(CYAN_EDGE, 0.35), stroke=None)
-        label("HBM", 20, top + 34 + 7.5, SM, TXT, anchor="center")
-        # the stream: the same thickness in both rows
-        arrow(43, top + 17, 74, top + 17, color=CYAN_EDGE, w=3.0, head=5)
-        math_(r"2P\ \textrm{bytes}", 58.5, top + 10, SM, TXT, anchor="center")
-        # compute units: a grid of cores, n columns busy
-        box(78, top, 72, 34)
-        cols, rows_ = 8, 4
-        for c in range(cols):
-            for r in range(rows_):
-                busy = c < n
-                sx.rect(83 + c * 7.9, top + 5 + r * 6.4, 6.0, 4.6,
-                        fill=VIOLET if busy else PAPER, stroke=None if busy else fade(BOX_EDGE, 0.5), width=0.4)
-        label("SMs", 114, top + 34 + 7.5, SM, TXT, anchor="center")
-        flops = r"2P" if n == 1 else r"2PN"
-        math_(flops + r"\ \textrm{flops}", 114, top - 2.5, SM, TXT, anchor="center")
-        return top + 34 + 10
+# ================================================================ 1. how a model is served
+FW = 420.0                     # the full text width, for the one figure that spans it
 
-    y = row(4, 1, r"\textrm{one token}")
-    y = row(y + 6, 6, r"$N$\textrm{ tokens, one pass}")
-    return y
+
+def fig_system():
+    """Serving at three scales, each a zoom into the one before: the cluster, one node, one GPU during one
+    decode step. Numbers are appendix A's for Qwen3-8B on an H100."""
+    H = 138.0
+    ax0, aw = E, 104.0                      # cluster
+    bx0, bw_ = 124.0, 132.0                 # node
+    cx0, cw = 276.0, FW - E - 276.0         # GPU
+
+    # ---------------------------------------------------------- the cluster
+    panel(ax0, E, aw, H - 2 * E, "serving cluster")
+    ys = [41.0, 67.0, 93.0]
+    for y in ys:                                                    # clients
+        part("", ax0 + 6, y - 5, 12, 10, fill=PAPER)
+        arrow(ax0 + 18 + GAP, y, ax0 + 30 - GAP, 67 + (y - 67) * 0.3)
+    label("clients", ax0 + 6, 29, SM, TXT)
+    part("router", ax0 + 30, 53, 28, 28)
+    label("load balancing,", ax0 + 44, 93, SM, TXT, anchor="center")
+    label("cache-aware", ax0 + 44, 100.5, SM, TXT, anchor="center")
+    rx, rw, rh = ax0 + 74, 24.0, 18.0
+    for y in ys:                                                    # replicas, each with its GPUs
+        arrow(ax0 + 58 + GAP, 67 + (y - 67) * 0.3, rx - GAP, y)
+        part("", rx, y - rh / 2, rw, rh, fill=PAPER)
+        for k in range(2):
+            sx.rect(rx + 4.5 + k * 8.5, y - 3.25, 6.5, 6.5, fill=CHIP, stroke=None)
+    label("replicas", rx + rw, 29, SM, TXT, anchor="right")
+    yb = 119.0                                                      # tokens stream back
+    sx.poly([(rx + rw / 2, ys[2] + rh / 2 + GAP), (rx + rw / 2, yb), (ax0 + 12, yb), (ax0 + 12, ys[2] + 12)],
+            stroke=CYAN_EDGE, width=LINE, fill=None, dash=DASHED)
+    arrow(ax0 + 12, ys[2] + 13, ax0 + 12, ys[2] + 5 + GAP, color=CYAN_EDGE)
+    label("tokens", ax0 + 50, yb + 8.5, SM, TXT, anchor="center")
+    for k in range(3):
+        sx.rect(ax0 + 40 + k * 8, yb - 2.5, 5, 5, fill=CYAN_FILL, stroke=CYAN_EDGE, width=HAIR)
+
+    # ---------------------------------------------------------- one node
+    panel(bx0, E, bw_, H - 2 * E, "one node")
+    hx, hw = bx0 + 6, bw_ - 12
+    part("", hx, 20, hw, 54, fill=PAPER)
+    label("CPU host", hx + PAD, 29, SM, TXT)
+    mw, mh = 36.0, 12.0
+    part("tokenizer", hx + PAD, 34, mw, mh)
+    part("scheduler", hx + hw - PAD - mw, 34, mw, mh)
+    part("sampler", hx + PAD, 56, mw, mh)
+    qx = hx + hw / 2 - 9                                            # the request queue
+    for k in range(4):
+        sx.rect(qx + k * 4.8, 36, 3.6, 8, fill=CHIP, stroke=None)
+    label("queue", hx + hw / 2, 52.5, SM, TXT, anchor="center")
+    arrow(hx + PAD + mw + GAP, 40, qx - GAP, 40)
+    arrow(qx + 18 + GAP, 40, hx + hw - PAD - mw - GAP, 40)
+    sxc = hx + hw - PAD - mw / 2                                    # the batch the scheduler forms
+    arrow(sxc, 46 + GAP, sxc, 56 - GAP + 1)
+    for k, frac in enumerate((1.0, 0.7, 0.85)):
+        sx.rect(sxc - mw / 2, 56.5 + k * 4.2, mw * frac, 2.8, fill=CHIP, stroke=None)
+    label("batch", sxc - mw / 2 - 4, mid(62), SM, TXT, anchor="right")
+    gy, gh = 98.0, 34.0                                             # two GPUs on the PCIe bus
+    gw = (hw - 6) / 2
+    bus = 86.0
+    sx.line(hx + gw / 2, bus, hx + hw - gw / 2, bus, stroke=NAVY, width=BOLD, cap="round")
+    arrow(hx + hw / 2, bus, hx + hw / 2, 74 + GAP)
+    label("PCIe", hx + hw / 2 + 5, bus - 3.5, SM, TXT)
+    for k in range(2):
+        gx = hx + k * (gw + 6)
+        arrow(gx + gw / 2, bus, gx + gw / 2, gy - GAP)
+        part("", gx, gy, gw, gh, fill=PAPER)
+        label("GPU", gx + PAD, gy + 9, SM, TXT)
+        sx.rect(gx + PAD, gy + 14, 18, 14, radius=1, fill=CYAN_FILL, stroke=CYAN_EDGE, width=HAIR)
+        for c in range(4):
+            for r in range(3):
+                sx.rect(gx + PAD + 24 + c * 6.2, gy + 14 + r * 5, 4.4, 4, fill=CHIP if c == 0 else EXCESS,
+                        stroke=None)
+    zoom_from_b = (hx + gw + 6 + gw, gy, gh)
+
+    # ---------------------------------------------------------- one GPU, one decode step
+    panel(cx0, E, cw, H - 2 * E, "one GPU, one decode step")
+    mx, mw_, my, mh_ = cx0 + 6, 43.0, 26.0, 86.0                    # memory
+    part("", mx, my, mw_, mh_, fill=CYAN_FILL, edge=CYAN_EDGE)
+    label("HBM", mx + PAD, my + 9, SM, NAVY)
+    for k in range(5):
+        sx.rect(mx + PAD, my + 14 + k * 5, mw_ - 2 * PAD, 3, fill=fade(CYAN_EDGE, 0.3), stroke=None)
+    label("weights", mx + PAD, my + 44.5, SM, TXT)
+    label("15.1 GB", mx + PAD, my + 52, SM, NAVY)
+    for k, frac in enumerate((1.0, 1.0, 0.6)):
+        sx.rect(mx + PAD, my + 58 + k * 5, (mw_ - 2 * PAD) * frac, 3, fill=fade(CYAN_EDGE, 0.3), stroke=None)
+    sx.rect(mx + PAD + (mw_ - 2 * PAD) * 0.6 + 1.5, my + 68 + HAIR / 2, (mw_ - 2 * PAD) * 0.4 - 1.5 - HAIR / 2,
+            3 - HAIR, fill=None, stroke=CYAN_EDGE, width=HAIR, dash=[1.2, 1.0])       # the cache grows
+    label("KV cache", mx + PAD, my + 79.5, SM, TXT)
+    sx_, sw, sy, sh = cx0 + cw - 6 - 54, 54.0, 26.0, 70.0          # compute
+    part("", sx_, sy, sw, sh)
+    label("SMs", sx_ + PAD, sy + 9, SM, NAVY)
+    cols, rows_ = 7, 4
+    cwid = (sw - 2 * PAD - (cols - 1) * 2.0) / cols
+    for c in range(cols):
+        for r in range(rows_):
+            x, y = sx_ + PAD + c * (cwid + 2.0), sy + 14 + r * 6.5
+            if c == 0:
+                sx.rect(x, y, cwid, 4.5, fill=CHIP, stroke=None)
+            else:
+                sx.rect(x + HAIR / 2, y + HAIR / 2, cwid - HAIR, 4.5 - HAIR, fill=PAPER,
+                        stroke=fade(BOX_EDGE, 0.45), width=HAIR)
+    xi0, xi1 = sx_ + PAD + cwid + 2.0, sx_ + sw - PAD               # the idle columns at batch size one
+    yk = sy + 14 + 4 * 6.5 + 0.5
+    sx.poly([(xi0, yk), (xi0, yk + 2), (xi1, yk + 2), (xi1, yk)], stroke=TXT, width=HAIR, fill=None)
+    label("idle at batch 1", (xi0 + xi1) / 2, yk + 9.5, SM, TXT, anchor="center")
+    dw = chip_w("draft head")                                       # where this note intervenes
+    chip("draft head", sx_ + sw - PAD - dw, sy + sh - PAD - CHIP_H / 2, "draft")
+    ya = sy + 28                                                    # the bottleneck
+    arrow(mx + mw_ + GAP, ya, sx_ - GAP, ya, color=CYAN_EDGE, w=BOLD)
+    xm = (mx + mw_ + sx_) / 2
+    math_(r"\beta", xm, ya - 5, S, NAVY, anchor="center")
+    label("3.35 TB/s", xm, ya + 9.5, SM, TXT, anchor="center")
+    math_(r"\varphi = 989\ \textrm{TFLOP/s}", sx_ + sw, sy - 4, SM, TXT, anchor="right")
+    # logits out, sample, the next token back in: one pass per token
+    yl = sy + sh + 15
+    sxm = sx_ + sw / 2
+    arrow(sxm, sy + sh + GAP, sxm, yl - 6 - GAP + 1)
+    label("logits", sxm + 4, sy + sh + 7.5, SM, TXT)
+    part("sample", sxm - 16, yl - 6, 32, 12)
+    tw = chip_w("token")
+    tx = xm - tw / 2
+    arrow(sxm - 16 - GAP, yl, tx + tw + GAP, yl)
+    chip("token", tx, yl, "target")
+    yin = sy + 50
+    sx.line(xm, yl - CHIP_H / 2 - GAP, xm, yin, stroke=NAVY, width=LINE)
+    arrow(xm, yin, sx_ - GAP, yin)
+    label("one pass per token:", sx_ + sw, yl + 14.5, SM, TXT, anchor="right")
+    label("4.5 ms, 221 tok/s", sx_ + sw, yl + 22, SM, NAVY, anchor="right")
+
+    # ---------------------------------------------------------- zoom lines
+    for (x0, y0, x1, y1) in ((rx + rw, ys[1] - rh / 2, bx0, E + R), (rx + rw, ys[1] + rh / 2, bx0, H - E - R),
+                             (zoom_from_b[0], zoom_from_b[1], cx0, E + R),
+                             (zoom_from_b[0], zoom_from_b[1] + zoom_from_b[2], cx0, H - E - R)):
+        sx.line(x0, y0, x1, y1, stroke=VIOLET, width=HAIR, dash=DASHED)
+    return H
 
 
 # ================================================================ 2. the roofline
@@ -199,124 +394,101 @@ def fig_roofline():
     """T(N) = max(2P/beta, 2PN/phi) for Qwen3-8B on an H100: flat until the ridge, where trees live."""
     bw, peak, P = 3.35e12, 989e12, 7.57e9            # appendix A
     t = lambda n: max(2 * P / bw, 2 * P * n / peak) * 1e3
-    ax = Axes(22, 14, 124, 66, (0, math.log10(2048)), (0, 32),
-              [(0, "$1$"), (1, "$10$"), (2, "$10^2$"), (3, "$10^3$")], [0, 10, 20, 30],
-              xlabel=r"\textrm{tokens per pass } $N$", ylabel=r"\textrm{ms per pass}")
-    # where trees live: tens of nodes
-    x0, x1 = ax.X(math.log10(8)), ax.X(math.log10(64))
-    sx.rect(x0, ax.y, x1 - x0, ax.h, fill=fade(CYAN_FILL, 0.15), stroke=None)
+    lg = math.log10
+    ax = Axes(10, 62, (0, lg(2048)), (0, 32), [(0, "$1$"), (1, "$10$"), (2, "$10^2$"), (3, "$10^3$")],
+              [0, 10, 20, 30], xlabel=r"\textrm{tokens per pass } $N$", ylabel=r"\textrm{ms per pass}")
+    x0, x1 = ax.X(lg(8)), ax.X(lg(64))               # where trees live: tens of nodes
+    sx.rect(x0, ax.y, x1 - x0, ax.h - E, fill=fade(CYAN_FILL, 0.25), stroke=None)
     label("trees", (x0 + x1) / 2, ax.y + 8, SM, CYAN_EDGE, anchor="center")
-    ns = np.logspace(0, math.log10(2048), 200)
-    sx.poly([(ax.X(math.log10(n)), ax.Y(t(n))) for n in ns], stroke=NAVY, width=1.1, fill=None, cap="round")
-    ridge = peak / bw
-    xr = ax.X(math.log10(ridge))
-    sx.line(xr, ax.y, xr, ax.y + ax.h, stroke=REF, width=0.6, dash=[0.1, 1.8], cap="round")
-    math_(r"N^\ast\!\approx 295", xr, ax.y - 3, SM, REF, anchor="center")
-    math_(r"4.5\,\textrm{ms}", ax.X(0) + 3, ax.Y(t(1)) - 3, SM, NAVY)
-    return ax.y + ax.h + 20
+    ax.vline(lg(peak / bw))
+    ax.curve([(lg(n), t(n)) for n in np.logspace(0, lg(2048), 200)])
+    math_(r"N^\ast\!\approx 295", ax.X(lg(peak / bw)), ax.y - 3, SM, REF, anchor="center")
+    math_(r"4.5\,\textrm{ms}", ax.X(0) + 3, ax.Y(t(1)) - 3.5, SM, NAVY)
+    return ax.bottom
 
 
 # ================================================================ 3. plain against speculative decoding
 def fig_timeline():
-    """On one time axis: one pass per token, against cheap guesses then one pass that keeps several."""
-    words = ["The", "sky", "appears", "blue", "because"]
-    unit = 26.0                                       # one target pass
-    small = 3.2                                       # one draft step
+    """The same four tokens on one time axis: a target pass each, against three cheap guesses and one pass."""
+    words = ["sky", "appears", "blue", "because"]
+    unit, gap = 34.0, 2.0                             # one target pass
+    small = 4.0                                       # one draft step: c = 0.12 of a pass
+    bh = 11.0
 
-    def lane(y, title, key):
-        x = label(title, 0, y, S, NAVY) + 5
-        for fill, edge, name in key:
-            sx.rect(x, y - 4, 4.5, 4.5, fill=fill, stroke=edge, width=0.5)
-            x += 6 + math_(name, x + 6, y, SM, TXT) + 5
-        return y + 6
+    def target_pass(x, y):
+        named_box("p", x + E, y, unit - 2 * E, bh, size=SM, is_math=True)
 
-    y = lane(6, "plain", [(BOX_FILL, BOX_EDGE, "p")])
-    for i in range(4):
-        sx.rect(i * (unit + 2), y, unit, 9, radius=1.5, fill=BOX_FILL, stroke=BOX_EDGE, width=0.6)
-        label("pass", i * (unit + 2) + unit / 2, y + 4.5, SM, NAVY, anchor="center", valign="middle")
-        chip(words[i], i * (unit + 2) + unit / 2 - chip_w(words[i]) / 2, y + 17, "kept")
-    y += 32
-    y = lane(y + 4, "speculative", [(CYAN_FILL, CYAN_EDGE, "q"), (BOX_FILL, BOX_EDGE, "p")])
-    for i in range(4):
-        sx.rect(i * (small + 1.2), y, small, 9, fill=CYAN_FILL, stroke=CYAN_EDGE, width=0.5)
-    x = 4 * (small + 1.2) + 1
-    sx.rect(x, y, unit, 9, radius=1.5, fill=BOX_FILL, stroke=BOX_EDGE, width=0.6)
-    label("pass", x + unit / 2, y + 4.5, SM, NAVY, anchor="center", valign="middle")
-    cx = 0
+    label("plain", 0, 5.5, S, NAVY)
+    y = 9
     for i, wd in enumerate(words):
-        cx += chip(wd, cx, y + 17, "kept" if i < 4 else "target") + 1.5
-    # the time it took
-    yt = y + 30
-    arrow(0, yt, W - 2, yt, color=AXIS, w=0.5, head=2.6)
-    label("time", W - 4, yt + 7, SM, TXT, anchor="right")
-    return yt + 8
+        x = i * (unit + gap)
+        target_pass(x, y)
+        chip(wd, x + unit / 2 - chip_w(wd) / 2, y + bh + 3 + CHIP_H / 2, "target")
+    y += bh + 3 + CHIP_H + 10
+    label("speculative", 0, y + 5.5, S, NAVY)
+    y += 15                                           # room for the draft steps' own label
+    for i in range(3):
+        sx.rect(i * (small + 1.5), y, small, bh, fill=CHIP, stroke=None)
+    xq = 3 * small + 3.0
+    math_("q", xq / 2, y - 2.5, SM, CHIP, anchor="center")
+    target_pass(xq + gap, y)
+    x = 0
+    for i, wd in enumerate(words):
+        x += chip(wd, x, y + bh + 3 + CHIP_H / 2, "kept" if i < 3 else "target") + gap
+    yt = y + bh + 3 + CHIP_H + 7
+    arrow(0, yt, W, yt, color=AXIS, w=HAIR + 0.1)
+    label("time", W, yt + 7.5, SM, TXT, anchor="right")
+    return yt + 10
 
 
 # ================================================================ 4. Theorem 1 on real distributions
 def fig_accept():
-    """Target p and draft q after '... light interacts with': the overlap is kept, the target's excess is the
-    residual, the draft's excess is what gets rejected."""
+    """Target p and draft q after '... light interacts with'. Each bar is max(p, q): the overlap is kept, the
+    target's excess is the residual, the draft's excess is what gets rejected."""
     r = pick(pq()["candidates_acceptance"], "interacts with")
     toks = [t.strip() for t in r["tokens"]]
     p, q = np.array(r["p"]), np.array(r["q"])
-    top, h, base = 14, 62, 76
-    ymax = 0.6
-    xs = [16 + i * 22.5 for i in range(len(toks))]
-    bw = 14
-    Y = lambda v: base - v / ymax * h
+    legend([(NAVY, r"\min(p,q)"), (MINT, r"(p-q)_+"), (EXCESS, r"(q-p)_+")])
+    x0 = max(wid(t) for t in toks) + 4
+    top, pitch, bh = 12.0, 9.0, 5.0
+    bottom = top + len(toks) * pitch
+    X = lambda v: x0 + v / 0.6 * (W - 4 - x0)
     for v in (0.2, 0.4, 0.6):
-        sx.line(0, Y(v), W, Y(v), stroke=GRID, width=0.4)
-        math_(f"{v:g}", 0, Y(v) - 1.5, SM - 0.4, TXT, anchor="left")
-    for x, a, b in zip(xs, p, q):
+        sx.line(X(v), top, X(v), bottom, stroke=GRID, width=HAIR)
+    for i, (tk, a, b) in enumerate(zip(toks, p, q)):
+        yc = top + (i + 0.5) * pitch
+        label(tk, x0 - 4, mid(yc), SM, TXT, anchor="right")
         lo = min(a, b)
-        sx.rect(x, Y(lo), bw, base - Y(lo), fill=VIOLET, stroke=None)                  # kept: min(p, q)
-        if a > b:
-            sx.rect(x, Y(a), bw, Y(lo) - Y(a), fill=CYAN_FILL, stroke=CYAN_EDGE, width=0.5)  # residual (p - q)+
-        elif b > a:
-            sx.rect(x, Y(b), bw, Y(lo) - Y(b), fill=PAPER, stroke=DASH, width=0.6, dash=[1.4, 1.1])  # (q - p)+
-    sx.line(0, base, W, base, stroke=AXIS, width=0.6)
-    for x, tk in zip(xs, toks):
-        sx.tex(r"\rotatebox{55}{\textrm{" + tk + "}}", x + bw / 2 + 2, base + 3, SM, TXT, anchor="right",
-               valign="top")
-    # key
-    kx = 8
-    sx.rect(kx, 0, 6, 5, fill=VIOLET, stroke=None)
-    math_(r"\min(p,q)", kx + 8, 4.6, SM, TXT)
-    kx += 46
-    sx.rect(kx, 0, 6, 5, fill=CYAN_FILL, stroke=CYAN_EDGE, width=0.5)
-    math_(r"(p-q)_+", kx + 8, 4.6, SM, TXT)
-    kx += 40
-    sx.rect(kx, 0, 6, 5, fill=PAPER, stroke=DASH, width=0.6, dash=[1.4, 1.1])
-    math_(r"(q-p)_+", kx + 8, 4.6, SM, TXT)
-    math_(rf"\alpha = {r['alpha']:.2f}", W - 2, top + 6, S, NAVY, anchor="right")
-    return base + 28
+        sx.rect(X(0), yc - bh / 2, X(lo) - X(0), bh, fill=NAVY, stroke=None)
+        if abs(a - b) / 0.6 * (W - 4 - x0) > 0.2:
+            sx.rect(X(lo), yc - bh / 2, X(max(a, b)) - X(lo), bh, fill=MINT if a > b else EXCESS, stroke=None)
+    sx.line(X(0), top, X(0), bottom, stroke=AXIS, width=LINE)
+    sx.line(X(0) - E, bottom, W - 4, bottom, stroke=AXIS, width=LINE)
+    for v in (0, 0.2, 0.4, 0.6):
+        sx.line(X(v), bottom, X(v), bottom + TICK, stroke=AXIS, width=HAIR)
+        math_(f"{v:g}", X(v), bottom + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
+    math_(rf"\alpha = {r['alpha']:.2f}", W - 4, bottom - 6, S, NAVY, anchor="right")
+    return bottom + TICK + 1.5 + SM + 1
 
 
 # ================================================================ 5. a round on a chain
 def fig_chain():
     """Two rounds: a rejection replaced by a residual sample, and a round where every guess survives."""
-    def round_(y, root, guesses, outcome, extra, tau):
-        x = 0
-        x += chip(root, x, y, "root") + 6
-        for g, o in zip(guesses, outcome):
-            if o == "x":
-                sx.line(x - 6, y, x, y, stroke=DASH, width=0.6, dash=[1.4, 1.0])
-            else:
-                sx.line(x - 6, y, x, y, stroke=NAVY, width=0.8)
-            x += chip(g, x, y, {"k": "kept", "x": "rejected", "-": "faded"}[o]) + 6
-        sx.line(x - 6, y, x, y, stroke=CYAN_EDGE, width=0.8)
-        w = chip(extra, x, y, "target")
-        math_(rf"\tau = {tau}", W, y + 2.2, SM, NAVY, anchor="right")
-        return x + w
+    def round_(yc, root, guesses, kept, extra, tau, note):
+        x = chip(root, 0, yc, "root")
+        for i, g in enumerate(guesses):
+            ok = i < kept
+            sx.line(x, yc, x + LINK, yc, stroke=NAVY if ok else EXCESS, width=BOLD if ok else LINE,
+                    dash=None if ok else DASHED)
+            x += LINK + chip(g, x + LINK, yc, "kept" if ok else "rejected")
+        sx.line(x, yc, x + LINK, yc, stroke=CYAN_EDGE, width=LINE)
+        w = chip(extra, x + LINK, yc, "target")
+        label(note, x + LINK + w / 2, yc + CHIP_H / 2 + 7.5, SM, TXT, anchor="center")
+        math_(rf"\tau = {tau}", W, mid(yc), SM, NAVY, anchor="right")
 
-    label("guesses from $q$, checked left to right", 0, 5, SM, TXT)
-    y = 16
-    xr = round_(y, "The", ["sky", "appears", "green"], ["k", "k", "x"], "blue", 3)
-    label("residual sample", xr - chip_w("blue") / 2, y + 12, SM, CYAN_EDGE, anchor="center")
-    y += 30
-    xb = round_(y, "of", ["the", "way", "light"], ["k", "k", "k"], "interacts", 4)
-    label("bonus from $p$", xb - chip_w("interacts") / 2, y + 12, SM, CYAN_EDGE, anchor="center")
-    return y + 15
+    round_(CHIP_H / 2, "The", ["sky", "appears", "green"], 2, "blue", 3, "residual sample")
+    round_(CHIP_H / 2 + 28, "of", ["the", "way", "light"], 3, "interacts", 4, "bonus from $p$")
+    return 28 + CHIP_H + 10
 
 
 # ================================================================ 6. Proposition 2
@@ -324,43 +496,46 @@ def fig_speedup():
     """S(gamma) for a few acceptance rates at c = 0.12; the best chain at alpha = 0.8 is gamma = 5."""
     c = 0.12
     S_ = lambda a, g: (1 - a ** (g + 1)) / ((1 - a) * (1 + g * c))
-    ax = Axes(24, 12, 110, 66, (0, 12), (0.5, 3.5), [0, 4, 8, 12], [1, 2, 3],
-              xlabel=r"\textrm{guesses per round } $\gamma$", ylabel=r"\textrm{speedup } $S$")
-    sx.line(ax.X(0), ax.Y(1), ax.X(12), ax.Y(1), stroke=REF, width=0.6, dash=[0.1, 1.8], cap="round")
+    ax = Axes(10, 56, (0, 12), (0.5, 3.5), [0, 5, 10], [1, 2, 3],
+              xlabel=r"\textrm{guesses per round } $\gamma$", ylabel=r"\textrm{speedup } $S$", right=20)
+    ax.hline(1)
     gs = np.linspace(0, 12, 121)
     for a, col in zip([0.6, 0.7, 0.8, 0.9], SERIES[::-1]):
-        sx.poly([(ax.X(g), ax.Y(S_(a, g))) for g in gs], stroke=col, width=1.1, fill=None, cap="round")
+        ax.curve([(g, S_(a, g)) for g in gs], col)
         gi = max(range(13), key=lambda g: S_(a, g))
-        sx.circle(ax.X(gi), ax.Y(S_(a, gi)), 1.5, fill=col, stroke=None)
-        math_(rf"{a:g}", ax.X(12) + 2, ax.Y(S_(a, 12)), SM, col, valign="middle")
-    math_(r"\alpha", ax.X(12) + 2, ax.y - 3, SM, TXT)
-    g8 = 5
-    s8 = S_(0.8, g8)
-    math_(rf"\gamma^\ast\!=5,\ S\!=\!{s8:.1f}", ax.X(4) + 1.5, ax.Y(s8) - 5, SM - 0.6, NAVY)
-    label("break-even", ax.X(12) - 2, ax.Y(1) + 7, SM, REF, anchor="right")
-    return ax.y + ax.h + 20
+        sx.circle(ax.X(gi), ax.Y(S_(a, gi)), DOT, fill=col, stroke=None)
+        math_(rf"{a:g}", ax.X(12) + 4, mid(ax.Y(S_(a, 12))), SM, sx.lerp_color(col, NAVY, 0.25))
+    math_(r"\alpha", ax.X(12) + 4, ax.y - 3, SM, TXT)
+    math_(rf"\gamma^\ast\!=5,\ S={S_(0.8, 5):.1f}", ax.X(5) + 3, ax.Y(S_(0.8, 5)) - 4.5, SM, NAVY)
+    label("break-even", ax.X(5) + 3, ax.Y(1) + 7.5, SM, REF)
+    return ax.bottom
 
 
 # ================================================================ 7. a tree and its mask
 def fig_treemask():
     """Each node sees the prefix and its own ancestors, so siblings are scored as if alone."""
-    nodes = ["blue", "because", "as", "of", "the", "light"]   # 0 root
+    nodes = ["blue", "because", "as", "of", "the", "light"]   # 0 is the root
     parent = [-1, 0, 0, 1, 3, 2]
-    # tree
-    pos = {0: (0, 22), 1: (36, 12), 2: (36, 34), 3: (78, 12), 4: (106, 12), 5: (66, 34)}
+    left = max(wid(n) for n in nodes) + 4              # the mask's left edge; the tree's second column too
+    ya, yb = CHIP_H / 2, CHIP_H / 2 + 16
+    xs = {0: 0.0, 1: left, 2: left}
+    xs[3] = xs[1] + chip_w(nodes[1]) + 2 * LINK
+    xs[4] = xs[3] + chip_w(nodes[3]) + 2 * LINK
+    xs[5] = xs[2] + chip_w(nodes[2]) + 2 * LINK
+    ys = {0: (ya + yb) / 2, 1: ya, 2: yb, 3: ya, 4: ya, 5: yb}
     for i in range(1, len(nodes)):
-        (x0, y0), (x1, y1) = pos[parent[i]], pos[i]
-        sx.poly([(x0 + chip_w(nodes[parent[i]]), y0), (x1, y1)], stroke=VIOLET, width=0.6, fill=None)
+        j = parent[i]
+        link(xs[j] + chip_w(nodes[j]), ys[j], xs[i], ys[i])
     for i, wd in enumerate(nodes):
-        chip(wd, pos[i][0], pos[i][1], "root" if i == 0 else "draft")
-    # mask: 3 prefix columns, then the tree block
-    top, cell, gap = 52, 8.0, 1.2
-    left = 34
-    nP = 3
-    label("prefix", left + nP * (cell + gap) / 2, top - 3, SM, CYAN_EDGE, anchor="center")
-    label("tree", left + nP * (cell + gap) + 4 + len(nodes) * (cell + gap) / 2, top - 3, SM, VIOLET, anchor="center")
+        chip(wd, xs[i], ys[i], "root" if i == 0 else "draft")
+    # the mask: three prefix columns, then one column per node
+    cell, gap, n_prefix = 9.0, 1.5, 3
+    top = yb + CHIP_H / 2 + 16
+    x_tree = left + n_prefix * (cell + gap) + 3
+    label("prefix", left + (n_prefix * (cell + gap) - gap) / 2, top - 3.5, SM, CYAN_EDGE, anchor="center")
+    label("tree", x_tree + (len(nodes) * (cell + gap) - gap) / 2, top - 3.5, SM, CHIP, anchor="center")
 
-    def anc(i, j):
+    def sees(i, j):
         while i != -1:
             if i == j:
                 return True
@@ -369,91 +544,105 @@ def fig_treemask():
 
     for i, wd in enumerate(nodes):
         y = top + i * (cell + gap)
-        label(wd, left - 3, y + cell / 2, SM, NAVY if i == 0 else TXT, anchor="right", valign="middle")
-        for j in range(nP):
+        label(wd, 0, mid(y + cell / 2), SM, NAVY if i == 0 else TXT)
+        for j in range(n_prefix):
             sx.rect(left + j * (cell + gap), y, cell, cell, fill=CYAN_FILL, stroke=None)
         for j in range(len(nodes)):
-            x = left + nP * (cell + gap) + 4 + j * (cell + gap)
-            on = anc(i, j)
-            sx.rect(x, y, cell, cell, fill=VIOLET if on else fade(BOX_FILL, 0.2), stroke=None)
-    return top + len(nodes) * (cell + gap) + 2
+            sx.rect(x_tree + j * (cell + gap), y, cell, cell, fill=CHIP if sees(i, j) else BOX_FILL, stroke=None)
+    return top + len(nodes) * (cell + gap) - gap + 1
 
 
 # ================================================================ 8. the two rules on one node
 def fig_rules():
     """Draw and match samples once and looks for it among the children; rejection tries the children in turn,
     shrinking the residual each time."""
-    half = 72
-    # left: draw and match
-    label("draw and match", 0, 5, SM, NAVY)
-    chip("of", 0, 30, "root")
     kids = ["the", "a", "how"]
-    for i, k in enumerate(kids):
-        y = 16 + i * 14
-        sx.poly([(chip_w("of"), 30), (30, y)], stroke=VIOLET, width=0.6, fill=None)
-        chip(k, 30, y, "kept" if k == "the" else "draft")
-    math_(r"y \sim p", 54, 12, SM, CYAN_EDGE)
-    arrow(58, 14.5, 30 + chip_w("the") + 1.5, 16, color=CYAN_EDGE, w=0.6, head=2.6, bend=0.25)
-    # right: recursive rejection
-    x0 = half + 6
-    label("recursive rejection", x0, 5, SM, NAVY)
-    for i in range(3):
-        y = 16 + i * 14
-        chip(["a", "the", "how"][i], x0, y, ["rejected", "kept", "faded"][i])     # the third is never tried
-        # the residual before this try, as a shrinking bar
-        bl = 40 - 13 * i
-        sx.rect(x0 + 24, y - 2.4, bl, 4.8, fill=CYAN_FILL, stroke=CYAN_EDGE, width=0.4)
-        math_(rf"r_{i + 1}", x0 + 24 + bl + 2.5, y, SM, TXT, valign="middle")
-    math_(r"r_{i+1} \propto (r_i - q)_+", x0, 63, SM, NAVY)
-    sx.line(half, 0, half, 66, stroke=GRID, width=0.5)
-    return 66
+    pitch, y0 = 13.0, 15.0 + CHIP_H / 2
+    rows = [y0 + i * pitch for i in range(3)]
+    split = 74.0
+    # left: draw and match
+    label("draw and match", 0, 5.5, S, NAVY)
+    root_w = chip_w("of")
+    xk = root_w + 2 * LINK
+    for k, y in zip(kids, rows):
+        link(root_w, rows[1], xk, y, color=NAVY if k == "the" else VIOLET, w=BOLD if k == "the" else LINE)
+    chip("of", 0, rows[1], "root")
+    for k, y in zip(kids, rows):
+        chip(k, xk, y, "kept" if k == "the" else "draft")
+    xt = split - 6 - chip_w("the")                     # the target's draw, found among the children
+    chip("the", xt, rows[0], "target")
+    arrow(xt - GAP, rows[0], xk + chip_w("the") + GAP, rows[0], color=CYAN_EDGE)
+    math_(r"y \sim p", xt + chip_w("the") / 2, rows[0] + CHIP_H / 2 + 7.5, SM, TXT, anchor="center")
+    sx.line(split, 0, split, rows[2] + CHIP_H / 2 + 12, stroke=GRID, width=HAIR)
+    # right: recursive rejection, the residual shrinking with every try
+    x0 = split + 6
+    label("recursive rejection", x0, 5.5, S, NAVY)
+    xb = x0 + chip_w("how") + LINK
+    full = W - xb - wid("r_2", SM, True) - 3
+    for i, (k, kind, frac) in enumerate([("a", "rejected", 1.0), ("the", "kept", 0.62), ("how", "draft", None)]):
+        chip(k, x0, rows[i], kind)
+        if frac:
+            sx.rect(xb, rows[i] - 2.5, full * frac, 5, fill=MINT, stroke=None)
+            math_(rf"r_{i + 1}", xb + full * frac + 3, mid(rows[i]), SM, TXT)
+    math_(r"r_{i+1} \propto (r_i - q)_+", x0, rows[2] + CHIP_H / 2 + 9, SM, TXT)
+    return rows[2] + CHIP_H / 2 + 12
 
 
 # ================================================================ 9. the head
 def fig_head():
-    """Fused taps of the target and the next token's embedding go through one block; the target's own norm and
-    output layer read it out, and the prediction feeds back for the next guess."""
-    # the target, as a stack of blocks with three taps
-    tx, ty, tw = 16, 4, 18
-    n = 9
+    """Fused taps of the target and the next token's embedding go through one block; the target's own output
+    layer reads it out, and the prediction feeds back for the next guess."""
+    n, slab, pitch = 9, 4.5, 6.5
+    tx = wid("high") + 4
+    tw = 14.0
+    top = 12.0
     for i in range(n):
-        y = ty + i * 7.2
-        sx.rect(tx, y, tw, 5.6, fill=fade(CYAN_EDGE, 0.55), stroke=None)
-    label("target", tx + tw / 2, ty + n * 7.2 + 6, SM, TXT, anchor="center")
-    taps = {"high": 1, "mid": 4, "low": 7}
-    for name_, i in taps.items():
-        y = ty + i * 7.2 + 2.8
-        sx.circle(tx + tw, y, 1.3, fill=NAVY, stroke=None)
-        arrow(tx + tw + 1.5, y, 46, ty + 4 * 7.2 + 2.8, color=NAVY, w=0.5, head=2.2)
-        label(name_, tx - 2.5, y, SM - 0.4, TXT, anchor="right", valign="middle")
-    # fuse, join, block, read-out
-    yc = ty + 4 * 7.2 + 2.8
-    box(46, yc - 7, 22, 14)
-    label("fuse", 57, yc, SM, NAVY, anchor="center", valign="middle")
-    math_(r"e(x_{t+1})", 82, yc - 17, SM, TXT, anchor="center")
-    arrow(82, yc - 13, 82, yc - 7.5, color=TXT, w=0.5, head=2.2)
-    arrow(68, yc, 74, yc, color=NAVY, w=0.6, head=2.4)
-    box(74, yc - 7, 16, 14, cyan=True)
-    math_(r"[\,;\,]", 82, yc, SM, NAVY, anchor="center", valign="middle")
-    arrow(90, yc, 96, yc, color=NAVY, w=0.6, head=2.4)
-    box(96, yc - 7, 24, 14)
-    label("block", 108, yc, SM, NAVY, anchor="center", valign="middle")
-    arrow(120, yc, 126, yc, color=NAVY, w=0.6, head=2.4)
-    sx.rect(126, yc - 7, 24, 14, radius=3, fill=fade(CYAN_EDGE, 0.55), stroke=None)
-    math_(r"q_\theta", 138, yc, S, NAVY, anchor="center", valign="middle")
-    label("target's lm head", W, yc - 12, SM - 0.4, TXT, anchor="right")
-    # feedback for the next guess
-    sx.poly([(108, yc + 7), (108, yc + 22), (57, yc + 22), (57, yc + 12)], stroke=VIOLET, width=0.6, fill=None,
-            dash=[1.6, 1.2])
-    arrow(57, yc + 12, 57, yc + 7.5, color=VIOLET, w=0.6, head=2.4)
-    math_(r"\hat h_{t+1}", 82.5, yc + 30, SM, VIOLET, anchor="center")
-    return ty + n * 7.2 + 10
+        sx.rect(tx, top + i * pitch, tw, slab, fill=fade(CYAN_EDGE, 0.3), stroke=None)
+    label("target", tx + tw / 2, top + n * pitch + 6, SM, TXT, anchor="center")
+    tap_y = {name: top + i * pitch + slab / 2 for name, i in (("high", 1), ("mid", 4), ("low", 7))}
+    yc = tap_y["mid"]
+    bh = 14.0
+    # boxes share the space to the right edge; arrows between them are equally long
+    widths = [("fuse", 20.0), ("join", 9.0), ("block", 22.0), ("lm head", wid("lm head", S) + 2 * PAD)]
+    x_first = tx + tw + 14
+    run = (W - E - x_first - sum(w for _, w in widths)) / (len(widths) - 1)
+    xs, x = {}, x_first
+    for name, w in widths:
+        xs[name] = (x, w)
+        x += w + run
+    for name, y in tap_y.items():                      # three taps meet in front of fuse
+        label(name, tx - 4, mid(y), SM, TXT, anchor="right")
+        sx.line(tx + tw, y, x_first - 7, yc, stroke=NAVY, width=LINE, cap="round")
+    arrow(x_first - 7, yc, x_first - GAP + 1, yc)
+    named_box("fuse", xs["fuse"][0], yc - bh / 2, xs["fuse"][1], bh)
+    named_box("block", xs["block"][0], yc - bh / 2, xs["block"][1], bh)
+    named_box("lm head", xs["lm head"][0], yc - bh / 2, xs["lm head"][1], bh, cyan=True)
+    xj = xs["join"][0] + xs["join"][1] / 2            # where the token's embedding joins
+    sx.circle(xj, yc, xs["join"][1] / 2, fill=BOX_FILL, stroke=BOX_EDGE, width=LINE)
+    math_(";", xj, mid(yc) - 0.6, SM, NAVY, anchor="center")
+    arrow(xs["fuse"][0] + xs["fuse"][1] + GAP, yc, xj - xs["join"][1] / 2 - GAP + 1, yc)
+    arrow(xj + xs["join"][1] / 2 + GAP, yc, xs["block"][0] - GAP + 1, yc)
+    arrow(xs["block"][0] + xs["block"][1] + GAP, yc, xs["lm head"][0] - GAP + 1, yc)
+    y_io = yc - bh / 2 - 12                            # inputs and outputs enter and leave above
+    math_(r"e(x_{t+1})", xj, y_io - 2, SM, TXT, anchor="center")
+    arrow(xj, y_io + 1, xj, yc - xs["join"][1] / 2 - GAP + 1, color=TXT)
+    xo = xs["lm head"][0] + xs["lm head"][1] / 2
+    arrow(xo, yc - bh / 2 - GAP, xo, y_io + 2, color=NAVY)
+    math_(r"q_\theta", xo, y_io - 2, S, NAVY, anchor="center")
+    # the prediction feeds back for the next guess
+    xb, xf = xs["block"][0] + xs["block"][1] / 2, xs["fuse"][0] + xs["fuse"][1] / 2
+    yl = yc + bh / 2 + 10
+    sx.poly([(xb, yc + bh / 2 + GAP), (xb, yl), (xf, yl), (xf, yc + bh / 2 + 5)], stroke=VIOLET, width=LINE,
+            fill=None, dash=DASHED)
+    arrow(xf, yc + bh / 2 + 6, xf, yc + bh / 2 + GAP - 1, color=VIOLET)
+    math_(r"\hat h_{t+1}", (xb + xf) / 2, yl + 8, SM, VIOLET, anchor="center")
+    return top + n * pitch + 9
 
 
 # ================================================================ 10. the two gradients
 def fig_grads():
-    """Gradients in the head's logits after 'Short': the divergence pushes up 'wavelengths', which the draft
-    gives almost nothing; total variation barely moves it."""
+    """Gradients in the head's logits after 'Short'. The divergence pushes hard on 'wavelengths', which the
+    draft gives almost nothing; total variation, scaled by the draft's own probability, does not move it."""
     r = pick(pq()["candidates_gradient"], "Short")
     toks = [t.strip() for t in r["tokens"]]
     p, q = np.array(r["p"]), np.array(r["q"])
@@ -462,57 +651,58 @@ def fig_grads():
     e_s = float((s_all * np.append(q, qr)).sum())
     kl = q - p
     tv = 0.5 * q * (np.sign(q - p) - e_s)
-    mid, h = 42, 30
-    scale = h / 0.85
-    xs = [22 + i * 21.5 for i in range(len(toks))]
-    for v in (-0.8, -0.4, 0.4):
-        sx.line(0, mid - v * scale, W, mid - v * scale, stroke=GRID, width=0.4)
-        math_(f"{v:g}", 0, mid - v * scale - 1.5, SM - 0.4, TXT)
-    for x, a, b in zip(xs, kl, tv):
-        y0 = mid
-        sx.rect(x, min(y0, y0 - a * scale), 7, abs(a) * scale, fill=VIOLET, stroke=None)
-        sx.rect(x + 8, min(y0, y0 - b * scale), 7, max(abs(b) * scale, 0.4), fill=SERIES[2], stroke=None)
-    sx.line(0, mid, W, mid, stroke=AXIS, width=0.6)
-    for x, tk in zip(xs, toks):
-        sx.tex(r"\rotatebox{55}{\textrm{" + tk + "}}", x + 9, mid + h + 3, SM, TXT, anchor="right", valign="top")
-    sx.rect(6, 0, 6, 5, fill=VIOLET, stroke=None)
-    math_(r"\nabla_z \mathrm{KL}", 14, 4.6, SM, TXT)
-    sx.rect(60, 0, 6, 5, fill=SERIES[2], stroke=None)
-    math_(r"\nabla_z \mathrm{TV}", 68, 4.6, SM, TXT)
-    i = int(np.argmax(p - q))
-    math_(rf"p={p[i]:.2f},\ q={q[i]:.2f}", xs[i] + 17, mid + kl[i] * -scale - 2, SM, NAVY)
-    return mid + h + 30
+    legend([(CHIP, r"\nabla_z \mathrm{KL}"), (TEAL, r"\nabla_z \mathrm{TV}")])
+    x0 = max(wid(t) for t in toks) + 4
+    lo, hi = -0.9, 0.25
+    X = lambda v: x0 + (v - lo) / (hi - lo) * (W - 4 - x0)
+    top, pitch, bh = 12.0, 10.0, 3.0
+    bottom = top + len(toks) * pitch
+    for v in (-0.8, 0.0):
+        sx.line(X(v), top, X(v), bottom, stroke=GRID, width=HAIR)
+    for i, (tk, a, b) in enumerate(zip(toks, kl, tv)):
+        yc = top + (i + 0.5) * pitch
+        label(tk, x0 - 4, mid(yc), SM, TXT, anchor="right")
+        for v, col, y in ((a, CHIP, yc - bh - 0.25), (b, TEAL, yc + 0.25)):
+            sx.rect(min(X(0), X(v)), y, max(abs(X(v) - X(0)), 0.8), bh, fill=col, stroke=None)
+    sx.line(X(0), top, X(0), bottom, stroke=AXIS, width=LINE)          # the zero line
+    sx.line(x0, bottom, W - 4, bottom, stroke=AXIS, width=LINE)
+    for v in (-0.8, 0.0):
+        sx.line(X(v), bottom, X(v), bottom + TICK, stroke=AXIS, width=HAIR)
+        math_(f"{v:g}", X(v), bottom + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
+    i = int(np.argmax(p - q))                                          # the token the draft is missing
+    yc = top + (i + 0.5) * pitch
+    math_(rf"p={p[i]:.2f},\ q={q[i]:.2f}", X(0) - 4, yc + 6.5, SM, NAVY, anchor="right")
+    math_(f"{abs(tv[i]):.2f}", X(0) + 4, mid(yc), SM, TEAL)                 # the TV gradient there, in numbers
+    return bottom + TICK + 1.5 + SM + 1
 
 
 # ================================================================ 11. the online loop
 def fig_online():
     """Serve, verify, keep the free labels, update the head between steps; the weight on old traffic falls to
     the replay rate over one buffer."""
-    steps = [("serve", 0, 10), ("verify", 78, 10), ("update", 0, 40), ("buffer", 78, 40)]
-    for name_, x, y in steps:
-        box(x, y, 64, 16, cyan=(name_ == "buffer"))
-        label(name_, x + 32, y + 8, S, NAVY, anchor="center", valign="middle")
-    arrow(65, 18, 77, 18)
-    arrow(110, 27, 110, 39)
-    arrow(77, 48, 65, 48)
-    arrow(32, 39, 32, 27)
-    math_(r"h_v,\ p(\cdot\,|\,h_v)", 112, 33.5, SM - 0.4, TXT)
-    math_(r"B,\ \lambda", 110, 63, SM, TXT, anchor="center")
-    # w(n)
+    bw_, bh = 56.0, 14.0
+    xl, xr, y1, y2 = E, W - E - bw_, 0.5, 0.5 + bh + 14
+    for name, x, y in (("serve", xl, y1), ("verify", xr, y1), ("update", xl, y2), ("buffer", xr, y2)):
+        named_box(name, x, y, bw_, bh, cyan=(name == "buffer"))
+    arrow(xl + bw_ + GAP, y1 + bh / 2, xr - GAP, y1 + bh / 2)
+    arrow(xr + bw_ / 2, y1 + bh + GAP, xr + bw_ / 2, y2 - GAP)
+    arrow(xr - GAP, y2 + bh / 2, xl + bw_ + GAP, y2 + bh / 2)
+    arrow(xl + bw_ / 2, y2 - GAP, xl + bw_ / 2, y1 + bh + GAP)
+    math_(r"h_v,\ p(\cdot\,|\,h_v)", xr + bw_ / 2 - 4, mid((y1 + bh + y2) / 2), SM, TXT, anchor="right")
+    math_(r"B,\ \lambda", xr + bw_ / 2, y2 + bh + 8, SM, TXT, anchor="center")
+    # the weight on the old traffic
     lam, B = 0.25, 100
-    ax = Axes(24, 74, 120, 40, (0, 160), (0, 1.05), [(0, "$0$"), (B, "$B$")],
-              [(lam, r"$\lambda$"), (1, "$1$")], xlabel=r"\textrm{requests since the switch } $n$",
-              ylabel=r"$w$")
-    pts = [(ax.X(n), ax.Y(lam + (1 - lam) * max(0.0, 1 - n / B))) for n in np.linspace(0, 160, 50)]
-    sx.poly(pts, stroke=NAVY, width=1.1, fill=None, cap="round")
-    sx.line(ax.X(0), ax.Y(lam), ax.X(160), ax.Y(lam), stroke=REF, width=0.6, dash=[0.1, 1.8], cap="round")
-    return ax.y + ax.h + 20
+    ax = Axes(y2 + bh + 16, 30, (0, 160), (0, 1.08), [(0, "$0$"), (B, "$B$")], [(lam, r"$\lambda$"), (1, "$1$")],
+              xlabel=r"\textrm{requests since the switch } $n$", ylabel="$w$", ylabel_upright=True)
+    ax.hline(lam)
+    ax.curve([(n, lam + (1 - lam) * max(0.0, 1 - n / B)) for n in (0, B, 160)])
+    return ax.bottom
 
 
-FIGURES = {"hbm": fig_hbm, "roofline": fig_roofline, "timeline": fig_timeline, "accept": fig_accept,
+FIGURES = {"system": fig_system, "roofline": fig_roofline, "timeline": fig_timeline, "accept": fig_accept,
            "chain": fig_chain, "speedup": fig_speedup, "treemask": fig_treemask, "rules": fig_rules,
            "head": fig_head, "grads": fig_grads, "online": fig_online}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
-        write(name, FIGURES[name])
+        write(name, FIGURES[name], FW if name == "system" else W)

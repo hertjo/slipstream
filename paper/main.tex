@@ -37,11 +37,14 @@ fine-tuning on written demonstrations, then reinforcement learning, first from h
 recently from rewards that can be checked, such as passing tests or reaching the right result. Each stage
 changes the weights. None of them changes how the model produces text.
 
-\aside{hbm}{11}
+\begin{figure}[b]
+  \includegraphics[width=\textwidth]{figures/system}
+  \caption{Serving a language model, at three scales. Numbers are for Qwen3-8B on an H100 (\cref{app:roofline}).}\label{fig:system}
+\end{figure}
 That part is generation, and it is strictly sequential. A reply of a thousand tokens takes a thousand runs of
 the model, each consuming the token the previous run produced. On a GPU every run reads all weights from memory
-to produce a single token, and the arithmetic units sit mostly idle meanwhile (\cref{sec:roofline} puts numbers
-on this). Training is limited by compute; serving one user is limited by memory. For whoever serves a model,
+to produce a single token, and the arithmetic units sit mostly idle meanwhile (\cref{fig:system};
+\cref{sec:roofline} puts numbers on this). Training is limited by compute; serving one user is limited by memory. For whoever serves a model,
 that waiting is the bill.
 
 The way out is old in computing. Processors have long guessed the outcome of a branch, run ahead on the guess,
@@ -66,6 +69,7 @@ GPU that is also serving. \Cref{sec:roofline,sec:sampling,sec:trees} derive the 
 \cref{sec:head,sec:online} the head and how it learns, and \cref{sec:experiments} the measurements.
 
 % ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
 \section{Why one token costs about as much as sixty}\label{sec:roofline}
 
 \aside{roofline}{10}
@@ -86,6 +90,7 @@ conclusion survives: scoring a few dozen tokens costs about as much as scoring o
 speculative decoding spends.
 
 % ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
 \section{Guess, check, and keep the answer exact}\label{sec:sampling}
 
 \aside{timeline}{9}
@@ -121,7 +126,7 @@ $\norm{\pospart{\pt - \qd}}_1$, so $\prob(\text{output} = y) = \min\braces{\pt(y
 \eqref{eq:alpha} is $\min\braces{a, b} = \tfrac12(a + b - \abs{a - b})$.
 \end{proof}
 
-\aside{accept}{10}
+\aside{accept}{8}
 Greedy decoding needs no separate treatment. At temperature zero both distributions put all their mass on their
 argmax, a guess survives exactly when it is the target's choice, and the residual is that choice. Our
 implementation uses one code path for both.
@@ -167,6 +172,7 @@ practice acceptance falls the further a guess lies from the last verified token,
 and the experiments report measured $\tau$ rather than \eqref{eq:tau}.
 
 % ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
 \section{Trees: hedging the guess}\label{sec:trees}
 
 \aside{treemask}{10}
@@ -203,7 +209,7 @@ $\res_{i+1} = \pospart{\res_i - \qd}/\norm{\pospart{\res_i - \qd}}_1$; if all ar
 \res_{k+1}$. The token leaving $v$ is distributed as $\pt(\cdot \given h_v)$.
 \end{proposition}
 
-\aside{rules}{7}
+\aside{rules}{6}
 Stage $i$ is \cref{thm:exact} with $\res_i$ in the role of the target, and the proof works backwards from the
 last stage (\cref{app:proofs}). The two rules favour different drafts. A single child drawn from $\qd$ survives
 rejection with probability $\sum_x \min\braces{\pt(x), \qd(x)}$ and matching with probability $\ex_{x \sim
@@ -214,9 +220,10 @@ $k$. A draft that ranks tokens like the target then does well even when its prob
 children repeat a token. Slipstream matches on top-$k$ trees and rejects on sampled chains.
 
 % ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
 \section{The draft head, and what to train it for}\label{sec:head}
 
-\aside{head}{8}
+\aside{head}{7}
 Where should the guesses come from? A separate small model works, but it sees only the text, not what the
 target has already computed about it. The heads in use today read the target's internal state
 instead~\cite{li2024, li2025}. Ours works as follows. At position $t$ a linear map fuses the target's hidden
@@ -261,14 +268,13 @@ with recovery (\cref{prop:tradeoff}), measured with and without replay. Cost: up
 between decoding steps and are priced in tokens per second, not estimated in floating-point operations. We also
 train on total variation, the quantity acceptance depends on, which earlier online work did not compare.
 
-\aside{online}{12}
-When the target verifies a tree of $N$ nodes, it computes its features and its next-token distribution
+\besidetext{online}{When the target verifies a tree of $N$ nodes, it computes its features and its next-token distribution
 $\pt(\cdot \given h_v)$ at every node, at rejected nodes just as much as at accepted ones. That is exactly the
 input and label the head trains on, so every verification pass hands over $N$ training examples for free. They
 are the right examples, too: they sit at the contexts the draft itself proposed, the situations it will face
 again. We keep only the target's top-$K$ probabilities per node rather than all $151{,}936$. Between decoding
 steps the server takes a gradient step on a buffer of its last $B$ requests, mixed with replay of the original
-training data at rate $\lambda$.
+training data at rate $\lambda$.}
 
 What does this mix do when the traffic changes? Say it switches from $\gD_0$ to $\gD_1$, with head losses
 $\gL_0$ and $\gL_1$ on the two. For a while the buffer still holds old requests, and $n$ requests after the
@@ -359,7 +365,6 @@ Baseten. Live draft model training for speculative decoding. Engineering blog, J
 \endgroup
 
 % ------------------------------------------------------------------------------------------------------------
-\clearpage
 \appendix
 \section{The roofline for Qwen3-8B}\label{app:roofline}
 
