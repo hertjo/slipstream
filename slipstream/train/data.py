@@ -127,12 +127,15 @@ def main():
     ap.add_argument("--engine", default="hf", choices=["hf", "vllm"])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     a.out.parent.mkdir(parents=True, exist_ok=True)
     texts = prompts(a.domain, a.split, a.n)
     if a.engine == "vllm":
+        # vLLM starts its engine in a child process; CUDA must not be initialised here before that, and the
+        # child is spawned rather than forked (a forked child cannot use CUDA its parent already opened).
+        os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
         respond_vllm(a.target, texts, a.out, a.max_new, a.temperature)
     else:
+        dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
         respond(a.target, texts, a.out, a.max_new, a.temperature, a.batch, dev)
 
 

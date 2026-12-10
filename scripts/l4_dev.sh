@@ -13,7 +13,7 @@ HEAD=runs/head-0.6b-chat-20k
 # 1. Responses from the target, with vLLM in its own environment (it pins its own torch).
 if [ ! -f "${DATA%.jsonl}.meta.json" ]; then
   uv venv -q .venv-gen && uv pip install -q --python .venv-gen vllm datasets
-  PYTHONPATH=. .venv-gen/bin/python -m slipstream.train.data --target $TARGET --domain chat --n 20000 \
+  VLLM_WORKER_MULTIPROC_METHOD=spawn PYTHONPATH=. .venv-gen/bin/python -m slipstream.train.data --target $TARGET --domain chat --n 20000 \
     --max-new 256 --engine vllm --out $DATA
 fi
 
