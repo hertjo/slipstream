@@ -13,7 +13,8 @@ def environment(device: torch.device) -> dict:
     """Everything a reader needs to know before trusting a number."""
     gpu = torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor() or device.type
     try:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+        commit = git.stdout.strip()
     except OSError:
         commit = "unknown"
     return {"device": device.type, "gpu": gpu, "torch": torch.__version__, "commit": commit}
