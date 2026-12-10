@@ -100,7 +100,8 @@ def box(x, y, w, h, cyan=False):
 def panel(x, y, w, h, title):
     """A zoom level of a system diagram: a pale frame with its title inside."""
     sx.rect(x, y, w, h, radius=R, fill=fade(BOX_FILL, 0.55), stroke=BOX_EDGE, width=LINE)
-    label(title, x + PAD + 2, y + 11, S, NAVY)
+    if title:
+        label(title, x + PAD + 2, y + 11, S, NAVY)
 
 
 def part(name, x, y, w, h, fill=BOX_FILL, edge=BOX_EDGE):
@@ -113,6 +114,19 @@ def part(name, x, y, w, h, fill=BOX_FILL, edge=BOX_EDGE):
 def named_box(name, x, y, w, h, cyan=False, size=S, is_math=False):
     box(x, y, w, h, cyan)
     (math_ if is_math else label)(name, x + w / 2, mid(y + h / 2, size), size, NAVY, anchor="center")
+
+
+def head_tag(x, yc, name="head", h=12.0):
+    """The draft head, wherever it appears: a solid rounded tag. Returns its width."""
+    w = wid(name, SM) + 2 * PAD
+    sx.rect(x, yc - h / 2, w, h, radius=R, fill=CHIP, stroke=None)
+    label(name, x + w / 2, mid(yc), SM, PAPER, anchor="center")
+    return w
+
+
+def target_pass(x, y, w, h, name="p", is_math=True):
+    """One pass of the target, wherever it appears: a cyan box."""
+    named_box(name, x + E, y, w - 2 * E, h, cyan=True, size=SM, is_math=is_math)
 
 
 def chip_w(word):
@@ -357,8 +371,8 @@ def fig_system():
     yk = sy + 14 + 4 * 6.5 + 0.5
     sx.poly([(xi0, yk), (xi0, yk + 2), (xi1, yk + 2), (xi1, yk)], stroke=TXT, width=HAIR, fill=None)
     label("idle at batch 1", (xi0 + xi1) / 2, yk + 9.5, SM, TXT, anchor="center")
-    dw = chip_w("draft head")                                       # where this note intervenes
-    chip("draft head", sx_ + sw - PAD - dw, sy + sh - PAD - CHIP_H / 2, "draft")
+    dw = wid("draft head", SM) + 2 * PAD                            # where this note intervenes
+    head_tag(sx_ + sw - PAD - dw, sy + sh - PAD - 6, "draft head")
     ya = sy + 28                                                    # the bottleneck
     arrow(mx + mw_ + GAP, ya, sx_ - GAP, ya, color=CYAN_EDGE, w=BOLD)
     xm = (mx + mw_ + sx_) / 2
@@ -415,14 +429,11 @@ def fig_timeline():
     small = 4.0                                       # one draft step: c = 0.12 of a pass
     bh = 11.0
 
-    def target_pass(x, y):
-        named_box("p", x + E, y, unit - 2 * E, bh, size=SM, is_math=True)
-
     label("plain", 0, 5.5, S, NAVY)
     y = 9
     for i, wd in enumerate(words):
         x = i * (unit + gap)
-        target_pass(x, y)
+        target_pass(x, y, unit, bh)
         chip(wd, x + unit / 2 - chip_w(wd) / 2, y + bh + 3 + CHIP_H / 2, "target")
     y += bh + 3 + CHIP_H + 10
     label("speculative", 0, y + 5.5, S, NAVY)
@@ -430,8 +441,8 @@ def fig_timeline():
     for i in range(3):
         sx.rect(i * (small + 1.5), y, small, bh, fill=CHIP, stroke=None)
     xq = 3 * small + 3.0
-    math_("q", xq / 2, y - 2.5, SM, CHIP, anchor="center")
-    target_pass(xq + gap, y)
+    label("draft head", 0, y - 2.5, SM, CHIP)
+    target_pass(xq + gap, y, unit, bh)
     x = 0
     for i, wd in enumerate(words):
         x += chip(wd, x, y + bh + 3 + CHIP_H / 2, "kept" if i < 3 else "target") + gap
@@ -588,55 +599,157 @@ def fig_rules():
     return rows[2] + CHIP_H / 2 + 12
 
 
-# ================================================================ 9. the head
-def fig_head():
-    """Fused taps of the target and the next token's embedding go through one block; the target's own output
-    layer reads it out, and the prediction feeds back for the next guess."""
-    n, slab, pitch = 9, 4.5, 6.5
-    tx = wid("high") + 4
-    tw = 14.0
-    top = 12.0
-    for i in range(n):
-        sx.rect(tx, top + i * pitch, tw, slab, fill=fade(CYAN_EDGE, 0.3), stroke=None)
-    label("target", tx + tw / 2, top + n * pitch + 6, SM, TXT, anchor="center")
-    tap_y = {name: top + i * pitch + slab / 2 for name, i in (("high", 1), ("mid", 4), ("low", 7))}
-    yc = tap_y["mid"]
-    bh = 14.0
-    # boxes share the space to the right edge; arrows between them are equally long
-    widths = [("fuse", 20.0), ("join", 9.0), ("block", 22.0), ("lm head", wid("lm head", S) + 2 * PAD)]
-    x_first = tx + tw + 14
-    run = (W - E - x_first - sum(w for _, w in widths)) / (len(widths) - 1)
-    xs, x = {}, x_first
-    for name, w in widths:
-        xs[name] = (x, w)
-        x += w + run
-    for name, y in tap_y.items():                      # three taps meet in front of fuse
-        label(name, tx - 4, mid(y), SM, TXT, anchor="right")
-        sx.line(tx + tw, y, x_first - 7, yc, stroke=NAVY, width=LINE, cap="round")
-    arrow(x_first - 7, yc, x_first - GAP + 1, yc)
-    named_box("fuse", xs["fuse"][0], yc - bh / 2, xs["fuse"][1], bh)
-    named_box("block", xs["block"][0], yc - bh / 2, xs["block"][1], bh)
-    named_box("lm head", xs["lm head"][0], yc - bh / 2, xs["lm head"][1], bh, cyan=True)
-    xj = xs["join"][0] + xs["join"][1] / 2            # where the token's embedding joins
-    sx.circle(xj, yc, xs["join"][1] / 2, fill=BOX_FILL, stroke=BOX_EDGE, width=LINE)
+# ================================================================ 9. the head beside its target
+def fig_arch():
+    """Where the draft head sits (Qwen3-8B, 36 blocks), following slipstream/model.py, head.py and drafters.py.
+
+    The target is embedding, blocks on a residual stream, RMSNorm, lm head. The taps are the stream after
+    blocks 1, N/2 and N-3. The head stands beside the stack and never changes the target's pass: a linear map
+    fuses the taps, a second one joins the result with the next token's embedding, then one block of the
+    target's kind, its own RMSNorm, and the target's lm head. While drafting, the block's output is the next
+    step's feature. Trained parts (277 M parameters here) are lavender, the target's frozen parts cyan.
+    """
+    H = 240.0
+    spine, bw_, bh = 136.0, 40.0, 9.0                               # the residual stream; compact blocks on it
+    panel(E, E, 164 - E, H - 2 * E, "target: Qwen3-8B, 36 blocks")
+
+    def on_spine(name, yc, h=bh, is_math=False):
+        named_box(name, spine - bw_ / 2, yc - h / 2, bw_, h, cyan=True, size=SM, is_math=is_math)
+
+    # ---------------------------------------------------------- the stack, bottom to top
+    for y_from, y_to in ((210, 204.5), (195.5, 192.5), (183.5, 158.5), (149.5, 126.5), (117.5, 106.5),
+                         (97.5, 94.5), (85.5, 80), (70, 66)):       # the stream, between the boxes it runs through
+        sx.line(spine, y_from, spine, y_to, stroke=NAVY, width=LINE)
+    arrow(spine, 231, spine, 222 + GAP)
+    label("committed text", spine, 236.5, SM, TXT, anchor="center")
+    on_spine("embedding", 216, 12)
+    centres = {0: 200.0, 1: 188.0, 18: 154.0, 33: 122.0, 34: 102.0, 35: 90.0}
+    for k, yc in centres.items():
+        on_spine(f"block {k}", yc)
+    for yc in (168.0, 136.0):                                       # the blocks not drawn
+        for d in (-3, 0, 3):
+            sx.circle(spine - 12, yc + d, 0.6, fill=NAVY, stroke=None)
+    on_spine("RMSNorm", 75, 10)
+    on_spine("lm head", 60, 12)
+    arrow(spine, 54 - GAP, spine, 43)
+    math_("p", spine, 38, S, NAVY, anchor="center")
+    taps = {"low": 180.0, "mid": 146.0, "high": 114.0}              # the stream after blocks 1, 18 and 33
+    bus = 170.0
+    for name, y in taps.items():
+        sx.circle(spine, y, DOT, fill=NAVY, stroke=None)
+        sx.line(spine, y, bus, y, stroke=NAVY, width=LINE)
+        label(name, spine + 4, y - 2, SM, NAVY)
+
+    # ---------------------------------------------------------- inside one block
+    ix0, ix1, iy0, iy1 = 6.0, 106.0, 84.0, 204.0
+    sx.rect(ix0, iy0, ix1 - ix0, iy1 - iy0, radius=R, fill=PAPER, stroke=CYAN_EDGE, width=LINE, dash=DASHED)
+    for y in (centres[18] - bh / 2, centres[18] + bh / 2):
+        sx.line(spine - bw_ / 2, y, ix1, iy0 + R if y < centres[18] else iy1 - R, stroke=VIOLET, width=HAIR,
+                dash=DASHED)
+    label("one block", ix1 - PAD, iy1 - 3.5, SM, TXT, anchor="right")
+    xs_, xb = ix0 + 14, 64.0                                        # the stream inside; the branch's centre line
+    sub_w = 68.0
+    sx.tex(r"\rotatebox{90}{\textrm{residual stream}}", xs_ - 7, (iy0 + iy1) / 2 + 22, SM, TXT, anchor="center",
+           valign="middle")
+
+    def sublayer(y_dot, lines, y_from):
+        """Branch off the stream at y_dot: RMSNorm, the sublayer, and back into the stream with a plus."""
+        h = 6.0 + 7.5 * len(lines)
+        y_norm, y_sub = y_dot - 10, y_dot - 20 - h / 2               # centres
+        y_plus = y_sub - h / 2 - 8
+        sx.line(xs_, y_from, xs_, y_plus + 4, stroke=NAVY, width=LINE)                # the stream up to the plus
+        sx.circle(xs_, y_dot, DOT, fill=NAVY, stroke=None)
+        sx.poly([(xs_, y_dot), (xb, y_dot), (xb, y_norm + 4.5)], stroke=NAVY, width=LINE, fill=None)
+        sx.line(xb, y_norm - 4.5, xb, y_sub + h / 2, stroke=NAVY, width=LINE)
+        sx.line(xb, y_sub - h / 2, xb, y_plus, stroke=NAVY, width=LINE)
+        arrow(xb, y_plus, xs_ + 4 + GAP - 1, y_plus)
+        named_box("RMSNorm", xb - 20, y_norm - 4.5, 40, 9, cyan=True, size=SM)
+        box(xb - sub_w / 2, y_sub - h / 2, sub_w, h, cyan=True)
+        for k, line in enumerate(lines):
+            label(line, xb, y_sub - h / 2 + 3 + 0.68 * SM + 7.5 * k + 0.6, SM, NAVY, anchor="center")
+        sx.circle(xs_, y_plus, 4, fill=PAPER, stroke=NAVY, width=LINE)
+        sx.line(xs_ - 2, y_plus, xs_ + 2, y_plus, stroke=NAVY, width=LINE)             # the plus, drawn
+        sx.line(xs_, y_plus - 2, xs_, y_plus + 2, stroke=NAVY, width=LINE)
+        return y_plus
+
+    y = sublayer(iy1 - 7, ["grouped-query attention", "QK-norm, rotary"], iy1)
+    y = sublayer(y - 11, ["SwiGLU MLP"], y - 4)
+    sx.line(xs_, y - 4, xs_, iy0, stroke=NAVY, width=LINE)
+
+    # ---------------------------------------------------------- the head: beside the stack
+    hx0, hy1 = 178.0, 100.0
+    panel(hx0, E, FW - E - hx0, hy1 - E, "")
+    head_tag(hx0 + PAD + 2, 10.5, "draft head")
+    kx = FW - PAD - 2                                               # the key, right to left
+    for fill, edge, name in ((CYAN_FILL, CYAN_EDGE, "the target's, frozen"), (BOX_FILL, BOX_EDGE, "trained, 277 M")):
+        kx -= wid(name, SM)
+        label(name, kx, 12.5, SM, TXT)
+        kx -= SW_W + 3
+        sx.rect(kx, 7.5, SW_W, SW_H, fill=fill, stroke=edge, width=HAIR)
+        kx -= 8
+    yc, hh = 54.0, 14.0
+    sx.line(bus, taps["low"], bus, yc, stroke=NAVY, width=LINE, cap="round")
+    arrow(bus, yc, 196 - GAP + 1, yc)
+    named_box("fuse", 196, yc - hh / 2, 24, hh)
+    xj, rj = 238.0, 5.0                                             # join: one linear map over [feature ; embedding]
+    arrow(220 + GAP, yc, xj - rj - GAP + 1, yc)
+    sx.circle(xj, yc, rj, fill=BOX_FILL, stroke=BOX_EDGE, width=LINE)
     math_(";", xj, mid(yc) - 0.6, SM, NAVY, anchor="center")
-    arrow(xs["fuse"][0] + xs["fuse"][1] + GAP, yc, xj - xs["join"][1] / 2 - GAP + 1, yc)
-    arrow(xj + xs["join"][1] / 2 + GAP, yc, xs["block"][0] - GAP + 1, yc)
-    arrow(xs["block"][0] + xs["block"][1] + GAP, yc, xs["lm head"][0] - GAP + 1, yc)
-    y_io = yc - bh / 2 - 12                            # inputs and outputs enter and leave above
-    math_(r"e(x_{t+1})", xj, y_io - 2, SM, TXT, anchor="center")
-    arrow(xj, y_io + 1, xj, yc - xs["join"][1] / 2 - GAP + 1, color=TXT)
-    xo = xs["lm head"][0] + xs["lm head"][1] / 2
-    arrow(xo, yc - bh / 2 - GAP, xo, y_io + 2, color=NAVY)
-    math_(r"q_\theta", xo, y_io - 2, S, NAVY, anchor="center")
-    # the prediction feeds back for the next guess
-    xb, xf = xs["block"][0] + xs["block"][1] / 2, xs["fuse"][0] + xs["fuse"][1] / 2
-    yl = yc + bh / 2 + 10
-    sx.poly([(xb, yc + bh / 2 + GAP), (xb, yl), (xf, yl), (xf, yc + bh / 2 + 5)], stroke=VIOLET, width=LINE,
-            fill=None, dash=DASHED)
-    arrow(xf, yc + bh / 2 + 6, xf, yc + bh / 2 + GAP - 1, color=VIOLET)
-    math_(r"\hat h_{t+1}", (xb + xf) / 2, yl + 8, SM, VIOLET, anchor="center")
-    return top + n * pitch + 9
+    named_box(r"e(x_{t+1})", xj - 19, 23, 38, 12, cyan=True, size=SM, is_math=True)
+    arrow(xj, 35 + GAP, xj, yc - rj - GAP + 1, color=CYAN_EDGE)
+    arrow(xj + rj + GAP, yc, 254 - GAP + 1, yc)
+    named_box("block", 254, yc - hh / 2, 26, hh)
+    arrow(280 + GAP, yc, 298 - GAP + 1, yc)
+    named_box("RMSNorm", 298, yc - hh / 2, 36, hh, size=SM)
+    arrow(334 + GAP, yc, 346 - GAP + 1, yc)
+    named_box("lm head", 346, yc - hh / 2, 34, hh, cyan=True, size=SM)
+    arrow(380 + GAP, yc, 393, yc)
+    math_(r"q_\theta", 396, mid(yc, S), S, NAVY)
+    xf, yf = 289.0, yc + hh / 2 + 10                                # the block's output is the next step's feature
+    sx.poly([(xf, yc), (xf, yf), (xj, yf), (xj, yc + rj + 6)], stroke=VIOLET, width=LINE, fill=None, dash=DASHED)
+    arrow(xj, yc + rj + 7, xj, yc + rj + GAP - 1, color=VIOLET)
+    math_(r"\hat h_{t+1}", (xf + xj) / 2, yf + 8, SM, VIOLET, anchor="center")
+    for k, line in enumerate(("head: 0.9 B read per step", "target: 7.6 B read per pass")):
+        label(line, FW - PAD - 2, 79 + k * 7.5, SM, TXT, anchor="right")
+    math_(r"c \approx 0.12", FW - PAD - 2, 94, SM, NAVY, anchor="right")
+
+    # ---------------------------------------------------------- one round: draft, verify, hand back
+    py0 = 106.0
+    panel(hx0, py0, FW - E - hx0, H - E - py0, "one round")
+    yh, yt, yr = py0 + 46, py0 + 76, py0 + 100                       # heads; tokens; the way back
+    words = ["The", "sky", "appears", "blue"]
+    hw = wid("head", SM) + 2 * PAD
+    hxs = [204.0 + k * 40 for k in range(3)]
+    cx = [hx + hw / 2 for hx in hxs]
+    x_last = hxs[2] + hw + 12                                       # the last guess sits past the third head
+    cx.append(x_last + chip_w(words[3]) / 2)
+    for k in range(3):
+        head_tag(hxs[k], yh)
+        w = chip_w(words[k])
+        chip(words[k], cx[k] - w / 2, yt, "root" if k == 0 else "draft")
+        arrow(cx[k], yt - CHIP_H / 2 - GAP, cx[k], yh + 6 + GAP - 1)                # the token it reads
+        nxt_left = cx[k + 1] - chip_w(words[k + 1]) / 2
+        arrow(hxs[k] + hw + 1, yh + 6 + 1, nxt_left - 1, yt - CHIP_H / 2 - 1)        # the token it guesses
+        if k:
+            arrow(hxs[k - 1] + hw + GAP, yh, hxs[k] - GAP + 1, yh, color=VIOLET, dash=DASHED)
+            math_(r"\hat h", (hxs[k - 1] + hw + hxs[k]) / 2, yh - 4, SM, VIOLET, anchor="center")
+    chip(words[3], x_last, yt, "draft")
+    tx0, tw_ = 345.0, 28.0                                          # the target checks all of them in one pass
+    target_pass(tx0, yh - 8, tw_, yt + 7 - (yh - 8), "target", is_math=False)
+    arrow(x_last + chip_w(words[3]) + GAP, yt, tx0 - GAP + 1, yt)
+    ox = tx0 + tw_
+    arrow(ox + GAP, yh, ox + 11, yh, color=CYAN_EDGE)               # out: its own next token
+    chip("because", ox + 12, yh, "target")
+    arrow(ox + GAP, yt, ox + 11, yt)                                # out: training pairs for the online loop
+    label("free labels", ox + 13, yt - 0.5, SM, TXT)
+    math_(r"(g,\ p)", ox + 13, yt + 7, SM, TXT)
+    xg = 190.0                                                      # back: true features for the next round
+    sx.poly([(tx0 + tw_ / 2, yt + 7 + GAP), (tx0 + tw_ / 2, yr), (xg, yr), (xg, yh)], stroke=CYAN_EDGE, width=LINE,
+            fill=None)
+    arrow(xg, yh, hxs[0] - GAP + 1, yh, color=CYAN_EDGE)
+    math_("g_t", xg + 2, yh - 4, SM, CYAN_EDGE)
+    label(r"the target's features replace $\hat h$", (xg + tx0 + tw_ / 2) / 2, yr + 8.5, SM, TXT, anchor="center")
+    return H
 
 
 # ================================================================ 10. the two gradients
@@ -687,8 +800,14 @@ def fig_online():
     the replay rate over one buffer."""
     bw_, bh = 56.0, 14.0
     xl, xr, y1, y2 = E, W - E - bw_, 0.5, 0.5 + bh + 14
-    for name, x, y in (("serve", xl, y1), ("verify", xr, y1), ("update", xl, y2), ("buffer", xr, y2)):
-        named_box(name, x, y, bw_, bh, cyan=(name == "buffer"))
+    named_box("serve", xl, y1, bw_, bh)
+    named_box("verify", xr, y1, bw_, bh, cyan=True)                 # a target pass
+    named_box("buffer", xr, y2, bw_, bh)
+    box(xl, y2, bw_, bh)                                            # update: the head is what changes
+    tw = wid("head", SM) + 2 * PAD
+    x_u = xl + (bw_ - wid("update", S) - 4 - tw) / 2
+    label("update", x_u, mid(y2 + bh / 2, S), S, NAVY)
+    head_tag(x_u + wid("update", S) + 4, y2 + bh / 2, "head", h=10.0)
     arrow(xl + bw_ + GAP, y1 + bh / 2, xr - GAP, y1 + bh / 2)
     arrow(xr + bw_ / 2, y1 + bh + GAP, xr + bw_ / 2, y2 - GAP)
     arrow(xr - GAP, y2 + bh / 2, xl + bw_ + GAP, y2 + bh / 2)
@@ -706,8 +825,8 @@ def fig_online():
 
 FIGURES = {"system": fig_system, "roofline": fig_roofline, "timeline": fig_timeline, "accept": fig_accept,
            "chain": fig_chain, "speedup": fig_speedup, "treemask": fig_treemask, "rules": fig_rules,
-           "head": fig_head, "grads": fig_grads, "online": fig_online}
+           "arch": fig_arch, "grads": fig_grads, "online": fig_online}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
-        write(name, FIGURES[name], FW if name == "system" else W)
+        write(name, FIGURES[name], FW if name in ("system", "arch") else W)

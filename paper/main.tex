@@ -223,10 +223,16 @@ children repeat a token. Slipstream matches on top-$k$ trees and rejects on samp
 \roomfor{8\baselineskip}
 \section{The draft head, and what to train it for}\label{sec:head}
 
-\aside{head}{7}
+\begin{figure}[t]
+  \includegraphics[width=\textwidth]{figures/arch}
+  \caption{Where the draft head sits. It reads the target's residual stream at three depths, runs one block of
+  its own beside the stack, and borrows the target's embedding and output layer; one verification pass returns
+  true features and training labels.}\label{fig:head}
+\end{figure}
 Where should the guesses come from? A separate small model works, but it sees only the text, not what the
 target has already computed about it. The heads in use today read the target's internal state
-instead~\cite{li2024, li2025}. Ours works as follows. At position $t$ a linear map fuses the target's hidden
+instead~\cite{li2024, li2025}. Picture a small helper riding on the large model: it looks at what the model has
+already worked out, guesses a few tokens ahead, and lets the model check the guesses (\cref{fig:head}). Ours works as follows. At position $t$ a linear map fuses the target's hidden
 states from a low, a middle and a high layer: the low one still knows which token stands here, the high one
 already leans towards what comes next. The result is joined with the embedding of token $t + 1$, and a single
 decoder block turns the pair into a prediction of the target's next hidden state, which the target's own final
