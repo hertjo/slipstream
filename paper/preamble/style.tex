@@ -1,0 +1,97 @@
+% Typography after the master thesis (classicthesis on KOMA-Script), set for a short note on A4.
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{xspace}
+\usepackage{textcomp}
+
+% classicthesis: Palatino with real small caps and old-style figures, Pazo math, Bera Mono
+\PassOptionsToPackage{pdfspacing, beramono}{classicthesis}
+
+% Math
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{dsfont}
+
+% Floats, tables, captions
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\setlength{\abovetopsep}{1ex}
+\usepackage{caption}
+\captionsetup[figure]{format=plain, font=footnotesize, labelfont=bf}
+\captionsetup[table]{format=plain, font=footnotesize, labelfont=bf}
+\usepackage{enumitem}
+\usepackage[numbers, sort]{natbib}
+
+% Colours of the thesis
+\usepackage[table, dvipsnames]{xcolor}
+\definecolor{darkblue}{HTML}{1A254B}
+\definecolor{blue}{HTML}{2B50AA}
+\definecolor{pink}{HTML}{E05F60}
+\definecolor{lightblue}{HTML}{A7BED3}
+\definecolor{lightgray}{HTML}{9A8F97}
+
+\usepackage[hidelinks, unicode]{hyperref}
+\usepackage[capitalise, nameinlink]{cleveref}
+
+\usepackage{scrhack}
+\usepackage{classicthesis}
+
+\hypersetup{
+  colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue, anchorcolor=blue,
+  pdftitle={Slipstream}, pdfauthor={Johannes Herter},
+}
+
+% Text block: the thesis' proportions on A4, a little wider so the note keeps to three pages.
+\KOMAoptions{headinclude=true, footinclude=false}
+\areaset[current]{14.8cm}{24.4cm}
+\setlength{\footskip}{24pt}
+
+% Running head: the note's name on the outside, the page number in the foot.
+\clearpairofpagestyles
+\ohead{\color{lightgray}\spacedlowsmallcaps{Slipstream}}
+\ofoot*{\pagemark}
+\pagestyle{scrheadings}
+
+% Headings: classicthesis' own formats (titlesec), with the section titles in the thesis' dark blue.
+\titleformat{\section}{\relax\color{darkblue}}{\textsc{\MakeTextLowercase{\thesection}}}{1em}{\spacedlowsmallcaps}
+\titlespacing*{\section}{0pt}{1.6ex plus 0.4ex minus 0.2ex}{0.7ex plus 0.1ex}
+\titlespacing*{\paragraph}{0pt}{0.8ex plus 0.3ex minus 0.1ex}{1em}
+\newcommand{\head}[1]{\paragraph{#1}}
+
+% Lists that sit in running text
+\setlist{nosep, leftmargin=1.4em}
+
+% Theorems as in the thesis
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Title block: spaced capitals over a hairline, then the abstract set like a chapter abstract.
+\newcommand{\notetitle}[3]{%
+  \thispagestyle{plain.scrheadings}%
+  \begingroup\raggedright
+  {\color{darkblue}\LARGE\spacedallcaps{#1}\par}\vspace{0.45em}
+  {\large\itshape #2\par}\vspace{0.9em}
+  {\spacedlowsmallcaps{#3}\par}\vspace{0.6em}
+  {\color{lightblue}\rule{\textwidth}{0.6pt}\par}
+  \endgroup\vspace{0.6em}}
+\newenvironment{noteabstract}{\begingroup\small\leftskip1.4em\rightskip\leftskip\itshape}{\par\endgroup\vspace{0.4em}}
+
+% A result that is not in yet: says so in the thesis' pink, never a made-up number.
+\newcommand{\pending}[1]{{\color{pink}\footnotesize\spacedlowsmallcaps{pending}\enspace #1}}
+
+% A figure slot: the PDF when it exists, a labelled frame of the right size until then.
+\newcommand{\figslot}[2]{%
+  \IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{%
+    \fcolorbox{lightblue}{white}{\parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+      \centering\footnotesize\color{lightgray}\spacedlowsmallcaps{figure}\quad\texttt{#1}}}}}
