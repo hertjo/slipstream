@@ -235,8 +235,8 @@ instead~\cite{li2024, li2025}. Picture a small helper riding on the large model:
 already worked out, guesses a few tokens ahead, and lets the model check the guesses (\cref{fig:head}). Ours works as follows. At position $t$ a linear map fuses the target's hidden
 states from a low, a middle and a high layer: the low one still knows which token stands here, the high one
 already leans towards what comes next. The result is joined with the embedding of token $t + 1$, and a single
-decoder block turns the pair into a prediction of the target's next hidden state, which the target's own final
-norm and output projection turn into a distribution $\qd_\theta$. To guess further ahead, the head feeds its
+decoder block turns the pair into a prediction of the target's next hidden state, which a final norm of its
+own and the target's output projection turn into a distribution $\qd_\theta$. To guess further ahead, the head feeds its
 prediction back in place of the target's state. Training unrolls exactly this loop, so the head practises on
 its own slightly wrong predictions, not only on perfect inputs it will never see while drafting.
 
