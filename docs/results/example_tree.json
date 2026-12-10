@@ -1,0 +1,492 @@
+{
+ "prompt": "Explain why the sky is blue in two sentences.",
+ "target": "Qwen3-0.6B",
+ "draft": "Qwen3-0.6B-Base",
+ "depth": 3,
+ "k": 3,
+ "width": 4,
+ "rounds": [
+  {
+   "context": "",
+   "nodes": [
+    {
+     "token": 271,
+     "text": "\n\n",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": "The"
+    },
+    {
+     "token": 2858,
+     "text": " �",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0327,
+     "p": 0.0,
+     "argmax": "�"
+    },
+    {
+     "token": 127201,
+     "text": "ацион",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0093,
+     "p": 0.0,
+     "argmax": "\n\n"
+    },
+    {
+     "token": 144568,
+     "text": "⋅",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0061,
+     "p": 0.0,
+     "argmax": " The"
+    },
+    {
+     "token": 248,
+     "text": "�",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.3683,
+     "p": 0.4585,
+     "argmax": "�"
+    },
+    {
+     "token": 198,
+     "text": "\n",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.3249,
+     "p": 0.0053,
+     "argmax": "The"
+    },
+    {
+     "token": 247,
+     "text": "�",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.065,
+     "p": 0.0,
+     "argmax": "�"
+    },
+    {
+     "token": 235,
+     "text": "�",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0582,
+     "p": 0.0018,
+     "argmax": "�"
+    },
+    {
+     "token": 247,
+     "text": "�",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.1785,
+     "p": 0.132,
+     "argmax": "️"
+    },
+    {
+     "token": 229,
+     "text": "�",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.1408,
+     "p": 0.0033,
+     "argmax": " The"
+    },
+    {
+     "token": 127201,
+     "text": "ацион",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.3048,
+     "p": 0.0,
+     "argmax": "\n\n"
+    },
+    {
+     "token": 238,
+     "text": "�",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0479,
+     "p": 0.0007,
+     "argmax": " The"
+    }
+   ],
+   "path": [
+    0
+   ],
+   "bonus": "The",
+   "bonus_token": 785
+  },
+  {
+   "context": "The",
+   "nodes": [
+    {
+     "token": 785,
+     "text": "The",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " sky"
+    },
+    {
+     "token": 12884,
+     "text": " sky",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.8306,
+     "p": 0.9938,
+     "argmax": " appears"
+    },
+    {
+     "token": 7015,
+     "text": " sun",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0101,
+     "p": 0.0002,
+     "argmax": " emits"
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0074,
+     "p": 0.0048,
+     "argmax": " color"
+    },
+    {
+     "token": 374,
+     "text": " is",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.7739,
+     "p": 0.1216,
+     "argmax": " blue"
+    },
+    {
+     "token": 7952,
+     "text": " appears",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.2078,
+     "p": 0.8782,
+     "argmax": " blue"
+    },
+    {
+     "token": 1894,
+     "text": " color",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.4874,
+     "p": 0.7202,
+     "argmax": " of"
+    },
+    {
+     "token": 72780,
+     "text": " emits",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.3344,
+     "p": 0.6025,
+     "argmax": " light"
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.9634,
+     "p": 0.9989,
+     "argmax": " because"
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.9824,
+     "p": 0.9999,
+     "argmax": " because"
+    },
+    {
+     "token": 3545,
+     "text": " often",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0084,
+     "p": 0.0001,
+     "argmax": " described"
+    },
+    {
+     "token": 315,
+     "text": " of",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.8418,
+     "p": 0.9918,
+     "argmax": " the"
+    }
+   ],
+   "path": [
+    0,
+    1,
+    5,
+    9
+   ],
+   "bonus": " because",
+   "bonus_token": 1576
+  },
+  {
+   "context": "The sky appears blue because",
+   "nodes": [
+    {
+     "token": 1576,
+     "text": " because",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " of"
+    },
+    {
+     "token": 315,
+     "text": " of",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.3946,
+     "p": 0.2996,
+     "argmax": " the"
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1219,
+     "p": 0.0459,
+     "argmax": " atmosphere"
+    },
+    {
+     "token": 34615,
+     "text": " molecules",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0885,
+     "p": 0.0926,
+     "argmax": " in"
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.5424,
+     "p": 0.7465,
+     "argmax": " way"
+    },
+    {
+     "token": 264,
+     "text": " a",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.3345,
+     "p": 0.0018,
+     "argmax": " chemical"
+    },
+    {
+     "token": 304,
+     "text": " in",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.8954,
+     "p": 0.9969,
+     "argmax": " the"
+    },
+    {
+     "token": 7015,
+     "text": " sun",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.2025,
+     "p": 0.0147,
+     "argmax": " emits"
+    },
+    {
+     "token": 1616,
+     "text": " way",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.6614,
+     "p": 0.5125,
+     "argmax": " light"
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.9948,
+     "p": 0.9926,
+     "argmax": " atmosphere"
+    },
+    {
+     "token": 1882,
+     "text": " process",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.5462,
+     "p": 0.1593,
+     "argmax": " called"
+    },
+    {
+     "token": 71816,
+     "text": " scattering",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.2175,
+     "p": 0.3516,
+     "argmax": " of"
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " light",
+   "bonus_token": 3100
+  },
+  {
+   "context": "The sky appears blue because of the way light",
+   "nodes": [
+    {
+     "token": 3100,
+     "text": " light",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " interacts"
+    },
+    {
+     "token": 83161,
+     "text": " interacts",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.7056,
+     "p": 0.8719,
+     "argmax": " with"
+    },
+    {
+     "token": 34192,
+     "text": " travels",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1002,
+     "p": 0.0105,
+     "argmax": " through"
+    },
+    {
+     "token": 73057,
+     "text": " behaves",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0561,
+     "p": 0.0007,
+     "argmax": " when"
+    },
+    {
+     "token": 448,
+     "text": " with",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.996,
+     "p": 0.9999,
+     "argmax": " the"
+    },
+    {
+     "token": 1526,
+     "text": " through",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.5696,
+     "p": 0.6682,
+     "argmax": " the"
+    },
+    {
+     "token": 979,
+     "text": " when",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.6967,
+     "p": 0.8391,
+     "argmax": " it"
+    },
+    {
+     "token": 323,
+     "text": " and",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.2147,
+     "p": 0.2405,
+     "argmax": " reflects"
+    },
+    {
+     "token": 34615,
+     "text": " molecules",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.4477,
+     "p": 0.1368,
+     "argmax": " in"
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.2813,
+     "p": 0.5576,
+     "argmax": " Earth"
+    },
+    {
+     "token": 3720,
+     "text": " air",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0877,
+     "p": 0.0897,
+     "argmax": " molecules"
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.9325,
+     "p": 0.9591,
+     "argmax": " atmosphere"
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    9
+   ],
+   "bonus": " Earth",
+   "bonus_token": 9237
+  }
+ ],
+ "text": "The sky appears blue because of the way light interacts with the Earth"
+}
