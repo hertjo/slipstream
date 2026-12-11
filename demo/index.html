@@ -132,6 +132,15 @@ body.no-settings .settings { margin-right: -320px; }
 .seg button:disabled { opacity: .4; cursor: default; }
 select, input[type=number] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px;
   padding: 7px 10px; font-size: 14px; }
+/* The browser's own spinner ignores the theme, so it is hidden and two buttons do its job. */
+input[type=number] { appearance: textfield; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper { display: flex; align-items: center; background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+.stepper:focus-within { border-color: var(--accent); }
+.stepper input { flex: 1; min-width: 0; border: 0; background: none; outline: none; }
+.stepper button { flex: none; width: 30px; height: 30px; margin-right: 2px; display: grid; place-items: center; border-radius: 8px;
+  color: var(--muted); }
+.stepper button:hover { background: var(--hover); color: var(--text); }
 input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
 .switch { display: flex; align-items: center; justify-content: space-between; font-size: 14px; margin-bottom: 14px; }
 .switch input { appearance: none; width: 38px; height: 22px; border-radius: 999px; background: var(--line); position: relative;
@@ -218,7 +227,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0 20px; }
     <input type="range" id="temperature" min="0" max="1.5" step="0.05"></div>
   <div class="field"><label for="max_new">Max new tokens <output id="max_new-out"></output></label>
     <input type="range" id="max_new" min="16" max="1024" step="16"></div>
-  <div class="field"><label for="seed">Seed</label><input type="number" id="seed" step="1"></div>
+  <div class="field"><label for="seed">Seed</label>
+    <div class="stepper">
+      <input type="number" id="seed" step="1" inputmode="numeric">
+      <button type="button" id="seed-down" aria-label="Decrease seed"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      <button type="button" id="seed-up" aria-label="Increase seed"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 8h8M8 4v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div></div>
   <hr>
   <label class="switch">Compare with plain decoding <input type="checkbox" id="compare"></label>
   <p class="hint">Runs plain decoding first, then the chosen method, on the same prompt and seed.</p>
@@ -480,6 +494,13 @@ $("drafter").addEventListener("click", (e) => { const b = e.target.closest("butt
 $("shape").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMethod(drafterOf(state.settings.method), b.dataset.v); });
 for (const id of RANGES) $(id).addEventListener("input", () => { state.settings[id] = Number($(id).value); renderSettings(); });
 $("seed").addEventListener("change", () => { state.settings.seed = Math.trunc(Number($("seed").value) || 0); });
+function stepSeed(by) {
+  const seed = $("seed");
+  seed.value = Math.max(0, Math.trunc(Number(seed.value) || 0) + by);
+  seed.dispatchEvent(new Event("change"));
+}
+$("seed-down").addEventListener("click", () => stepSeed(-1));
+$("seed-up").addEventListener("click", () => stepSeed(1));
 $("compare").addEventListener("change", () => { state.settings.compare = $("compare").checked; });
 $("tint").addEventListener("change", () => { state.tint = $("tint").checked; renderThread(); });
 
