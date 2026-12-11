@@ -3,17 +3,37 @@ WARNING  huggingface_hub.utils._http:_http.py:1043 Warning: You are sending unau
 ----------------------------- Captured stdout call -----------------------------
 {"model": "Qwen/Qwen3-0.6B", "reference_bf16": [0.6982412338256836, 1.0], "ours_bf16": [0.6982412338256836, 1.0], "ours_bf16_norm_without_fp32": [0.5803642272949219, 1.0]}
 ----------------------------- Captured stderr call -----------------------------
-Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  34%|███▍      | 105/311 [00:00<00:00, 1048.06it/s]Loading weights:  71%|███████   | 221/311 [00:00<00:00, 1099.58it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1109.94it/s]
-Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4813.46it/s]
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1647.19it/s]
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1618.17it/s]
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:  34%|███▍      | 105/311 [00:00<00:00, 1048.06it/s]
+Loading weights:  71%|███████   | 221/311 [00:00<00:00, 1099.58it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1109.94it/s]
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4813.46it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1647.19it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1618.17it/s]
 _ test_greedy_output_is_unchanged[Explain why the sky is blue in two sentences.-chain] _
 ---------------------------- Captured stderr setup -----------------------------
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1450.40it/s]
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  8.96it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:00<00:00, 25.45it/s]Fetching 6 files: 100%|██████████| 6/6 [00:08<00:00,  1.39s/it]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1450.40it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  8.96it/s]
+Fetching 6 files:  83%|████████▎ | 5/6 [00:00<00:00, 25.45it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:08<00:00,  1.39s/it]
 ___ test_prefill_logits_match[Explain why the sky is blue in two sentences.] ___
 ---------------------------- Captured stderr setup -----------------------------
-Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:03,  4.87it/s]Loading weights:  76%|███████▌  | 236/311 [00:00<00:00, 962.64it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 853.98it/s]
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:00<01:03,  4.87it/s]
+Loading weights:  76%|███████▌  | 236/311 [00:00<00:00, 962.64it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 853.98it/s]
 __________________ test_training_resumes_from_its_checkpoint ___________________
 ----------------------------- Captured stdout call -----------------------------
 head: 21.0M parameters, 16 sequences, 4 updates
@@ -23,13 +43,19 @@ stopping after update 1; run again to continue
 resuming at update 2
 head: 21.0M parameters, 16 sequences, 4 updates
 {"update": 3, "loss": 5.2394421100616455, "agree": [0.19460227992385626, 0.0, 0.0], "seconds": 6.094472408294678}
-saved /tmp/pytest-of-johannesherter/pytest-0/test_training_resumes_from_its0/head/head.safetensors
+saved /tmp/pytest-of-user/pytest-0/test_training_resumes_from_its0/head/head.safetensors
 ----------------------------- Captured stderr call -----------------------------
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1481.39it/s]
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1534.03it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1481.39it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1534.03it/s]
 _______________________ test_sampled_chain_matches_plain _______________________
 ---------------------------- Captured stderr setup -----------------------------
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1549.52it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1549.52it/s]
 =========================== short test summary info ============================
 PASSED tests/test_bf16.py::test_bf16_is_as_close_to_fp32_as_the_reference
 PASSED tests/test_decode.py::test_greedy_output_is_unchanged[Explain why the sky is blue in two sentences.-chain]
