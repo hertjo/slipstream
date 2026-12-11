@@ -3,7 +3,8 @@
     python -m demo.server --device mps --port 8756 &
     python -m demo.record_fixture --port 8756                  # writes demo/fixture.json
 
-`/?demo=1` then shows that conversation without a model (`python -m demo.server --no-model`). Pass
+`/?demo=1` then shows that conversation without a model (`python -m demo.server --no-model`), and
+`/?demo=1&trace=1` opens its trace (`&pass=12` or `&pass=miss` picks a pass, `&play=1` plays it). Pass
 --drop-timings when the machine is busy: the text, the kept guesses and the pass counts do not depend on
 load, the seconds do.
 """
@@ -15,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SETTINGS = {"method": "head-tree", "temperature": 0.0, "max_new": 128, "depth": 5, "k": 4, "width": 8,
+SETTINGS = {"method": "head-tree", "temperature": 0.0, "max_new": 192, "depth": 5, "k": 4, "width": 8,
             "seed": 0, "compare": True}
 TIMINGS = ("seconds", "tokens_per_s", "prefill_seconds")
 
@@ -50,26 +51,32 @@ def main():
     example = groups[a.group]["items"][a.item]
     settings = {**SETTINGS, "head": config["heads"][0]}
 
-    reply = {"role": "assistant", "content": "", "pieces": [], "stats": []}
+    labels = {m["id"]: m["label"] for m in config["methods"]}
+    runs = {name: {"id": name, "label": labels[name], "content": "", "pieces": [], "rounds": [], "stats": None,
+                   "state": "done"} for name in ("plain", settings["method"])}
+    reply = {"role": "assistant", "content": "", "runs": list(runs.values())}
     messages = [{"role": "user", "content": example["prompt"]}]
     for event, data in events(base + "/api/generate", {"messages": messages, "settings": settings}):
-        if event == "start":                        # the second run writes the answer again
-            reply["content"], reply["pieces"] = "", []
-        elif event == "round":
-            reply["content"] += "".join(p["text"] for p in data["pieces"])
-            reply["pieces"] += data["pieces"]
+        if event == "round":
+            run = runs[data["run"]]
+            run["rounds"].append({"first": len(run["pieces"]), "count": len(data["pieces"]), "trace": data["trace"]})
+            run["content"] += "".join(p["text"] for p in data["pieces"])
+            run["pieces"] += data["pieces"]
         elif event == "stats":
             data.pop("text")
-            reply["stats"].append(data)
+            runs[data["run"]]["stats"] = data
         elif event == "compare":
             reply["compare"] = data
         elif event in ("error", "busy"):
             raise SystemExit(data["message"])
+    reply["content"] = reply["runs"][-1]["content"]
 
     if a.drop_timings:
-        for stats in reply["stats"]:
+        for run in reply["runs"]:
             for key in TIMINGS:
-                stats[key] = None
+                run["stats"][key] = None
+            for r in run["rounds"]:
+                r["trace"]["ms"] = None
         reply["compare"]["speedup"] = None
 
     fixture = {
@@ -79,9 +86,11 @@ def main():
         "messages": messages + [reply],
         "other_titles": [groups[1]["items"][1]["title"], groups[2]["items"][0]["title"]],
     }
-    (HERE / "fixture.json").write_text(json.dumps(fixture, indent=1, ensure_ascii=False))
-    print(f"wrote demo/fixture.json: {len(reply['pieces'])} pieces, "
-          f"{sum(p['drafted'] for p in reply['pieces'])} from kept guesses")
+    # Written compactly: the trees of every pass make this a few thousand nodes.
+    (HERE / "fixture.json").write_text(json.dumps(fixture, separators=(",", ":"), ensure_ascii=False))
+    pieces = reply["runs"][-1]["pieces"]
+    print(f"wrote demo/fixture.json: {len(pieces)} pieces, {sum(p['drafted'] for p in pieces)} from kept guesses, "
+          f"{len(reply['runs'][-1]['rounds'])} passes")
 
 
 if __name__ == "__main__":

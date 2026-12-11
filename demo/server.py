@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import threading
@@ -20,7 +21,7 @@ from pathlib import Path
 import torch
 
 from slipstream.bench.run import load_head
-from slipstream.decode import generate
+from slipstream.decode import Round, generate
 from slipstream.drafters import DraftModel, HeadDrafter
 from slipstream.model import Qwen3
 
@@ -116,6 +117,27 @@ class Engine:
                                             enable_thinking=False)
         return torch.tensor(self.tok(text).input_ids, device=self.device)
 
+    def trace(self, r: Round, draft_passes: int) -> dict:
+        """One round for the page's trace view: the whole proposal, the kept path, and what the target wrote.
+
+        A node is {t: its token as text, p: parent, d: depth, q: the draft's probability of the token after
+        its parent, c: that of the whole path from the root}. The walk stopped at `path[-1]`; if that node
+        has children, the draft guessed there and every guess was wrong.
+        """
+        tree = r.tree
+        texts = [self.tok.decode([t]) for t in tree.tokens.tolist()]
+        nodes = []
+        for i, (text, parent, depth) in enumerate(zip(texts, tree.parents, tree.depth.tolist())):
+            node = {"t": text, "p": parent, "d": depth}
+            if tree.score is not None and parent >= 0:
+                node["q"] = round(math.exp(tree.score[i] - tree.score[parent]), 4)
+                node["c"] = round(math.exp(tree.score[i]), 4)
+            nodes.append(node)
+        return {"nodes": nodes, "path": r.path, "token": self.tok.decode([r.token]),
+                "kept": sum(r.drafted), "written": len(r.tokens),      # written < path: the reply ended mid-round
+                "missed": bool(tree.children[r.path[-1]]), "draft_passes": draft_passes,
+                "ms": round(1000 * r.seconds, 1)}
+
     def run(self, ids: torch.Tensor, s: dict, method: str, emit) -> dict:
         """Decode once with `method`, emitting a `round` event per target pass. Returns the stats."""
         # Caches are sized for this request: the prompt, the reply, and one round of pending draft rows.
@@ -125,10 +147,12 @@ class Engine:
         out_ids: list[int] = []
         shown = ""
 
-        def on_round(tokens: list[int], drafted: list[bool]) -> bool:
-            nonlocal shown
+        draft_passes = 0
+
+        def on_round(r: Round) -> bool:
+            nonlocal shown, draft_passes
             pieces = []
-            for token, was_draft in zip(tokens, drafted):
+            for token, was_draft in zip(r.tokens, r.drafted):
                 out_ids.append(token)
                 # Decode the whole reply and send what is new: a character split over several tokens
                 # (or a merge of two) then arrives whole, with the token that completed it.
@@ -137,7 +161,9 @@ class Engine:
                     continue
                 pieces.append({"text": text[len(shown):], "drafted": was_draft})
                 shown = text
-            emit("round", {"run": method, "pieces": pieces})
+            spent = (drafter.passes if drafter is not None else 0) - draft_passes
+            draft_passes += spent
+            emit("round", {"run": method, "pieces": pieces, "trace": self.trace(r, spent)})
             return self.halt.is_set()
 
         started = time.perf_counter()
