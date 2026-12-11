@@ -25,7 +25,9 @@ LEDGER="python3 $ROOT/cloud/ledger.py"
 
 # Two guards before anything is created. The project may run one GPU at a time, so a VM that is still
 # there is either another run or a leak; and the budget must cover this VM's whole lifetime.
-existing=$(gcloud compute instances list --project "$PROJECT" --format="value(name,zone.basename(),status)")
+# The controller (cloud/controller.sh) is no GPU and does not count.
+existing=$(gcloud compute instances list --project "$PROJECT" --filter="name != ${CONTROLLER:-slip-controller}" \
+  --format="value(name,zone.basename(),status)")
 [ -n "$existing" ] && { echo "refusing: an instance already exists in $PROJECT:"; echo "$existing"; exit 1; }
 $LEDGER check "$MACHINE" "$MAX_HOURS"
 
@@ -77,8 +79,11 @@ echo "== running: $CMD"
 # nohup + log file: a dropped SSH connection doesn't kill the run; we poll the log until it finishes.
 # The job goes up as a script file, so there's no escaping inside escaping on the command line.
 # The VM gets a tarball without .git, so the commit travels as a variable and lands in every result file.
-COMMIT=$(git -C "$ROOT" rev-parse --short HEAD)
-[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] && COMMIT="$COMMIT-dirty"
+COMMIT=${SLIPSTREAM_COMMIT:-}                # set by the controller, whose checkout is only a snapshot
+if [ -z "$COMMIT" ]; then
+  COMMIT=$(git -C "$ROOT" rev-parse --short HEAD)
+  [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] && COMMIT="$COMMIT-dirty"
+fi
 JOB_FILE=/tmp/$NAME-job.sh
 cat > "$JOB_FILE" <<JOB
 #!/bin/bash
