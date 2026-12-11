@@ -1,7 +1,7 @@
 """Qwen3, written out.
 
 One forward pass serves every decoding mode. The caller gives the new tokens, their positions and which of
-the new tokens each one may see (`tree_mask`); every token also sees the committed prefix in the cache.
+the new tokens each one may see (`mask`); every token also sees the committed prefix in the cache.
 Plain decoding passes one token, a chain passes a lower-triangular mask, a tree passes its ancestor mask.
 
 Weights are read straight from the checkpoint's safetensors files. The only thing this module takes from a
@@ -61,9 +61,10 @@ class Rotary(nn.Module):
 
     def __init__(self, head_dim: int, theta: float, max_pos: int = 32768):
         super().__init__()
+        # Angles in float64: position x frequency reaches ~3e4 rad, where fp32 keeps only ~3 decimals.
         inv_freq = 1.0 / theta ** (torch.arange(0, head_dim, 2, dtype=torch.float64) / head_dim)
         angles = torch.outer(torch.arange(max_pos, dtype=torch.float64), inv_freq)       # [P, D/2]
-        angles = torch.cat([angles, angles], dim=-1)                                     # [P, D]
+        angles = torch.cat([angles, angles], dim=-1)                                     # [P, D], both halves
         self.register_buffer("cos", angles.cos().float(), persistent=False)
         self.register_buffer("sin", angles.sin().float(), persistent=False)
 
@@ -71,6 +72,8 @@ class Rotary(nn.Module):
         """x: [B, H, T, D], positions: [B, T]."""
         cos = self.cos[positions][:, None].to(x.dtype)                                  # [B, 1, T, D]
         sin = self.sin[positions][:, None].to(x.dtype)
+        # Rotating the pair (a, b) by angle t gives (a cos t - b sin t, b cos t + a sin t); with a in the first
+        # half and b in the second, that is x * cos + (-b, a) * sin.
         half = x.shape[-1] // 2
         rotated = torch.cat([-x[..., half:], x[..., :half]], dim=-1)
         return x * cos + rotated * sin
@@ -97,6 +100,8 @@ class Attention(nn.Module):
         q, k = rotary(q, positions), rotary(k, positions)
         cache.write(self.layer, k, v, offset)
         keys, values = cache.view(self.layer, kv_len)
+        # mask[:, None] adds the head axis (one mask for all heads); enable_gqa lets each key-value head serve
+        # its group of query heads without copying it.
         out = F.scaled_dot_product_attention(q, keys, values, attn_mask=mask[:, None], enable_gqa=True)
         return self.o_proj(out.transpose(1, 2).reshape(B, T, self.n_heads * self.d))
 
@@ -123,6 +128,21 @@ class Block(nn.Module):
     def forward(self, x, positions, rotary, cache, mask, kv_len, offset):
         x = x + self.self_attn(self.input_layernorm(x), positions, rotary, cache, mask, kv_len, offset)
         return x + self.mlp(self.post_attention_layernorm(x))
+
+
+def attention_mask(lengths: torch.Tensor, pending: torch.Tensor, kv_len: int) -> torch.Tensor:
+    """Which cache rows each new token attends to: [B, T, kv_len] bool.
+
+    lengths: [B] committed rows per sequence, visible to every new token.
+    pending: [B, T, P] which of the P pending rows each new token sees.
+    Rows past the pending region are stale (rejected drafts, earlier rounds) and stay hidden.
+    """
+    B, T, P = pending.shape
+    attend = torch.zeros(B, T, kv_len, dtype=torch.bool, device=pending.device)
+    for b, n in enumerate(lengths.tolist()):           # one sync for the whole batch; B is small
+        attend[b, :, :n] = True
+        attend[b, :, n:n + P] = pending[b]
+    return attend
 
 
 @dataclass
@@ -164,39 +184,29 @@ class Qwen3(nn.Module):
         """
         B, T = tokens.shape
         dev = tokens.device
-        P = offset + T
+        pending = offset + T                            # pending rows once this pass is written
         if mask is None:
-            mask = torch.ones(T, P, dtype=torch.bool, device=dev).tril(diagonal=offset)
+            # Token i of this pass is pending row offset + i: it sees every row up to and including its own.
+            mask = torch.ones(T, pending, dtype=torch.bool, device=dev).tril(diagonal=offset)
         if depth is None:
-            depth = torch.arange(offset, P, device=dev)
-        mask = mask.expand(B, T, P)
+            depth = torch.arange(offset, pending, device=dev)
+        mask = mask.expand(B, T, pending)
         positions = cache.lengths[:, None] + depth.expand(B, T)
 
-        need = int(cache.lengths.max()) + P
+        need = int(cache.lengths.max()) + pending
         if need > cache.max_len:
             raise ValueError(f"cache holds {cache.max_len} rows, this pass needs {need}")
         kv_len = min(cache.max_len, math.ceil(need / KV_BUCKET) * KV_BUCKET)
-        full = self._mask(cache.lengths, mask, kv_len)
+        attend = attention_mask(cache.lengths, mask, kv_len)
 
         x = self.embed_tokens(tokens)
         taps = []
         for i, block in enumerate(self.layers):
-            x = block(x, positions, self.rotary, cache, full, kv_len, offset)
+            x = block(x, positions, self.rotary, cache, attend, kv_len, offset)
             if i in self.taps:
                 taps.append(x)
         logits = self.lm_head(self.norm(x))
         return Output(logits=logits, hidden=x, taps=taps)
-
-    @staticmethod
-    def _mask(lengths: torch.Tensor, pending: torch.Tensor, kv_len: int) -> torch.Tensor:
-        """[B, T, kv_len] bool: the committed prefix, plus the pending rows `pending` ([B, T, P]) allows."""
-        B, T, P = pending.shape
-        cols = torch.arange(kv_len, device=lengths.device)
-        prefix = (cols[None, None] < lengths[:, None, None]).expand(B, T, kv_len)
-        rel = cols[None] - lengths[:, None]                                              # [B, kv_len]
-        inside = (rel >= 0) & (rel < P)
-        idx = rel.clamp(0, P - 1)[:, None].expand(B, T, kv_len)
-        return prefix | (torch.gather(pending, 2, idx) & inside[:, None])
 
     @classmethod
     def load(cls, path: str | Path, dtype=torch.bfloat16, device="cpu") -> "Qwen3":
@@ -206,14 +216,14 @@ class Qwen3(nn.Module):
             from huggingface_hub import snapshot_download
             path = Path(snapshot_download(str(path), allow_patterns=["*.json", "*.safetensors"], token=False))
         cfg = Config.from_json(path / "config.json")
-        with torch.device("meta"):
+        with torch.device("meta"):                     # shapes only, no memory: the real weights replace them
             model = cls(cfg)
         state = {}
         for shard in sorted(path.glob("*.safetensors")):
             with safe_open(shard, "pt") as f:
                 for name in f.keys():
                     state[name.removeprefix("model.")] = f.get_tensor(name).to(dtype)
-        if cfg.tie_word_embeddings:
+        if cfg.tie_word_embeddings:                    # small Qwen3s reuse the embedding as the output layer
             state["lm_head.weight"] = state["embed_tokens.weight"]
         model.load_state_dict(state, strict=False, assign=True)
         model.rotary = Rotary(cfg.head_dim, cfg.rope_theta)                  # buffers aren't in the file

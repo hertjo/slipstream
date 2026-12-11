@@ -145,9 +145,9 @@ def test_acceptance_rate_is_one_minus_total_variation():
 def test_greedy_is_the_zero_temperature_limit():
     """At temperature 0 a draft is kept exactly when it is the target's argmax."""
     logits_p = torch.tensor([[0.1, 3.0, 0.2], [2.0, 0.0, 0.1]])
-    p = verify.probs(logits_p, 0)
-    q = verify.probs(torch.tensor([[0.0, 5.0, 0.0]]), 0)
+    p = verify.next_token_probs(logits_p, 0)
+    q = verify.next_token_probs(torch.tensor([[0.0, 5.0, 0.0]]), 0)
     assert verify.chain(p, q, torch.tensor([1]))[0] == 1          # draft 1 is the argmax: kept
-    q_wrong = verify.probs(torch.tensor([[5.0, 0.0, 0.0]]), 0)
+    q_wrong = verify.next_token_probs(torch.tensor([[5.0, 0.0, 0.0]]), 0)
     n, t = verify.chain(p, q_wrong, torch.tensor([0]))
     assert n == 0 and int(t) == 1                                  # rejected, replaced by the argmax

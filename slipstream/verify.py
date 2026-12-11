@@ -11,7 +11,7 @@ import torch
 from .tree import Tree
 
 
-def probs(logits: torch.Tensor, temperature: float) -> torch.Tensor:
+def next_token_probs(logits: torch.Tensor, temperature: float) -> torch.Tensor:
     """Next-token distributions in fp32. Temperature 0 gives the one-hot argmax."""
     if temperature == 0:
         return torch.zeros_like(logits, dtype=torch.float32).scatter_(-1, logits.argmax(-1, keepdim=True), 1.0)

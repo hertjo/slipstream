@@ -23,7 +23,11 @@ def encode(tokenizer, prompt, dev):
     return torch.tensor(tokenizer(text).input_ids, device=dev)
 
 
-SHAPES = {"chain": dict(depth=4), "tree": dict(depth=4, k=3, width=6), "sampled": dict(depth=3, k=2, width=4, sampled=True)}
+SHAPES = {
+    "chain": dict(depth=4),
+    "tree": dict(depth=4, k=3, width=6),
+    "sampled": dict(depth=3, k=2, width=4, sampled=True),
+}
 
 
 @pytest.mark.parametrize("shape", SHAPES)

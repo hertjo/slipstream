@@ -18,8 +18,11 @@ from .tree import Tree
 
 
 class Drafter(Protocol):
-    def start(self, prompt: torch.Tensor) -> None:
-        """Take the prompt; every token but the last is history, the last is the first root."""
+    def start(self, prompt: torch.Tensor, prefill: Output | None) -> None:
+        """Take the prompt; every token but the last is history, the last is the first root.
+
+        `prefill` is the target's pass over that history, for drafters that read the target's features.
+        """
 
     def propose(self, root: int, temperature: float, gen: torch.Generator | None) -> tuple[Tree, torch.Tensor]:
         """A tree rooted at `root`, and q: [N, V], the distribution each node's children came from."""
@@ -61,11 +64,13 @@ def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: flo
     """
     dev = prompt.device
     cache = target.new_cache(1, max_len)
+    prefill = None
     if len(prompt) > 1:
-        target(prompt[None, :-1], cache)
+        prefill = target(prompt[None, :-1], cache)
         cache.commit(len(prompt) - 1)
     if drafter is not None:
-        drafter.start(prompt)
+        drafter.start(prompt, prefill)
+    # The clock starts after the prompt is read: results are decode speed, and prefill is the same for all.
     root = int(prompt[-1])
     out = Result(tokens=[])
     sync(dev)
@@ -77,7 +82,7 @@ def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: flo
         else:
             tree, q = drafter.propose(root, temperature, gen)
         scored = target(tree.tokens[None], cache, tree.mask, tree.depth)
-        p = verify.probs(scored.logits[0], temperature)
+        p = verify.next_token_probs(scored.logits[0], temperature)
 
         if rule == "rejection" and q is not None:
             if all(len(c) <= 1 for c in tree.children):                 # a chain: the vectorised rule
