@@ -4,7 +4,7 @@
         <splinx>/clients/python/.venv/bin/python docs/figures/figures.py [name ...]
 
 Writes docs/figures/<name>.pdf for the paper and <name>.png for the README (the hero is a GIF and an MP4).
-Needs pdftoppm. A result figure whose json does not exist yet is skipped.
+Needs pdftoppm. The result figures (speed, drift) are drawn by paper/figures/margin.py.
 """
 import json
 import os
@@ -994,39 +994,7 @@ def whiten(path, fps=24):
                         "[b][p]paletteuse=dither=none", "-loop", "0", path], check=True)
 
 
-# ---------------------------------------------------------------- result figures (drawn once results exist)
-METHODS = [("draft model", SERIES[1]), ("head, chain", SERIES[2]), ("head, tree", SERIES[3]),
-           ("head, dynamic tree", SERIES[0])]
-
-
-def fig_batch():
-    """E3: speedup against batch size, one line per method, the per-prompt speedups faint behind."""
-    rows = load("e3_batch")
-    if rows is None:
-        print("skip batch: no docs/results/e3_batch.json yet")
-        return
-    raise NotImplementedError("drawn once E3 has run: Axes + series per method + vref at speedup 1")
-
-
-def fig_speedup():
-    """E1: speedup per method and dataset, with bootstrap intervals."""
-    rows = load("e1_main")
-    if rows is None:
-        print("skip speedup: no docs/results/e1_main.json yet")
-        return
-    raise NotImplementedError("drawn once E1 has run")
-
-
-def fig_drift():
-    """E4: tokens per target pass over a drifting request stream; dotted lines at the phase changes."""
-    rows = load("e4_drift")
-    if rows is None:
-        print("skip drift: no docs/results/e4_drift.json yet")
-        return
-    raise NotImplementedError("drawn once E4 has run: Axes + series per policy + vref per phase change")
-
-
-FIGURES = {"method": fig_method, "hero": fig_hero, "speedup": fig_speedup, "batch": fig_batch, "drift": fig_drift}
+FIGURES = {"method": fig_method, "hero": fig_hero}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:

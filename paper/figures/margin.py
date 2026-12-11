@@ -210,8 +210,8 @@ class Axes:
     """A small plot: hairline grid, an L-shaped frame, ticks outside. Every plot uses the same offsets."""
 
     def __init__(self, y, h, xlim, ylim, xticks, yticks, xlabel=None, ylabel=None, x=YL, right=4.0,
-                 ylabel_upright=False):
-        w = W - right - x
+                 ylabel_upright=False, width=W):
+        w = width - right - x
         self.x, self.y, self.w, self.h, self.xlim, self.ylim = x, y, w, h, xlim, ylim
         xticks = [t if isinstance(t, tuple) else (t, f"${t:g}$") for t in xticks]
         yticks = [t if isinstance(t, tuple) else (t, f"${t:g}$") for t in yticks]
@@ -223,7 +223,8 @@ class Axes:
         sx.line(x - E, y + h, x + w, y + h, stroke=AXIS, width=LINE)
         for v, s in xticks:
             sx.line(self.X(v), y + h, self.X(v), y + h + TICK, stroke=AXIS, width=HAIR)
-            sx.tex(s, self.X(v), y + h + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
+            if s:                                                   # a group axis writes its own labels
+                sx.tex(s, self.X(v), y + h + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
         for v, s in yticks:
             sx.line(x - TICK, self.Y(v), x, self.Y(v), stroke=AXIS, width=HAIR)
             sx.tex(s, x - TICK - 1.5, mid(self.Y(v)), SM, TXT, anchor="right")
@@ -854,10 +855,82 @@ def fig_budget():
     return ax.bottom
 
 
+RESULTS = os.path.join(HERE, "..", "..", "docs", "results")
+DRIFT_W = 262.0                # the drift figure is wider: 680 requests need the room
+FROZEN = "#9A9A9A"             # the head that does not learn
+
+
+def fig_e1():
+    """Speedup over plain decoding with its 95% interval, chain and tree, per prompt set and temperature.
+    Read from docs/results/preflight/head-0.6b.json (Qwen3-0.6B target on an L4, 20 prompts per cell)."""
+    cells = json.load(open(os.path.join(RESULTS, "preflight", "head-0.6b.json")))["domains"]
+    groups = [("chat, T=0", r"\textrm{chat}", "$0$"), ("chat, T=1", r"\textrm{chat}", "$1$"),
+              ("code, T=0", r"\textrm{code}", "$0$"), ("code, T=1", r"\textrm{code}", "$1$")]
+    x = 0.0                                                         # the key: one marker per shape
+    for name, ring in (("chain", True), ("tree", False)):
+        sx.circle(x + DOT + 0.3, 3, DOT + 0.3, fill=PAPER if ring else NAVY, stroke=NAVY, width=LINE)
+        x += 2 * DOT + 3.5 + label(name, x + 2 * DOT + 3.5, 5.2, SM, TXT) + 8
+    ax = Axes(14, 70, (0.4, 4.6), (0.8, 1.6), [(i + 1, "") for i in range(4)], [1, 1.2, 1.4, 1.6],
+              ylabel=r"\textrm{speedup } $S$")
+    ax.hline(1)
+    for i, (key, name, temp) in enumerate(groups):
+        rows = {r["name"].split(", ")[-1]: r for r in cells[key] if "speedup" in r}
+        for shape, dx, ring in (("chain", -0.16, True), ("tree", 0.16, False)):
+            r = rows[shape]
+            cx = ax.X(i + 1 + dx)
+            sx.line(cx, ax.Y(r["ci95"][0]), cx, ax.Y(r["ci95"][1]), stroke=NAVY, width=LINE, cap="round")
+            sx.circle(cx, ax.Y(r["speedup"]), DOT + 0.3, fill=PAPER if ring else NAVY, stroke=NAVY, width=LINE)
+        base = ax.y + ax.h + TICK + 1.5
+        sx.tex(name, ax.X(i + 1), base + 0.68 * SM, SM, TXT, anchor="center")
+        sx.tex(r"$T = $ " + temp, ax.X(i + 1), base + 0.68 * SM + SM + 1.5, SM, TXT, anchor="center")
+    return ax.y + ax.h + TICK + 1.5 + 2 * SM + 5.0
+
+
+def fig_drift():
+    """Tokens per target pass over a stream that turns German for 600 requests, for a head that does not
+    learn, one that learns from recent traffic, and one that also replays its training data. Read from
+    docs/results/dev/e4-german-long.json (Qwen3-0.6B target on an L4, one seed)."""
+    runs = {r["policy"]: r["requests"] for r in
+            json.load(open(os.path.join(RESULTS, "dev", "e4-german-long.json")))["runs"]}
+    series = [("frozen", r"\textrm{frozen}", FROZEN), ("recent", r"\textrm{learning}", TEAL),
+              ("replay", r"\textrm{learning, with replay}", NAVY)]
+    n = len(runs["frozen"])
+    bounds = [i for i in range(1, n) if runs["frozen"][i]["phase"] != runs["frozen"][i - 1]["phase"]]
+    x = 0.0
+    for _, name, col in series:
+        sx.line(x, 3, x + 8, 3, stroke=col, width=BOLD, cap="round")
+        x += 8 + 3 + sx.tex(name, x + 11, 5.2, SM, TXT) + 9
+    ax = Axes(14, 78, (0, n), (1.0, 2.6), [0, 200, 400, 600], [1.0, 1.5, 2.0, 2.5],
+              xlabel=r"\textrm{request}", ylabel=r"\textrm{tokens per pass } $\tau$", width=DRIFT_W)
+    for b_ in bounds:
+        ax.vline(b_)
+    names = [runs["frozen"][i]["domain"] for i in [0] + bounds]
+    edges = [0] + bounds + [n]
+    for name, lo, hi in zip(names, edges, edges[1:]):
+        if hi - lo > 100:                                           # only the long phase has room for its name
+            sx.tex(r"\textrm{" + name.capitalize() + "}", ax.X(300), mid(ax.Y(2.25)), SM, REF, anchor="center")   # between two grid lines
+
+    def tau(reqs):
+        return sum(q["tokens"] for q in reqs) / sum(q["passes"] for q in reqs)
+
+    block, window = 10, 40
+    for key, _, col in series:                                      # faint: blocks of 10 requests
+        reqs = runs[key]
+        pts = [(i + block / 2, tau(reqs[i:i + block])) for i in range(0, n, block)]
+        sx.dots([(ax.X(a), ax.Y(min(max(b_, 1.0), 2.6))) for a, b_ in pts], 0.55, fade(col, 0.55))
+    for key, _, col in series:                                      # bold: a 40-request window inside each phase
+        reqs = runs[key]
+        for lo, hi in zip(edges, edges[1:]):
+            pts = [(i + 0.5, tau(reqs[max(lo, i - window + 1):i + 1])) for i in range(lo + 7, hi)]
+            ax.curve(pts, col)
+    return ax.bottom
+
+
 FIGURES = {"system": fig_system, "roofline": fig_roofline, "timeline": fig_timeline, "accept": fig_accept,
            "chain": fig_chain, "speedup": fig_speedup, "treemask": fig_treemask, "rules": fig_rules,
-           "arch": fig_arch, "grads": fig_grads, "online": fig_online, "budget": fig_budget}
+           "arch": fig_arch, "grads": fig_grads, "online": fig_online, "budget": fig_budget,
+           "e1": fig_e1, "drift": fig_drift}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
-        write(name, FIGURES[name], FW if name in ("system", "arch") else W)
+        write(name, FIGURES[name], FW if name in ("system", "arch") else DRIFT_W if name == "drift" else W)
