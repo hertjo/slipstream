@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from pathlib import Path
 
 import torch
@@ -39,7 +40,7 @@ def peak(step) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
-    ap.add_argument("--lengths", type=int, nargs="+", default=[384, 512, 640])
+    ap.add_argument("--lengths", type=int, nargs="+", default=[384, 448, 512, 640])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     dev = "cuda"
@@ -72,10 +73,17 @@ def main():
 
         def update():
             head.train()
-            loss, _ = train_step(head, target, ids, length // 4, 3, "kl", 0.8)
-            loss.backward()
-            opt.step()
-            opt.zero_grad(set_to_none=True)
+            seconds = []
+            for _ in range(3):                       # the first one pays for allocation; report the last
+                torch.cuda.synchronize()
+                t0 = time.perf_counter()
+                loss, _ = train_step(head, target, ids, length // 4, 3, "kl", 0.8)
+                loss.backward()
+                opt.step()
+                opt.zero_grad(set_to_none=True)
+                torch.cuda.synchronize()
+                seconds.append(time.perf_counter() - t0)
+            return {"seconds_per_sequence": round(seconds[-1], 3)}
         report["train_update"][str(length)] = peak(update)
 
     print(json.dumps(report, indent=1))
