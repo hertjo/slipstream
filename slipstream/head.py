@@ -45,7 +45,8 @@ class Head(nn.Module):
 
     def features(self, taps: list[torch.Tensor], hidden: torch.Tensor) -> torch.Tensor:
         """g from a target pass: the fused taps, or the last hidden state for the ablation."""
-        return self.fuse(torch.cat(taps, -1) if self.config.fused else hidden)
+        raw = torch.cat(taps, -1) if self.config.fused else hidden
+        return self.fuse(raw.to(self.fuse.weight.dtype))     # the target may run in bf16, the head in fp32
 
     # The borrowed target layers may be in bf16 while the head trains in fp32, so cast at the boundary.
     def logits(self, h: torch.Tensor) -> torch.Tensor:
@@ -85,33 +86,43 @@ class Head(nn.Module):
         true rows up to a and to its own chain at a, exactly the rows it would see while drafting.
         """
         B, L, _ = g.shape
-        attn = self.block.self_attn
-        n_h, n_kv, d = attn.n_heads, attn.n_kv, attn.d
         anchors = torch.arange(L, device=g.device)
+        # Keys: step 1 for every anchor (causal), then steps 2..s at the same anchor only (diagonal).
+        causal = torch.ones(L, L, dtype=torch.bool, device=g.device).tril()
+        diag = torch.eye(L, dtype=torch.bool, device=g.device)
         keys, values, outs = [], [], []
         feat = g
         for s in range(1, steps + 1):
             x = self.pair_inputs(feat, tokens[:, s:s + L])
             positions = (anchors + s - 1)[None].expand(B, L)
-            h = self.block.input_layernorm(x)
-            q = attn.q_norm(attn.q_proj(h).view(B, L, n_h, d)).transpose(1, 2)
-            k = attn.k_norm(attn.k_proj(h).view(B, L, n_kv, d)).transpose(1, 2)
-            v = attn.v_proj(h).view(B, L, n_kv, d).transpose(1, 2)
-            angles = self.target.rotary.at(positions, x.dtype)
-            q, k = rotate(q, angles), rotate(k, angles)
+            mask = torch.cat([causal] + [diag] * (s - 1), dim=1)                     # [L, s*L]
+            feat, k, v = self.rows(x, positions, keys, values, mask)
             keys.append(k)
             values.append(v)
-            # Keys: step 1 for every anchor (causal), then steps 2..s at the same anchor only (diagonal).
-            causal = torch.ones(L, L, dtype=torch.bool, device=g.device).tril()
-            diag = torch.eye(L, dtype=torch.bool, device=g.device)
-            mask = torch.cat([causal] + [diag] * (s - 1), dim=1)                     # [L, s*L]
-            out = F.scaled_dot_product_attention(q, torch.cat(keys, 2), torch.cat(values, 2),
-                                                 attn_mask=mask, enable_gqa=True)
-            x = x + attn.o_proj(out.transpose(1, 2).reshape(B, L, n_h * d))
-            x = x + self.block.mlp(self.block.post_attention_layernorm(x))
-            outs.append(x)
-            feat = x
+            outs.append(feat)
         return outs
+
+    def rows(self, x: torch.Tensor, positions: torch.Tensor, keys: list[torch.Tensor],
+             values: list[torch.Tensor], mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """The block on rows x ([B, T, H]) without a cache, for training. Returns (output, keys, values).
+
+        The rows attend to the earlier rows given as `keys` / `values` and to each other, as `mask`
+        ([T, earlier + T]) allows. The returned keys and values of these rows let later rows attend to them.
+        """
+        B, T, _ = x.shape
+        attn = self.block.self_attn
+        n_h, n_kv, d = attn.n_heads, attn.n_kv, attn.d
+        h = self.block.input_layernorm(x)
+        q = attn.q_norm(attn.q_proj(h).view(B, T, n_h, d)).transpose(1, 2)
+        k = attn.k_norm(attn.k_proj(h).view(B, T, n_kv, d)).transpose(1, 2)
+        v = attn.v_proj(h).view(B, T, n_kv, d).transpose(1, 2)
+        angles = self.target.rotary.at(positions, x.dtype)
+        q, k = rotate(q, angles), rotate(k, angles)
+        out = F.scaled_dot_product_attention(q, torch.cat(keys + [k], 2), torch.cat(values + [v], 2),
+                                             attn_mask=mask, enable_gqa=True)
+        x = x + attn.o_proj(out.transpose(1, 2).reshape(B, T, n_h * d))
+        x = x + self.block.mlp(self.block.post_attention_layernorm(x))
+        return x, k, v
 
     @torch.no_grad()
     def start_from_target(self) -> None:

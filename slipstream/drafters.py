@@ -142,16 +142,19 @@ class HeadDrafter:
     """
 
     def __init__(self, head: Head, depth: int = 5, k: int = 1, width: int = 1, sampled: bool = False,
-                 max_len: int = 4096):
+                 max_len: int = 4096, learner=None):
         self.head, self.depth, self.k, self.width, self.sampled = head, depth, k, width, sampled
         self.cache = head.new_cache(1, max_len)
         self.passes = 0
+        self.learner = learner                             # an OnlineLearner that reads every verification pass
 
     def start(self, prompt: torch.Tensor, prefill: Output | None = None) -> None:
         assert prefill is not None and len(prompt) > 1, "the head needs the target's prefill features"
         self.cache.reset()
         self.g = self.head.features(prefill.taps, prefill.hidden)[0]        # [L-1, H] for positions 0..L-2
         self.x = prompt[1:]                                                  # the token after each position
+        if self.learner is not None:
+            self.learner.begin(prompt, prefill)
 
     @torch.no_grad()
     def propose(self, root: int, temperature: float, gen=None):
@@ -184,3 +187,5 @@ class HeadDrafter:
         self.cache.commit(len(self.x))                     # the true pairs; drafted rows are dropped
         self.g = self.head.features([t[0, path] for t in target.taps], target.hidden[0, path])
         self.x = torch.tensor([tree.ids[v] for v in path[1:]] + [token], device=self.cache.k.device)
+        if self.learner is not None:                       # after the hand-over: learning never touches this round
+            self.learner.observe(path, tree, target, token)
