@@ -9,8 +9,9 @@
 #                                                                 # (WEIGHTS=1: the trained heads as well)
 #   PROJECT=my-project cloud/controller.sh delete                 # remove it (fetch first)
 #
-# The job is anything cloud/retry.sh takes, e.g. `bash scripts/experiments.sh`. When the job ends, with
-# success or not, the controller stops itself; a stopped VM keeps its disk and costs almost nothing.
+# The job is anything cloud/retry.sh takes, e.g. `bash scripts/experiments.sh`. When the job has finished,
+# the controller stops itself; a stopped VM keeps its disk and costs almost nothing. If the job could not
+# be finished, the controller stays up and says so in its log.
 #
 # The controller uses the project's default compute service account through its metadata server
 # (--scopes=cloud-platform): no keys are created and no IAM binding is changed. It holds no GitHub
@@ -45,6 +46,9 @@ start)
       if [ -d $d ]; then find $d -type f -not -name '*.log'; fi; done; } \
     | sort -u | tr '\n' '\0' | xargs -0 tar czf /tmp/$NAME-code.tgz)
   gcloud compute scp /tmp/$NAME-code.tgz "$NAME":~/code.tgz --zone "$ZONE" --project "$PROJECT" --quiet
+  # What the controller has recorded and produced so far comes home first: the new snapshot replaces its
+  # checkout, and the budget below must include its spending.
+  if ssh "test -d slipstream/runs"; then "$0" fetch; fi
   ssh "rm -rf slipstream && mkdir slipstream && tar xzf code.tgz -C slipstream && cd slipstream \
        && git init -q && git add -A . >/dev/null 2>&1 && git -c user.name=controller -c user.email=controller@localhost commit -qm snapshot"
   cat > /tmp/$NAME-drive.sh <<DRIVE
@@ -53,10 +57,17 @@ start)
 cd ~/slipstream
 export PROJECT=$PROJECT SLIPSTREAM_COMMIT=$COMMIT CONTROLLER=$NAME BUDGET_USD=${BUDGET_USD:-400}
 export SPENT_ELSEWHERE=$($LEDGER spent)
-export MAX_HOURS=${MAX_HOURS:-12} TRIES=${TRIES:-40} PREFIX=${PREFIX:-slip}
+export MAX_HOURS=${MAX_HOURS:-12} PREFIX=${PREFIX:-slip}
 cloud/retry.sh $* > ~/drive.log 2>&1
-echo "DRIVE_EXIT=\$?" >> ~/drive.log
-gcloud compute instances stop $NAME --zone $ZONE --project $PROJECT --quiet
+code=\$?
+echo "DRIVE_EXIT=\$code" >> ~/drive.log
+# Only a finished job stops the controller. After anything else it stays up with its log and state, so
+# the reason can be read and the job started again.
+if [ \$code = 0 ]; then
+  gcloud compute instances stop $NAME --zone $ZONE --project $PROJECT --quiet
+else
+  echo "== NOT FINISHED (exit code \$code). The controller stays up. Read ~/drive.log, fix the cause, and start the job again." >> ~/drive.log
+fi
 DRIVE
   gcloud compute scp /tmp/$NAME-drive.sh "$NAME":~/drive.sh --zone "$ZONE" --project "$PROJECT" --quiet
   ssh "tmux kill-session -t drive 2>/dev/null; tmux new-session -d -s drive 'bash ~/drive.sh'"

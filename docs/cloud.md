@@ -28,7 +28,7 @@ Jobs skip what is finished: data generation by chunk, training from its last che
 cell. So the answer to a preemption is to run the same command again, which `cloud/retry.sh` does:
 
 ```sh
-TRIES=12 MAX_HOURS=12 cloud/retry.sh bash scripts/experiments.sh
+MAX_HOURS=12 cloud/retry.sh bash scripts/experiments.sh
 ```
 
 ## A sequence that outlives the laptop
@@ -53,7 +53,8 @@ cloud/controller.sh delete                               # when done; fetch firs
 - Its budget counts what the laptop's ledger had spent when the job was started (`SPENT_ELSEWHERE`), and
   `fetch` merges its entries into the laptop's ledger. The controller itself is in the laptop's ledger.
 - The one-GPU rule ignores the controller.
-- When the job ends, the controller stops itself. A stopped VM keeps its disk and costs a few cents a day.
+- When the job has finished, the controller stops itself. A stopped VM keeps its disk and costs a few cents
+  a day. If the job could not be finished it stays up and its log ends with the reason.
   To remove it by hand: `gcloud compute instances delete slip-controller --zone us-central1-a --project $PROJECT`.
 
 Handing a running sequence over from the laptop to the controller, at a step boundary:

@@ -33,6 +33,9 @@ $LEDGER check "$MACHINE" "$MAX_HOURS"
 
 cleanup() {
   # Runs on every exit (success, error, Ctrl-C): a forgotten GPU VM is the expensive failure mode.
+  # Nothing in here may change the exit code: cloud/retry.sh reads it to tell a preemption from a failure.
+  local code=$?
+  set +e
   if [ -n "$ZONE" ] && [ "${KEEP:-0}" != 1 ]; then
     echo "== deleting $NAME"
     for try in 1 2 3; do                                     # retry: one API timeout must not leave a GPU running
@@ -41,9 +44,11 @@ cleanup() {
     done
     # Close the ledger entry only once the API says the VM does not exist. Any other failure (expired
     # login, network) proves nothing, and the entry stays open and is charged to the VM's deadline.
-    gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" 2>&1 | grep -q "was not found" \
-      && $LEDGER end "$NAME"
+    local answer
+    answer=$(gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" 2>&1)
+    case "$answer" in *"was not found"*) $LEDGER end "$NAME" ;; esac
   fi
+  exit $code
 }
 trap cleanup EXIT
 
