@@ -23,7 +23,7 @@ stopping after update 1; run again to continue
 resuming at update 2
 head: 21.0M parameters, 16 sequences, 4 updates
 {"update": 3, "loss": 5.2394421100616455, "agree": [0.19460227992385626, 0.0, 0.0], "seconds": 6.094472408294678}
-saved /tmp/pytest-of-johannesherter/pytest-0/test_training_resumes_from_its0/head/head.safetensors
+saved /tmp/pytest/pytest-0/test_training_resumes_from_its0/head/head.safetensors
 ----------------------------- Captured stderr call -----------------------------
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1481.39it/s]
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1534.03it/s]
