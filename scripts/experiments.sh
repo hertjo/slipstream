@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The offline experiments for one target, in their fixed order: data, the main head, the ablation heads,
-# the speed table (E1) and the ablations (E2). The drift experiment (E4, E5) is scripts/drift.sh.
+# the speed table (E1) and the ablations (E2). The drift experiment (E4, E5) has its own harness.
 #
 #   MAX_HOURS=12 cloud/run.sh bash scripts/experiments.sh                          # Qwen3-8B, full size
 #   TARGET=Qwen/Qwen3-0.6B TAG=rehearsal N_TRAIN=300 N_EVAL=4 MAX_NEW=64 \
@@ -15,8 +15,9 @@ TAG=${TAG:-8b}
 N_TRAIN=${N_TRAIN:-20000}                    # training prompts
 N_EVAL=${N_EVAL:-40}                         # held-out prompts per domain
 MAX_NEW=${MAX_NEW:-192}                      # tokens generated per evaluation prompt
-MAX_LEN=${MAX_LEN:-448}                      # training sequences are cut to this many tokens; an update
-                                             # at 512 peaks at 21.3 of the L4's 22.0 GB with Qwen3-8B, 640 does not fit
+MAX_LEN=${MAX_LEN:-320}                      # training sequences are cut to this many tokens. With Qwen3-8B
+                                             # on a 24 GB card a depth-5 update fits at 320 and not at 384
+                                             # (docs/preflight.md, open problem)
 DEPTH=${DEPTH:-5}                           # drafted tokens the main head is unrolled over in training
 TUNE_EPOCHS=${TUNE_EPOCHS:-0.25}             # length of the two fine-tunes
 CHECKPOINT_MINUTES=${CHECKPOINT_MINUTES:-10}  # a preemption loses at most this much training

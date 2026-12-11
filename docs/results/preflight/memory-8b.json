@@ -1,0 +1,25 @@
+{
+ "target": "Qwen/Qwen3-8B",
+ "gpu": "NVIDIA L4",
+ "gpu_gb": 22.03,
+ "tie_word_embeddings": false,
+ "target_parameters": 8190735360,
+ "loaded_gb": 15.29,
+ "head_parameters": 276836608,
+ "decode_tree": {
+  "peak_gb": 17.47,
+  "tokens_per_s": 9.0
+ },
+ "train_update": {
+  "384": {
+   "peak_gb": 20.45
+  },
+  "512": {
+   "peak_gb": 21.28
+  },
+  "640": {
+   "peak_gb": null,
+   "out_of_memory": true
+  }
+ }
+}

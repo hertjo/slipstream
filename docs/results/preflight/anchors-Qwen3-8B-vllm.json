@@ -1,0 +1,13 @@
+[
+ {
+  "model": "Qwen/Qwen3-8B",
+  "engine": "vllm",
+  "prompts": 8,
+  "tokens_per_s_median": 16.71956736911439,
+  "tokens_per_s_min": 16.71560574220122,
+  "tokens_per_s_max": 16.72536403775667,
+  "peak_gb": null,
+  "short": 16,
+  "long": 144
+ }
+]

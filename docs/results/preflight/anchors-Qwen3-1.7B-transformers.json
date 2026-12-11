@@ -1,0 +1,13 @@
+[
+ {
+  "model": "Qwen/Qwen3-1.7B",
+  "engine": "transformers",
+  "prompts": 8,
+  "tokens_per_s_median": 22.882433012446075,
+  "tokens_per_s_min": 22.396530875912898,
+  "tokens_per_s_max": 23.016272581674976,
+  "peak_gb": 3.2432055473327637,
+  "short": 16,
+  "long": 144
+ }
+]

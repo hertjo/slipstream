@@ -1,0 +1,9 @@
+{
+ "target": "Qwen/Qwen3-8B",
+ "max_new": 256,
+ "temperature": 0.7,
+ "prompts": 500,
+ "engine": "vllm",
+ "tokens_this_call": 117976,
+ "seconds_this_call": 153.8
+}

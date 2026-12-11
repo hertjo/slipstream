@@ -1,0 +1,13 @@
+[
+ {
+  "model": "Qwen/Qwen3-0.6B",
+  "engine": "ours",
+  "prompts": 8,
+  "tokens_per_s_median": 26.86814155146967,
+  "tokens_per_s_min": 26.274015129257798,
+  "tokens_per_s_max": 27.161149425212606,
+  "peak_gb": 1.9134035110473633,
+  "short": 16,
+  "long": 144
+ }
+]
