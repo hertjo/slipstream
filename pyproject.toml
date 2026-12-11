@@ -1,0 +1,27 @@
+[project]
+name = "slipstream"
+version = "0.1.0"
+description = "Speculative decoding from scratch, with a draft head that adapts to the traffic it serves"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.5",
+    "safetensors",
+    "huggingface_hub",
+    "numpy",
+    "transformers",   # tokenizer and chat template; the reference model in tests
+    "datasets",
+]
+
+[dependency-groups]
+dev = ["pytest", "scipy"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: loads a real checkpoint"]
+
+[tool.ruff]
+line-length = 110

@@ -1,0 +1,106 @@
+"""The decode loop.
+
+One loop covers every mode. Each round the drafter proposes a tree rooted at the last token, the target
+scores the whole tree in one pass, an acceptance rule keeps a path and adds one more token, and both sides
+keep the cache rows of that path. Plain decoding is the same loop with a tree that is only the root.
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Protocol
+
+import torch
+
+from . import verify
+from .model import Output, Qwen3
+from .tree import Tree
+
+
+class Drafter(Protocol):
+    def start(self, prompt: torch.Tensor) -> None:
+        """Take the prompt; every token but the last is history, the last is the first root."""
+
+    def propose(self, root: int, temperature: float, gen: torch.Generator | None) -> tuple[Tree, torch.Tensor]:
+        """A tree rooted at `root`, and q: [N, V], the distribution each node's children came from."""
+
+    def accept(self, path: list[int], tree: Tree, target: Output, token: int) -> None:
+        """The target kept `path` (node indices, root first) and drew `token` after it.
+
+        `target` is the verification pass, for drafters that read the target's features.
+        """
+
+
+@dataclass
+class Result:
+    tokens: list[int]
+    accepted: list[int] = field(default_factory=list)   # tokens produced per target pass
+    seconds: float = 0.0
+
+    @property
+    def tau(self) -> float:
+        """Mean tokens per target pass: 1 for plain decoding, higher when drafts are kept."""
+        return sum(self.accepted) / max(len(self.accepted), 1)
+
+
+def sync(device: torch.device) -> None:
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    elif device.type == "mps":
+        torch.mps.synchronize()
+
+
+@torch.no_grad()
+def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: float = 0.0,
+             drafter: Drafter | None = None, rule: str = "match", stop: set[int] = frozenset(),
+             gen: torch.Generator | None = None, max_len: int = 4096) -> Result:
+    """Generate up to max_new tokens after prompt ([L] token ids).
+
+    rule: "match" for trees whose children were picked deterministically (top-k), "rejection" for trees
+    whose children were drawn from q. Both are exact; they differ in how often a draft is kept.
+    """
+    dev = prompt.device
+    cache = target.new_cache(1, max_len)
+    if len(prompt) > 1:
+        target(prompt[None, :-1], cache)
+        cache.commit(len(prompt) - 1)
+    if drafter is not None:
+        drafter.start(prompt)
+    root = int(prompt[-1])
+    out = Result(tokens=[])
+    sync(dev)
+    t0 = time.perf_counter()
+
+    while len(out.tokens) < max_new:
+        if drafter is None:
+            tree, q = Tree(torch.tensor([root], device=dev), [-1]), None
+        else:
+            tree, q = drafter.propose(root, temperature, gen)
+        scored = target(tree.tokens[None], cache, tree.mask, tree.depth)
+        p = verify.probs(scored.logits[0], temperature)
+
+        if rule == "rejection" and q is not None:
+            if all(len(c) <= 1 for c in tree.children):                 # a chain: the vectorised rule
+                n, token = verify.chain(p, q[:-1], tree.tokens[1:], gen)
+                path, token = list(range(n + 1)), int(token)
+            else:
+                path, token = verify.tree_rejection(p, q, tree, gen)
+        else:
+            path, token = verify.tree_match(p, tree, gen)
+
+        cache.gather(torch.tensor([path], device=dev), len(path))
+        if drafter is not None:
+            drafter.accept(path, tree, scored, token)
+        new = [int(tree.tokens[i]) for i in path[1:]] + [token]
+        out.accepted.append(len(new))
+        for t in new:
+            out.tokens.append(t)
+            if t in stop or len(out.tokens) == max_new:
+                break
+        if out.tokens[-1] in stop:
+            break
+        root = token
+
+    sync(dev)
+    out.seconds = time.perf_counter() - t0
+    return out
