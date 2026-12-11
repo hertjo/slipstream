@@ -107,7 +107,27 @@ shrinks as batching fills that compute. Showing where it crosses 1× is the hone
 Measured:
 - τ per request over time
 - the time to recover after each phase change (requests until τ is within 10% of its new steady state)
-- forgetting: τ on chat after the stream ends
+- forgetting: τ on a fixed set of held-out chat prompts, decoded with learning off before the stream and
+  after every phase
+
+How the learner works (`slipstream/train/online.py`, harness in `slipstream/bench/drift.py`):
+- **What is stored per request:** the target's raw tapped states at every committed position (raw, so the
+  fuse layer keeps training), the tokens, and per position the target's top 64 next-token probabilities.
+  Rejected children of kept nodes are stored as (parent position, child token, label).
+- **Label and loss:** the 64 stored tokens plus "any other token" as one outcome carrying the remaining
+  mass. KL on these 65 outcomes is a lower bound on the full KL.
+- **What an update trains on:** a stored request is treated like an offline training sequence, unrolled three
+  steps deep, plus one row per rejected child.
+- **Schedule:** a ring buffer of the last 32 requests; every 4 requests, 4 AdamW steps of 4 sequences each,
+  with gradient clipping. Updates run between requests, not between decode steps.
+- **Replay:** each sampled sequence is replaced by one from the original training file with probability λ.
+  It needs a fresh target pass, which is timed separately from the gradient steps.
+- **Long requests:** an update trains on the last 640 positions of a request, where the labels are.
+
+Streams for the development pair (`scripts/l4_drift.sh`). A survey of the frozen chat-trained head on the Mac
+(14 requests per domain, `docs/results/e4-dev-mac-survey.json`) gave τ 2.25 on chat, 2.19 on code, 1.85 on
+medical questions, 1.93 on answers forced into JSON and 1.17 on answers in German. Code is no shift for this
+head, so the planned stream (chat, code, medical, chat) is joined by a sharper one (chat, German, chat).
 
 **E5. Cost of learning.** The overhead of online updates on tokens/s, with updates on a separate CUDA stream
 between decode steps. Also: how many updates per request pay for themselves.

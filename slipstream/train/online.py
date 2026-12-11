@@ -154,11 +154,13 @@ class OnlineLearner:
     def episode_loss(self, ep: Episode) -> torch.Tensor:
         """The offline training loss on one episode: unrolled `steps` deep, plus the rejected-children rows."""
         head, dev = self.head, self.head.fc.weight.device
-        L = min(len(ep.taps), self.max_len)
-        tokens = torch.tensor(ep.tokens[: L + 1], device=dev)
-        g = head.fuse(torch.stack(ep.taps[:L]).float())                              # [L, H]
-        label_ids, label_probs = torch.stack(ep.label_ids[:L]), torch.stack(ep.label_probs[:L]).float()
-        labelled = torch.tensor(ep.labelled[:L], device=dev)
+        # A long request is cut to its last max_len positions: the labels are at the end, after the prompt.
+        first = max(len(ep.taps) - self.max_len, 0)
+        L = len(ep.taps) - first
+        tokens = torch.tensor(ep.tokens[first: first + L + 1], device=dev)
+        g = head.fuse(torch.stack(ep.taps[first:]).float())                          # [L, H]
+        label_ids, label_probs = torch.stack(ep.label_ids[first:]), torch.stack(ep.label_probs[first:]).float()
+        labelled = torch.tensor(ep.labelled[first:], device=dev)
 
         keys, values, feat, total, weight = [], [], g, 0.0, 0.0
         for s in range(1, self.steps + 1):
@@ -166,7 +168,7 @@ class OnlineLearner:
             # predicts position a + s, so anchors stop at L - s - 1.
             n = L - s
             x = head.pair_inputs(feat[:n], tokens[s:s + n])[None]
-            positions = torch.arange(s - 1, s - 1 + n, device=dev)[None]
+            positions = first + torch.arange(s - 1, s - 1 + n, device=dev)[None]
             # Step 1 rows see earlier step 1 rows; a deeper row also sees its own anchor's earlier steps.
             blocks = [torch.ones(n, L - 1, dtype=torch.bool, device=dev).tril()]
             blocks += [torch.eye(n, L - j, dtype=torch.bool, device=dev) for j in range(2, s + 1)]
@@ -179,26 +181,26 @@ class OnlineLearner:
                 step_loss = coarse_divergence(head.logits(feat[rows]), label_ids[rows + s], label_probs[rows + s],
                                               self.loss)
                 if s == 1:
-                    step_loss = torch.cat([step_loss, self.sibling_loss(ep, g, L, keys[0], values[0])])
+                    step_loss = torch.cat([step_loss, self.sibling_loss(ep, g, first, keys[0], values[0])])
                 total = total + self.decay ** (s - 1) * step_loss.mean()
                 weight += self.decay ** (s - 1)
-        return total / max(weight, 1e-8)
+        return total / weight if weight else None      # None: nothing in this window carries a label
 
-    def sibling_loss(self, ep: Episode, g: torch.Tensor, L: int, keys: torch.Tensor, values: torch.Tensor):
+    def sibling_loss(self, ep: Episode, g: torch.Tensor, first: int, keys: torch.Tensor, values: torch.Tensor):
         """Rejected children: the pair (feature at the parent, the child's token) in place of the true pair.
 
         Such a row sees the true rows before its parent and itself, which is what the head saw when it
         proposed that child as a first-level guess.
         """
-        dev = g.device
-        sibs = [s for s in ep.siblings if 1 <= s[0] < L - 1]
+        dev, L = g.device, len(g)
+        sibs = [s for s in ep.siblings if 1 <= s[0] - first < L - 1]                  # parents inside the window
         if not sibs:
             return torch.zeros(0, device=dev)
-        anchors = torch.tensor([s[0] for s in sibs], device=dev)
+        anchors = torch.tensor([s[0] - first for s in sibs], device=dev)
         x = self.head.pair_inputs(g[anchors], torch.tensor([s[1] for s in sibs], device=dev))[None]
         before = torch.arange(L - 1, device=dev)[None] < anchors[:, None]            # true rows before the parent
         mask = torch.cat([before, torch.eye(len(sibs), dtype=torch.bool, device=dev)], 1)
-        out, _, _ = self.head.rows(x, anchors[None], [keys], [values], mask)
+        out, _, _ = self.head.rows(x, first + anchors[None], [keys], [values], mask)
         ids, probs = torch.stack([s[2] for s in sibs]), torch.stack([s[3] for s in sibs]).float()
         return coarse_divergence(self.head.logits(out[0]), ids, probs, self.loss)
 
@@ -208,7 +210,7 @@ class OnlineLearner:
         t0 = time.perf_counter()
         target, dev = self.head.target, self.head.fc.weight.device
         row = json.loads(self.rng.choice(self.replay_lines))
-        ids = (row["prompt"] + row["response"])[: self.max_len]
+        ids = (row["prompt"] + row["response"])[: self.max_len + len(row["prompt"])]   # keep some response
         out = target(torch.tensor([ids[:-1]], device=dev), target.new_cache(1, len(ids)))
         label_ids, label_probs = top_k_label(out.logits[0], self.top_k)
         first_label = len(row["prompt"]) - 1                    # from here on the next token is a response token
@@ -238,6 +240,8 @@ class OnlineLearner:
                     else:
                         ep = self.rng.choice(self.buffer)
                     loss = self.episode_loss(ep)
+                    if loss is None:
+                        continue
                     (loss / self.batch).backward()
                     self.losses.append(loss.item())
                 torch.nn.utils.clip_grad_norm_(self.head.parameters(), 1.0)   # one odd request cannot move the head far

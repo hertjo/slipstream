@@ -1,0 +1,796 @@
+{
+ "environment": {
+  "device": "mps",
+  "gpu": "arm",
+  "torch": "2.15.0",
+  "commit": "2498b27"
+ },
+ "args": {
+  "target": "Qwen/Qwen3-0.6B",
+  "head": "runs/head-0.6b-chat-20k",
+  "replay": "None",
+  "phases": "['chat', 'code', 'medical', 'german', 'json']",
+  "n": "14",
+  "probe": "2",
+  "max_new": "96",
+  "policies": "['frozen']",
+  "seeds": "[0]",
+  "shape": "tree",
+  "window": "8",
+  "replay_rate": "0.3",
+  "buffer": "32",
+  "lr": "5e-05",
+  "update_every": "4",
+  "updates": "4",
+  "batch": "4",
+  "loss": "kl",
+  "out": "/tmp/drift-survey.json"
+ },
+ "shape": {
+  "depth": 5,
+  "k": 4,
+  "width": 8
+ },
+ "runs": [
+  {
+   "policy": "frozen",
+   "seed": 0,
+   "requests": [
+    {
+     "tokens": 96,
+     "passes": 25,
+     "decode_s": 2.7816830000374466,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 41,
+     "decode_s": 4.495808209001552,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 44,
+     "decode_s": 4.825463207962457,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 52,
+     "decode_s": 5.686446457984857,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 38,
+     "decode_s": 4.168841458042152,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 46,
+     "decode_s": 5.036348291032482,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 51,
+     "decode_s": 5.580420750018675,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 50,
+     "decode_s": 5.497814999951515,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 36,
+     "decode_s": 3.9717213749536313,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 28,
+     "decode_s": 3.111517083016224,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 52,
+     "decode_s": 5.72383858403191,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 41,
+     "decode_s": 4.67541829199763,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 54,
+     "decode_s": 6.05620450002607,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 39,
+     "decode_s": 4.299380957963876,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 47,
+     "decode_s": 5.240273082978092,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 55,
+     "decode_s": 6.06470933300443,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 40,
+     "decode_s": 4.411430917039979,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 41,
+     "decode_s": 4.530969667015597,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 43,
+     "decode_s": 4.778006540960632,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 46,
+     "decode_s": 5.080269708007108,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 47,
+     "decode_s": 5.18434287502896,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 44,
+     "decode_s": 4.858485499978997,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 42,
+     "decode_s": 4.639718333957717,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 38,
+     "decode_s": 4.247684541973285,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 39,
+     "decode_s": 4.353042375005316,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 45,
+     "decode_s": 4.961736415978521,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 47,
+     "decode_s": 5.206695208034944,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 39,
+     "decode_s": 4.299674707988743,
+     "phase": 1,
+     "domain": "code",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 50,
+     "decode_s": 5.506948750000447,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 48,
+     "decode_s": 5.365583000006154,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 57,
+     "decode_s": 6.382885792001616,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 48,
+     "decode_s": 5.3000076249591075,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 53,
+     "decode_s": 5.938741874997504,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 53,
+     "decode_s": 5.974604416987859,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 48,
+     "decode_s": 5.435410457954276,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 50,
+     "decode_s": 5.606159042043146,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 50,
+     "decode_s": 5.640149582992308,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 47,
+     "decode_s": 5.3991098330006935,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 57,
+     "decode_s": 6.322379707999062,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 62,
+     "decode_s": 6.943949459004216,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 50,
+     "decode_s": 5.602544500026852,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 53,
+     "decode_s": 5.97140716703143,
+     "phase": 2,
+     "domain": "medical",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 82,
+     "decode_s": 9.336078667023685,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 80,
+     "decode_s": 8.81593729101587,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 76,
+     "decode_s": 8.340724874986336,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 82,
+     "decode_s": 9.067100958025549,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 83,
+     "decode_s": 9.127520458016079,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 83,
+     "decode_s": 9.13669320801273,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 50,
+     "passes": 48,
+     "decode_s": 5.274047500046436,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 90,
+     "decode_s": 9.904192416986916,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 61,
+     "passes": 47,
+     "decode_s": 5.269495959044434,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 79,
+     "decode_s": 8.73427612503292,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 24,
+     "passes": 21,
+     "decode_s": 2.3016153749777004,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 84,
+     "decode_s": 9.276477166975383,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 45,
+     "passes": 34,
+     "decode_s": 3.8049956670147367,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 88,
+     "decode_s": 9.703514916996937,
+     "phase": 3,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 54,
+     "decode_s": 6.065690459043253,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 52,
+     "decode_s": 5.729811375029385,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 49,
+     "decode_s": 5.402206124970689,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 46,
+     "decode_s": 5.067861207993701,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 49,
+     "decode_s": 5.415533708001021,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 46,
+     "decode_s": 5.101575333974324,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 46,
+     "decode_s": 5.113800957973581,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 48,
+     "decode_s": 5.324254249979276,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 68,
+     "passes": 35,
+     "decode_s": 3.9441813330049627,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 45,
+     "decode_s": 4.961344624985941,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 29,
+     "decode_s": 3.1911465419689193,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 59,
+     "decode_s": 6.525100916973315,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 59,
+     "decode_s": 6.661059042031411,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 44,
+     "decode_s": 4.86740099999588,
+     "phase": 4,
+     "domain": "json",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    }
+   ],
+   "probe_tau": [
+    2.064516129032258,
+    2.064516129032258,
+    2.064516129032258,
+    2.064516129032258,
+    2.064516129032258,
+    2.064516129032258
+   ],
+   "phases": [
+    {
+     "domain": "chat",
+     "tau": 2.251256281407035,
+     "tau_first_10": 2.335766423357664,
+     "steady_tau": 2.064516129032258,
+     "requests": 1
+    },
+    {
+     "domain": "code",
+     "tau": 2.1924959216965743,
+     "tau_first_10": 2.1670428893905194,
+     "steady_tau": 2.2588235294117647,
+     "requests": 0
+    },
+    {
+     "domain": "medical",
+     "tau": 1.8512396694214877,
+     "tau_first_10": 1.9047619047619047,
+     "steady_tau": 1.7297297297297298,
+     "requests": 0
+    },
+    {
+     "domain": "german",
+     "tau": 1.1668372569089047,
+     "tau_first_10": 1.172,
+     "steady_tau": 1.1497797356828194,
+     "requests": 0
+    },
+    {
+     "domain": "json",
+     "tau": 1.9319213313161876,
+     "tau_first_10": 1.9829787234042553,
+     "steady_tau": 1.806282722513089,
+     "requests": 0
+    }
+   ],
+   "seconds": {
+    "decode": 396.62146504205884,
+    "collect": 0.0,
+    "update": 0.0,
+    "replay_target": 0.0
+   },
+   "learning_overhead": 0.0,
+   "tokens_per_s_decode": 16.259836061359238
+  }
+ ],
+ "note": "Survey of a frozen chat-trained head across domains, on the Mac: 14 requests per domain, 96 new tokens. Used to choose the sharper stream."
+}

@@ -21,6 +21,12 @@ from ..device import pick_device
 os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
 
+SHIFTED = {
+    "german": "\n\nBitte antworte ausschließlich auf Deutsch.",
+    "json": '\n\nAnswer only with a JSON object with the keys "summary" (a string) and "points" (a list of strings).',
+}
+
+
 def prompts(domain: str, split: str, n: int, seed: int = 0) -> list[str]:
     """n user prompts for a domain. split is "train" or "test"; the two never overlap."""
     from datasets import load_dataset
@@ -41,6 +47,12 @@ def prompts(domain: str, split: str, n: int, seed: int = 0) -> list[str]:
         ds = load_dataset("GBaker/MedQA-USMLE-4-options", split=split).shuffle(seed=seed)
         rows = (r["question"] + "\n" + "\n".join(f"{k}. {v}" for k, v in sorted(r["options"].items()))
                 + "\nExplain your reasoning, then give the answer." for r in ds)
+    elif domain in SHIFTED:
+        # Chat questions asked so that the answer leaves the training distribution: another language, or a
+        # strict output format. Read from the end of the shuffle, so they are never the "chat" prompts.
+        ds = load_dataset("HuggingFaceH4/ultrachat_200k", split="train_sft" if split == "train" else "test_sft")
+        ds = ds.shuffle(seed=seed)
+        rows = (ds[i]["messages"][0]["content"] + SHIFTED[domain] for i in reversed(range(len(ds))))
     elif domain == "mtbench":
         ds = load_dataset("HuggingFaceH4/mt_bench_prompts", split="train")
         rows = (r["prompt"][0] for r in ds)
