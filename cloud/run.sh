@@ -96,11 +96,12 @@ pull() {
   # Only files changed since the last pull travel: head checkpoints are large and most of them are old.
   ssh "cd slipstream && mkdir -p runs data docs/results && touch ~/.pull-now && \\
        { [ -f ~/.pulled ] || touch -d @0 ~/.pulled; } && \\
-       find runs data docs/results run.log -type f -newer ~/.pulled -print0 | tar czf ~/runs.tgz --null -T - && \\
+       { find runs data docs/results -type f -newer ~/.pulled -print0; printf 'run.log\\0'; } | tar czf ~/runs.tgz --null -T - && \\
        mv ~/.pull-now ~/.pulled" || return 0
   gcloud compute scp "$NAME":~/runs.tgz /tmp/$NAME-runs.tgz --zone "$ZONE" --project "$PROJECT" --quiet || return 0
   mkdir -p "$ROOT/runs/cloud-logs"
-  tar xzf /tmp/$NAME-runs.tgz -C "$ROOT" && mv "$ROOT/run.log" "$ROOT/runs/cloud-logs/$NAME.log"
+  tar xzf /tmp/$NAME-runs.tgz -C "$ROOT" || return 0          # a failed pull is retried at the next one
+  mv "$ROOT/run.log" "$ROOT/runs/cloud-logs/$NAME.log" || true
 }
 
 # 4. Poll until the job writes its exit code. A VM that disappears first (preemption, its lifetime) is a
