@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Callable, Protocol
 
 import torch
 
@@ -46,6 +46,17 @@ class Result:
         return sum(self.accepted) / max(len(self.accepted), 1)
 
 
+@dataclass
+class Round:
+    """One target pass, for a caller that watches decoding: what was proposed, kept and written."""
+    tokens: list[int]            # written this round, in order
+    drafted: list[bool]          # per written token: a kept guess, or the target's own token
+    tree: Tree                   # the proposal the target scored; only the root in plain decoding
+    path: list[int]              # kept nodes, root first
+    token: int                   # the target's token after the path
+    seconds: float               # wall time of the round, drafting included
+
+
 def sync(device: torch.device) -> None:
     if device.type == "cuda":
         torch.cuda.synchronize()
@@ -56,11 +67,15 @@ def sync(device: torch.device) -> None:
 @torch.no_grad()
 def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: float = 0.0,
              drafter: Drafter | None = None, rule: str = "match", stop: set[int] = frozenset(),
-             gen: torch.Generator | None = None, max_len: int = 4096) -> Result:
+             gen: torch.Generator | None = None, max_len: int = 4096,
+             on_round: Callable[[Round], bool | None] | None = None) -> Result:
     """Generate up to max_new tokens after prompt ([L] token ids).
 
     rule: "match" for trees whose children were picked deterministically (top-k), "rejection" for trees
     whose children were drawn from q. Both are exact; they differ in how often a draft is kept.
+
+    on_round: called after every target pass with what it proposed, kept and produced (a `Round`).
+    Returning True ends generation.
     """
     dev = prompt.device
     cache = target.new_cache(1, max_len)
@@ -77,6 +92,7 @@ def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: flo
     t0 = time.perf_counter()
 
     while len(out.tokens) < max_new:
+        round_start = time.perf_counter()
         if drafter is None:
             tree, q = Tree(torch.tensor([root], device=dev), [-1]), None
         else:
@@ -98,11 +114,18 @@ def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: flo
             drafter.accept(path, tree, scored, token)
         new = [int(tree.tokens[i]) for i in path[1:]] + [token]
         out.accepted.append(len(new))
+        emitted = 0
         for t in new:
             out.tokens.append(t)
+            emitted += 1
             if t in stop or len(out.tokens) == max_new:
                 break
-        if out.tokens[-1] in stop:
+        halt = False
+        if on_round is not None:
+            # Every token of a round but the last was drafted; the last is the target's own.
+            drafted = [i < len(new) - 1 for i in range(emitted)]
+            halt = on_round(Round(new[:emitted], drafted, tree, path, token, time.perf_counter() - round_start))
+        if out.tokens[-1] in stop or halt:
             break
         root = token
 

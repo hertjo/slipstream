@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slipstream</title>
+<style>
+:root {
+  --bg: #ffffff; --side: #f9f9f9; --panel: #ffffff; --text: #0d0d0d; --muted: #6b6b6b; --faint: #8f8f8f;
+  --line: #e5e5e5; --hover: #ececec; --bubble: #f4f4f4; --field: #ffffff; --code: #f6f6f6;
+  --accent: #0d0d0d; --on-accent: #ffffff; --kept: #dfe0ff; --good: #16794a; --bad: #b42318;
+  --kept-fill: #3438c9; --kept-ink: #2a2fbf; --kept-on: #ffffff; --own: #0e8fd6; --own-fill: #cfeeff; --own-on: #06486e;
+  --miss: #8f89f2; --miss-on: #5c56c9; --node: #f0f0f3; --node-on: #7b7b86; --edge: #d2d2da; --bar: #c9cbf5;
+  --focus: #2f6bdc; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #212121; --side: #181818; --panel: #212121; --text: #ececec; --muted: #a8a8a8; --faint: #8a8a8a;
+  --line: #333333; --hover: #2c2c2c; --bubble: #303030; --field: #303030; --code: #171717;
+  --accent: #ececec; --on-accent: #171717; --kept: #2f3270; --good: #5fd39a; --bad: #ff8a7a;
+  --kept-fill: #4b50e6; --kept-ink: #8c91ff; --kept-on: #ffffff; --own: #38b6f5; --own-fill: #0d3b55; --own-on: #c4e8ff;
+  --miss: #8580e0; --miss-on: #b3affa; --node: #35353b; --node-on: #a4a4b0; --edge: #4d4d57; --bar: #3a3c78;
+  --focus: #7aa7ff; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.35);
+} }
+:root[data-theme="dark"] {
+  --bg: #212121; --side: #181818; --panel: #212121; --text: #ececec; --muted: #a8a8a8; --faint: #8a8a8a;
+  --line: #333333; --hover: #2c2c2c; --bubble: #303030; --field: #303030; --code: #171717;
+  --accent: #ececec; --on-accent: #171717; --kept: #2f3270; --good: #5fd39a; --bad: #ff8a7a;
+  --kept-fill: #4b50e6; --kept-ink: #8c91ff; --kept-on: #ffffff; --own: #38b6f5; --own-fill: #0d3b55; --own-on: #c4e8ff;
+  --miss: #8580e0; --miss-on: #b3affa; --node: #35353b; --node-on: #a4a4b0; --edge: #4d4d57; --bar: #3a3c78;
+  --focus: #7aa7ff; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; background: var(--bg); color: var(--text);
+  font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* sidebar */
+.sidebar { width: 260px; flex: none; background: var(--side); display: flex; flex-direction: column; overflow: hidden;
+  transition: margin-left .18s ease; }
+body.no-sidebar .sidebar { margin-left: -260px; }
+.side-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px 16px; }
+.brand { font-weight: 600; letter-spacing: -.01em; }
+.icon-btn { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+.side-scroll { overflow-y: auto; padding: 4px 8px 16px; flex: 1; }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 10px; border-radius: 10px;
+  font-size: 14px; line-height: 1.4; }
+.row:hover { background: var(--hover); }
+.row.active { background: var(--hover); }
+.row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.mono span { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+.group { margin-top: 18px; }
+.group h2 { font-size: 12px; font-weight: 500; color: var(--faint); margin: 0 0 2px; padding: 0 10px; }
+
+/* main column */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.topbar { height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.model { font-size: 17px; font-weight: 500; padding: 6px 10px; }
+.model small { color: var(--faint); font-weight: 400; font-size: 13px; margin-left: 8px; }
+.spacer { flex: 1; }
+.chip { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  white-space: nowrap; }
+.scroll { flex: 1; overflow-y: auto; }
+.column { max-width: 768px; margin: 0 auto; padding: 8px 24px 32px; }
+.empty { height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; }
+.empty h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
+.empty p { color: var(--muted); margin: 0; }
+
+.turn { margin: 20px 0; }
+.user { display: flex; justify-content: flex-end; }
+.user .bubble { background: var(--bubble); border-radius: 20px; padding: 10px 18px; max-width: 78%; white-space: pre-wrap;
+  overflow-wrap: anywhere; }
+.assistant .body { overflow-wrap: anywhere; }
+.body > :first-child { margin-top: 0; } .body > :last-child { margin-bottom: 0; }
+.body p { margin: 0 0 14px; } .body ul, .body ol { margin: 0 0 14px; padding-left: 26px; } .body li { margin: 4px 0; }
+.body h3 { font-size: 17px; margin: 22px 0 8px; } .body h4 { font-size: 16px; margin: 18px 0 6px; }
+.body code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code); padding: 2px 5px;
+  border-radius: 5px; }
+.codeblock { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code); }
+.codeblock header { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px;
+  font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.codeblock pre { margin: 0; padding: 14px; overflow-x: auto; }
+.codeblock code { background: none; padding: 0; }
+.copy { font-size: 12px; color: var(--muted); padding: 3px 8px; border-radius: 6px; }
+.copy:hover { background: var(--hover); color: var(--text); }
+.caret::after { content: ""; display: inline-block; width: 9px; height: 18px; margin-left: 2px; vertical-align: -3px;
+  background: var(--text); border-radius: 2px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.meta { margin-top: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta .dot { margin: 0 7px; color: var(--faint); }
+.meta table { border-collapse: collapse; margin-top: 2px; }
+.meta th { font-weight: 400; color: var(--faint); text-align: right; padding: 2px 0 2px 22px; }
+.meta td { text-align: right; padding: 2px 0 2px 22px; }
+.meta th:first-child, .meta td:first-child { text-align: left; padding-left: 0; color: var(--text); }
+.verdict { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+.verdict svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.verdict.ok { color: var(--good); } .verdict.fail { color: var(--bad); font-weight: 600; }
+.legend { display: flex; gap: 14px; margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.notice { color: var(--bad); font-size: 14px; margin-top: 8px; }
+.running { color: var(--faint); font-size: 13px; margin-bottom: 6px; }
+
+.linkish { color: var(--muted); font-size: 13px; padding: 2px 8px; margin-left: 2px; border-radius: 6px; border: 1px solid var(--line); }
+.linkish:hover, .linkish[aria-pressed="true"] { color: var(--text); background: var(--hover); }
+.tk.on { background: var(--kept); border-radius: 3px; box-shadow: 0 0 0 1px var(--kept-ink); }
+.body .kept { background: var(--kept); border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* two runs side by side */
+.column.wide { max-width: 1100px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px 14px; min-width: 0; }
+.card > header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+.card > header small { color: var(--faint); font-weight: 400; }
+.card .meta { margin-top: 12px; }
+.card .waiting { color: var(--faint); font-size: 14px; }
+.outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--muted);
+  font-variant-numeric: tabular-nums; }
+.outcome .verdict { margin-top: 0; }
+.outcome b { color: var(--text); font-weight: 600; }
+@media (max-width: 900px) { .duo { grid-template-columns: 1fr; } }
+
+/* trace */
+.trace { flex: none; height: min(60vh, 560px); border-top: 1px solid var(--line); background: var(--panel); display: flex;
+  flex-direction: column; padding: 0 24px 16px; min-height: 0; }
+main.tracing .composer-wrap { display: none; }
+.trace-head { display: flex; align-items: center; gap: 10px; height: 52px; flex: none; }
+.trace-head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.trace-head .sub { color: var(--faint); font-size: 13px; }
+.trace-head .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 92px; text-align: center; }
+.trace-head .icon-btn { width: 32px; height: 32px; }
+.trace-head .icon-btn svg { width: 17px; height: 17px; }
+.keys { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.keys i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.keys .k-kept { background: var(--kept-fill); } .keys .k-own { background: var(--own-fill); box-shadow: inset 0 0 0 1.5px var(--own); }
+.keys .k-miss { box-shadow: inset 0 0 0 1.5px var(--miss); } .keys .k-node { background: var(--node); }
+.strip { flex: none; height: 70px; cursor: pointer; }
+.strip svg { width: 100%; height: 100%; display: block; stroke: none; }
+.strip .bar { fill: var(--bar); transition: fill .12s; }
+.strip .c-kept { fill: var(--kept-fill); } .strip .c-own { fill: var(--own); }
+.strip .rnd.sel .bar { fill: var(--kept-ink); }
+.strip .rnd.hot .bar { fill: var(--kept-ink); opacity: .7; }
+.strip .mark { fill: var(--text); opacity: 0; } .strip .rnd.sel .mark { opacity: 1; }
+.strip .rnd.later { opacity: .22; }
+.strip .rnd { transition: opacity .2s; }
+.strip .hit { fill: transparent; }
+.trace-main { flex: 1; min-height: 0; display: flex; gap: 24px; margin-top: 10px; }
+.stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pass { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+  flex: none; margin-bottom: 6px; }
+.pass b { color: var(--text); font-weight: 600; }
+.pass .tag { border-radius: 999px; padding: 0 9px; font-size: 12px; line-height: 20px; }
+.pass .tag.full { background: var(--kept); color: var(--kept-ink); }
+.pass .tag.missed { box-shadow: inset 0 0 0 1px var(--miss); color: var(--miss-on); }
+.pass .tag.none { background: var(--node); color: var(--node-on); }
+.tree { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+.tree svg { display: block; stroke: none; fill: none; width: auto; height: auto; }
+.tree text { font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; dominant-baseline: central; }
+.tree .edge { stroke: var(--edge); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.tree .edge.kept { stroke: var(--kept-ink); stroke-width: 2.4; stroke-dasharray: none; stroke-linecap: round; }
+.tree .edge.own { stroke: var(--own); stroke-width: 2.4; stroke-dasharray: none; stroke-linecap: round; }
+.tree .edge.missed { stroke: var(--miss); stroke-width: 1.3; }
+.tree .chip { fill: var(--node); } .tree .n text { fill: var(--node-on); }
+.tree .q { fill: var(--node-on); opacity: .45; }
+.tree .root .chip { fill: var(--text); } .tree .root text { fill: var(--bg); font-weight: 600; }
+.tree .kept .chip { fill: var(--kept-fill); } .tree .kept text { fill: var(--kept-on); font-weight: 600; }
+.tree .kept .q { fill: var(--kept-on); opacity: .55; }
+.tree .own .chip { fill: var(--own-fill); stroke: var(--own); stroke-width: 1.6; } .tree .own text { fill: var(--own-on); font-weight: 600; }
+.tree .missed .chip { fill: none; stroke: var(--miss); stroke-width: 1.3; stroke-dasharray: 3 2.5; }
+.tree .missed text { fill: var(--miss-on); } .tree .missed .q { fill: var(--miss-on); }
+.tree .note { font-size: 10.5px; letter-spacing: .02em; }
+.tree .note.own { fill: var(--own); } .tree .note.missed { fill: var(--miss-on); }
+.tree .dot { fill: var(--kept-ink); }
+.totals { width: 264px; flex: none; overflow-y: auto; font-size: 12.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.totals h3 { font-size: 11.5px; font-weight: 500; color: var(--faint); margin: 0 0 5px; }
+.totals dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0 0 11px; }
+.totals dt { color: var(--muted); } .totals dd { margin: 0; text-align: right; color: var(--text); }
+.totals dd small { color: var(--faint); margin-left: 5px; }
+.hist { display: flex; align-items: flex-end; gap: 6px; height: 40px; margin: 18px 0 4px; }
+.hist div { flex: 1; background: var(--bar); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+.hist div span { position: absolute; top: -17px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 11px; }
+.hist-x { display: flex; gap: 6px; color: var(--faint); font-size: 11px; margin-bottom: 4px; }
+.hist-x span { flex: 1; text-align: center; }
+.hist-cap { color: var(--faint); font-size: 11px; text-align: center; margin-bottom: 14px; }
+/* While playing, a round builds up: the tree level by level, then the verdict along the kept path. */
+@keyframes rise { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+.tree.play .grow { animation: rise .26s both; animation-delay: calc(var(--d) * 110ms); }
+.tree.play .verdict-step { animation: show .22s both; animation-delay: calc(var(--base) * 110ms + var(--i) * 150ms + 120ms); }
+@media (prefers-reduced-motion: reduce) { .tree.play .grow, .tree.play .verdict-step { animation: none; } }
+@media (max-width: 900px) { .totals { display: none; } .keys { display: none; } }
+
+/* composer */
+.composer-wrap { flex: none; padding: 0 24px 18px; }
+.composer { max-width: 768px; margin: 0 auto; background: var(--field); border: 1px solid var(--line); border-radius: 26px;
+  box-shadow: var(--shadow); display: flex; align-items: flex-end; gap: 8px; padding: 10px 10px 10px 20px; }
+.composer textarea { flex: 1; border: 0; outline: 0; resize: none; background: none; max-height: 200px; padding: 6px 0;
+  line-height: 1.5; }
+.composer textarea::placeholder { color: var(--faint); }
+.send { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid;
+  place-items: center; flex: none; }
+.send:disabled { opacity: .3; cursor: default; }
+.send svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.foot { text-align: center; font-size: 12px; color: var(--faint); margin-top: 8px; }
+
+/* settings */
+.settings { width: 320px; flex: none; border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto;
+  padding: 0 20px 24px; transition: margin-right .18s ease; }
+body.no-settings .settings { margin-right: -320px; }
+.settings h2 { font-size: 15px; font-weight: 600; margin: 0; height: 56px; display: flex; align-items: center; }
+.field { margin-bottom: 20px; }
+.field > label, .field > .label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted);
+  margin-bottom: 7px; }
+.field output { color: var(--text); font-variant-numeric: tabular-nums; }
+.seg { display: flex; background: var(--hover); border-radius: 10px; padding: 3px; }
+.seg button { flex: 1; font-size: 13px; padding: 6px 4px; border-radius: 8px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.seg button:disabled { opacity: .4; cursor: default; }
+select, input[type=number] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px;
+  padding: 7px 10px; font-size: 14px; }
+/* The browser's own spinner ignores the theme, so it is hidden and two buttons do its job. */
+input[type=number] { appearance: textfield; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper { display: flex; align-items: center; background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+.stepper:focus-within { border-color: var(--accent); }
+.stepper input { flex: 1; min-width: 0; border: 0; background: none; outline: none; }
+.stepper button { flex: none; width: 30px; height: 30px; margin-right: 2px; display: grid; place-items: center; border-radius: 8px;
+  color: var(--muted); }
+.stepper button:hover { background: var(--hover); color: var(--text); }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.switch { display: flex; align-items: center; justify-content: space-between; font-size: 14px; margin-bottom: 14px; }
+.switch input { appearance: none; width: 38px; height: 22px; border-radius: 999px; background: var(--line); position: relative;
+  cursor: pointer; transition: background .15s; flex: none; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(16px); background: var(--on-accent); }
+.hint { font-size: 12px; color: var(--faint); margin: -6px 0 16px; line-height: 1.45; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0 20px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 1100px) {
+  .settings { position: absolute; right: 0; top: 0; bottom: 0; z-index: 3; box-shadow: var(--shadow); }
+}
+@media (max-width: 760px) {
+  .sidebar { position: absolute; left: 0; top: 0; bottom: 0; z-index: 4; box-shadow: var(--shadow); }
+  .chip { display: none; }
+  .column, .composer-wrap { padding-left: 14px; padding-right: 14px; }
+}
+</style>
+</head>
+<body class="no-settings">
+
+<aside class="sidebar" aria-label="Chats and examples">
+  <div class="side-top">
+    <span class="brand">Slipstream</span>
+    <button class="icon-btn" id="hide-sidebar" title="Hide sidebar" aria-label="Hide sidebar">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
+    </button>
+  </div>
+  <div class="side-scroll">
+    <button class="row" id="new-chat">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span>
+    </button>
+    <div class="group" id="history-group" hidden><h2>This session</h2><div id="history"></div></div>
+    <div id="examples"></div>
+  </div>
+</aside>
+
+<main class="main" id="main">
+  <div class="topbar">
+    <button class="icon-btn" id="show-sidebar" title="Show sidebar" aria-label="Show sidebar" hidden>
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
+    </button>
+    <div class="model" id="model"></div>
+    <div class="spacer"></div>
+    <div class="chip" id="summary"></div>
+    <button class="icon-btn" id="toggle-settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    </button>
+  </div>
+  <div class="scroll" id="scroll"><div class="column" id="thread"></div></div>
+  <section class="trace" id="trace" aria-label="Decoding trace" hidden>
+    <div class="trace-head">
+      <h2>Trace</h2><span class="sub" id="trace-run"></span>
+      <div class="spacer"></div>
+      <div class="keys"><span><i class="k-kept"></i>kept guess</span><span><i class="k-own"></i>target's token</span>
+        <span><i class="k-miss"></i>wrong guess</span><span><i class="k-node"></i>not reached</span></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="trace-prev" title="Previous pass (left arrow)" aria-label="Previous pass"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button class="icon-btn" id="trace-play" title="Play (space)" aria-label="Play"><svg viewBox="0 0 24 24" id="trace-play-icon"></svg></button>
+      <button class="icon-btn" id="trace-next" title="Next pass (right arrow)" aria-label="Next pass"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <div class="count" id="trace-count"></div>
+      <button class="icon-btn" id="trace-close" title="Close (esc)" aria-label="Close trace"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="trace-main">
+      <div class="stage"><div class="pass" id="pass"></div><div class="tree" id="tree"></div></div>
+      <div class="totals" id="totals"></div>
+    </div>
+  </section>
+  <div class="composer-wrap">
+    <form class="composer" id="composer">
+      <textarea id="input" rows="1" placeholder="Ask anything" aria-label="Message"></textarea>
+      <button class="send" id="send" title="Send" aria-label="Send" disabled>
+        <svg viewBox="0 0 24 24" id="send-icon"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+    </form>
+    <div class="foot" id="foot"></div>
+  </div>
+</main>
+
+<aside class="settings" aria-label="Settings">
+  <h2>Decoding</h2>
+  <div class="field"><div class="label">Guesses from</div>
+    <div class="seg" id="drafter">
+      <button data-v="plain">Nothing</button><button data-v="head">Draft head</button><button data-v="model">Draft model</button>
+    </div>
+  </div>
+  <div class="field" id="shape-field"><div class="label">Shape</div>
+    <div class="seg" id="shape"><button data-v="chain">Chain</button><button data-v="tree">Tree</button></div>
+  </div>
+  <div class="field" id="head-field"><label for="head">Head</label><select id="head"></select></div>
+  <div class="field" id="depth-field"><label for="depth">Guesses ahead <output id="depth-out"></output></label>
+    <input type="range" id="depth" min="1" max="8" step="1"></div>
+  <div class="field" id="k-field"><label for="k">Children per node <output id="k-out"></output></label>
+    <input type="range" id="k" min="1" max="8" step="1"></div>
+  <div class="field" id="width-field"><label for="width">Tree width <output id="width-out"></output></label>
+    <input type="range" id="width" min="1" max="16" step="1"></div>
+  <hr>
+  <div class="field"><label for="temperature">Temperature <output id="temperature-out"></output></label>
+    <input type="range" id="temperature" min="0" max="1.5" step="0.05"></div>
+  <div class="field"><label for="max_new">Max new tokens <output id="max_new-out"></output></label>
+    <input type="range" id="max_new" min="16" max="1024" step="16"></div>
+  <div class="field"><label for="seed">Seed</label>
+    <div class="stepper">
+      <input type="number" id="seed" step="1" inputmode="numeric">
+      <button type="button" id="seed-down" aria-label="Decrease seed"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      <button type="button" id="seed-up" aria-label="Increase seed"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 8h8M8 4v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div></div>
+  <hr>
+  <label class="switch">Compare with plain decoding <input type="checkbox" id="compare"></label>
+  <p class="hint">Runs plain decoding first, then the chosen method, on the same prompt and seed.</p>
+  <label class="switch">Show kept guesses <input type="checkbox" id="tint"></label>
+  <p class="hint">Marks the tokens the draft wrote and the target kept.</p>
+</aside>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const state = { config: null, settings: {}, chats: [], current: null, running: false, tint: false };
+
+// ---------------------------------------------------------------- markdown, escaped first
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function inline(s) {
+  const codes = [];
+  s = esc(s).replace(/`([^`\n]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]\n]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+
+function markdown(text) {
+  const out = [];
+  // Split on fences; an unclosed one (still streaming) is a code block that runs to the end.
+  const parts = text.split(/^```/m);
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      const nl = part.indexOf("\n");
+      const lang = nl < 0 ? part.trim() : part.slice(0, nl).trim();
+      const code = nl < 0 ? "" : part.slice(nl + 1).replace(/\n$/, "");
+      out.push(`<div class="codeblock"><header><span>${esc(lang || "code")}</span>` +
+               `<button class="copy" type="button">Copy</button></header><pre><code>${esc(code)}</code></pre></div>`);
+      return;
+    }
+    let list = null, para = [];
+    const flushPara = () => { if (para.length) out.push(`<p>${para.map(inline).join("<br>")}</p>`); para = []; };
+    const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map((x) => `<li>${inline(x)}</li>`).join("")}</${list.tag}>`); list = null; };
+    for (const line of part.split("\n")) {
+      const head = line.match(/^(#{1,4})\s+(.*)$/), ul = line.match(/^\s*[-*]\s+(.*)$/), ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      if (head) { flushPara(); flushList(); out.push(`<${head[1].length <= 2 ? "h3" : "h4"}>${inline(head[2])}</${head[1].length <= 2 ? "h3" : "h4"}>`); }
+      else if (ul || ol) {
+        flushPara();
+        const tag = ul ? "ul" : "ol";
+        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+        list.items.push((ul || ol)[1]);
+      }
+      else if (!line.trim()) { flushPara(); flushList(); }
+      else if (list && /^\s{2,}\S/.test(line)) list.items[list.items.length - 1] += " " + line.trim();
+      else { flushList(); para.push(line); }
+    }
+    flushPara(); flushList();
+  });
+  return out.join("");
+}
+
+// ---------------------------------------------------------------- rendering
+const fmt = (x, d = 1) => x == null ? "–" : Number(x).toFixed(d);      // null: a recording without timings
+const seconds = (r) => r.seconds == null ? "–" : fmt(r.seconds) + " s";
+const DOT = '<span class="dot">·</span>';
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+// Plain decoding is one token per pass, so it has nothing to show; a server from before the trace sends none.
+const hasTrace = (run) => run.id !== "plain" && run.rounds.length > 0 && !!run.rounds[0].trace;
+const isTraced = (run) => state.trace && state.trace.run === run;
+
+function statsLine(run) {
+  const r = run.stats;
+  if (!r) return "";
+  return `${fmt(r.tokens_per_s)} tokens/s${DOT}${fmt(r.tau, 2)} tokens per pass${DOT}${r.passes} passes${DOT}${seconds(r)}` +
+         (r.stopped ? `${DOT}stopped` : "");
+}
+
+function extras(run, ri) {
+  let html = "";
+  if (hasTrace(run)) html += `${DOT}<button class="linkish" type="button" data-trace="${ri}" aria-pressed="${!!isTraced(run)}">Trace</button>`;
+  if (state.tint && run.id !== "plain" && run.pieces.length)
+    html += `<div class="legend"><span><i style="background:var(--kept)"></i>kept guesses: ` +
+            `${run.pieces.filter((p) => p.drafted).length} of ${run.pieces.length} tokens</span></div>`;
+  return html;
+}
+
+function bodyHtml(run, ri) {
+  return `<div class="body${run.state === "live" ? " caret" : ""}" data-run="${ri}">${markdown(run.content)}</div>`;
+}
+
+function cardHtml(m, run, ri) {
+  const waiting = run.state === "waiting";
+  return `<section class="card"><header>${esc(run.label)}${run.state === "live" ? "<small>writing</small>" : ""}</header>` +
+         (waiting ? `<div class="waiting">${m.live ? "Waiting for the plain run" : "Not run"}</div>` : bodyHtml(run, ri)) +
+         `<div class="meta">${statsLine(run)}${run.stats ? extras(run, ri) : ""}</div></section>`;
+}
+
+function outcomeHtml(m) {
+  const c = m.compare, [plain, other] = m.runs;
+  if (!c || !plain.stats || !other.stats) return "";
+  const verdict = !c.greedy ? `<div class="verdict">sampled: same distribution, different draws</div>`
+    : c.identical ? `<div class="verdict ok">${CHECK}identical output</div>`
+                  : `<div class="verdict fail">${CROSS}outputs differ at temperature 0: this is a bug</div>`;
+  const speed = c.speedup == null ? "" : `<span><b>${fmt(c.speedup, 2)}×</b> the speed of plain</span>`;
+  return `<div class="outcome">${verdict}${speed}` +
+         `<span><b>${fmt(other.stats.tau, 2)}</b> tokens per pass, plain ${fmt(plain.stats.tau, 2)}</span>` +
+         `<span><b>${other.stats.passes}</b> passes, plain ${plain.stats.passes}</span></div>`;
+}
+
+function turnHtml(m, i) {
+  if (m.role === "user") return `<div class="turn user"><div class="bubble">${esc(m.content)}</div></div>`;
+  const runs = m.runs || [];
+  let inner = "";
+  if (runs.length === 1) {
+    const run = runs[0];
+    inner = bodyHtml(run, 0) + `<div class="meta">${statsLine(run)}${run.stats ? DOT + esc(run.label) + extras(run, 0) : ""}</div>`;
+  } else if (runs.length === 2) {
+    inner = `<div class="duo">${runs.map((run, ri) => cardHtml(m, run, ri)).join("")}</div>${outcomeHtml(m)}`;
+  }
+  return `<div class="turn assistant" data-i="${i}">${inner}${m.error ? `<div class="notice">${esc(m.error)}</div>` : ""}</div>`;
+}
+
+function annotate(body, run) {
+  // The rendered text keeps the reply's characters in order and only drops markdown syntax, so walking the
+  // two in step maps each rendered character back to the token, and the pass, that wrote it.
+  const source = run.content, ends = [], passOf = [];
+  let at = 0;
+  run.pieces.forEach((p) => { at += p.text.length; ends.push(at); });
+  run.rounds.forEach((r, ri) => { for (let j = 0; j < r.count; j++) passOf[r.first + j] = ri; });
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => n.parentElement.closest(".codeblock header") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const texts = [];
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  let cursor = 0, piece = 0;
+  for (const node of texts) {
+    const text = node.nodeValue, parts = document.createDocumentFragment();
+    let from = 0, current = null;
+    const flush = (to) => {
+      if (to > from && current == null) parts.append(text.slice(from, to));
+      else if (to > from) {
+        const span = document.createElement("span");
+        span.className = "tk" + (state.tint && run.pieces[current].drafted ? " kept" : "");
+        span.dataset.r = passOf[current];
+        span.textContent = text.slice(from, to);
+        parts.append(span);
+      }
+      from = to;
+    };
+    for (let i = 0; i < text.length; i++) {
+      const found = source.indexOf(text[i], cursor);
+      if (found < 0 || found - cursor > 40) continue;          // not from the reply (or lost track): leave it be
+      cursor = found + 1;
+      while (piece < ends.length - 1 && ends[piece] <= found) piece++;
+      if (piece !== current) { flush(i); current = piece; }
+    }
+    flush(text.length);
+    node.replaceWith(parts);
+  }
+}
+
+function annotateTurn(el, m) {
+  if (m.role !== "assistant") return;
+  for (const body of el.querySelectorAll(".body[data-run]")) {
+    const run = m.runs[body.dataset.run];
+    if (run.id !== "plain" && run.pieces.length && (state.tint || isTraced(run))) annotate(body, run);
+  }
+  markText();
+}
+
+function renderThread() {
+  const chat = state.current, thread = $("thread");
+  if (!chat || !chat.messages.length) {
+    thread.innerHTML = `<div class="empty"><div><h1>Slipstream</h1><p>Pick an example on the left, or ask your own question.</p></div></div>`;
+    thread.style.height = "100%";
+    return;
+  }
+  thread.style.height = "";
+  thread.classList.toggle("wide", chat.messages.some((m) => (m.runs || []).length === 2));
+  thread.innerHTML = chat.messages.map(turnHtml).join("");
+  chat.messages.forEach((m, i) => { if (m.role === "assistant") annotateTurn(thread.children[i], m); });
+}
+
+function updateLive(m) {
+  // Only the last assistant turn changes while streaming; redrawing just that keeps scrolling smooth.
+  const thread = $("thread"), el = thread.lastElementChild, scroll = $("scroll");
+  if (!el || !el.classList.contains("assistant")) return renderThread();
+  const pinned = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80;
+  el.outerHTML = turnHtml(m, state.current.messages.length - 1);
+  thread.classList.toggle("wide", state.current.messages.some((x) => (x.runs || []).length === 2));
+  annotateTurn(thread.lastElementChild, m);
+  if (pinned) scroll.scrollTop = scroll.scrollHeight;
+  if (state.trace && state.trace.m === m) renderTrace();
+}
+
+function renderSidebar() {
+  const groups = (state.config && state.config.examples.groups) || [];
+  $("examples").innerHTML = groups.map((g, gi) => `<div class="group"><h2>${esc(g.title)}</h2>` +
+    g.items.map((it, ii) => `<button class="row${g.title === "Coding" ? " mono" : ""}" data-g="${gi}" data-i="${ii}" title="${esc(it.prompt.slice(0, 300))}"><span>${esc(it.title)}</span></button>`).join("") + `</div>`).join("");
+  const chats = state.chats.filter((c) => c.messages.length);
+  $("history-group").hidden = !chats.length;
+  $("history").innerHTML = chats.map((c) => `<button class="row${c === state.current ? " active" : ""}" data-chat="${c.id}"><span>${esc(c.title)}</span></button>`).join("");
+}
+
+// ---------------------------------------------------------------- trace: every pass, its tree, the totals
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const pct = (x) => (100 * x).toFixed(x < 0.1 ? 1 : 0) + "%";
+const PLAY = '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>';
+const PAUSE = '<path d="M8.5 6v12M15.5 6v12" stroke-width="2.4"/>';
+const ruler = document.createElement("canvas").getContext("2d");
+
+function tokenLabel(text, limit) {
+  // A token as a tag: whitespace made visible, long ones cut.
+  let s = text.replace(/\n/g, "↵").replace(/\t/g, "→");
+  s = s.trim() ? s.trim() : s.length > 2 ? `␣×${s.length}` : "␣".repeat(s.length || 1);
+  return s.length > limit ? s.slice(0, Math.max(limit - 1, 1)) + "…" : s;
+}
+
+function openTrace(m, run) {
+  stopPlay();
+  state.trace = { m, run, sel: 0, hover: null, playing: false, timer: 0 };
+  $("trace").hidden = false; $("main").classList.add("tracing");
+  renderThread(); renderTrace();
+}
+
+function closeTrace() {
+  if (!state.trace) return;
+  stopPlay();
+  state.trace = null;
+  $("trace").hidden = true; $("main").classList.remove("tracing");
+  renderThread();
+}
+
+function renderTrace() {
+  const t = state.trace;
+  if (!t) return;
+  t.sel = Math.min(t.sel, t.run.rounds.length - 1);
+  $("trace-run").textContent = t.run.label;
+  $("totals").innerHTML = totalsHtml(t.run);
+  renderStrip(); showPass(false);
+}
+
+function renderStrip() {
+  // One block per target pass, as wide as the tokens it wrote. The bar above is as tall as that count,
+  // so long runs of kept guesses stand out and passes that wrote a single token stay low.
+  const rounds = state.trace.run.rounds.map((r) => r.trace), box = $("strip");
+  const W = box.clientWidth || 800, H = 70, barH = 44, gap = rounds.length > 120 ? 1 : 2;
+  const unit = Math.max((W - gap * (rounds.length - 1)) / sum(rounds.map((r) => r.written)), 0.5);
+  const most = Math.max(...rounds.map((r) => r.written), 2), inset = unit > 5 ? 1 : 0;
+  let x = 0, html = "";
+  rounds.forEach((r, i) => {
+    const w = r.written * unit, h = Math.max(r.written / most * barH, 3);
+    let cells = "";
+    for (let j = 0; j < r.written; j++)
+      cells += `<rect class="${j < r.kept ? "c-kept" : "c-own"}" x="${(x + j * unit).toFixed(2)}" y="50" ` +
+               `width="${Math.max(unit - inset, 0.5).toFixed(2)}" height="11" rx="${inset * 2}"/>`;
+    html += `<g class="rnd" data-r="${i}"><title>pass ${i + 1}: ${r.written} ${r.written === 1 ? "token" : "tokens"}, ${r.kept} from guesses</title><rect class="bar" x="${x.toFixed(2)}" y="${barH - h}" width="${Math.max(w - inset, 0.5).toFixed(2)}" height="${h}" rx="2"/>` +
+            `${cells}<rect class="mark" x="${x.toFixed(2)}" y="65" width="${Math.max(w - inset, 2).toFixed(2)}" height="3" rx="1.5"/>` +
+            `<rect class="hit" x="${(x - gap / 2).toFixed(2)}" y="0" width="${(w + gap).toFixed(2)}" height="${H}"/></g>`;
+    x += w + gap;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${html}</svg>`;
+  markStrip();
+}
+
+function shown() { const t = state.trace; return t.hover == null ? t.sel : t.hover; }
+
+function markStrip() {
+  const t = state.trace;
+  for (const g of $("strip").querySelectorAll(".rnd")) {
+    const i = Number(g.dataset.r);
+    g.classList.toggle("sel", i === t.sel);
+    g.classList.toggle("hot", i === t.hover && i !== t.sel);
+    g.classList.toggle("later", t.playing && i > t.sel);
+  }
+}
+
+function markText() {
+  // The tokens of the shown pass, lit up in the reply it belongs to.
+  for (const el of $("thread").querySelectorAll(".tk.on")) el.classList.remove("on");
+  const t = state.trace;
+  if (!t || !state.current) return;
+  const turn = $("thread").children[state.current.messages.indexOf(t.m)];
+  const body = turn && turn.querySelector(`.body[data-run="${t.m.runs.indexOf(t.run)}"]`);
+  if (!body) return;
+  const lit = body.querySelectorAll(`.tk[data-r="${shown()}"]`);
+  lit.forEach((el) => el.classList.add("on"));
+  if (t.playing && lit.length) lit[0].scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+}
+
+function showPass(animate) {
+  const t = state.trace, i = shown(), tr = t.run.rounds[i].trace, n = t.run.rounds.length;
+  $("trace-count").textContent = `pass ${i + 1} of ${n}`;
+  $("trace-play-icon").innerHTML = t.playing ? PAUSE : PLAY;
+  $("trace-play").title = t.playing ? "Pause (space)" : "Play (space)";
+  const guesses = tr.nodes.length - 1;
+  // Three ways a pass ends: a wrong guess, a branch the draft had not grown further, or the full depth kept.
+  const deepest = Math.max(...tr.nodes.map((n) => n.d));
+  const outcome = !guesses ? "" : tr.missed
+    ? `<span class="tag missed">${tr.kept ? `wrong after ${tr.kept} kept` : "first guess wrong"}</span>`
+    : tr.kept === deepest ? `<span class="tag full">all ${tr.kept} kept</span>`
+    : `<span class="tag none">no guess after ${tr.kept} kept</span>`;
+  $("pass").innerHTML = `${outcome}<span><b>${tr.written}</b> ${tr.written === 1 ? "token" : "tokens"} written</span>` +
+    (guesses ? `<span><b>${guesses}</b> guesses in <b>${tr.draft_passes}</b> draft passes</span>` : "") +
+    `<span><b>${fmt(tr.ms, 0)}</b> ms</span>`;
+  const tree = $("tree");
+  tree.className = "tree" + (animate ? " play" : "");
+  tree.innerHTML = treeSvg(tr, animate, tree.clientWidth - 2, tree.clientHeight - 2);
+  markStrip(); markText();
+}
+
+function treeSvg(tr, staged, W, H) {
+  // The root is the last token written. Guesses branch to the right by depth; a parent sits between its
+  // children. The target's own token hangs off the node where the walk stopped, as its last child.
+  const nodes = tr.nodes.map((n, i) => ({ ...n, i, kids: [] }));
+  nodes.forEach((n) => { if (n.p >= 0) nodes[n.p].kids.push(n); });
+  const path = tr.path.slice(0, tr.kept + 1), stop = nodes[path[path.length - 1]], kept = new Set(path.slice(1));
+  const all = nodes.slice();
+  if (tr.written > tr.kept) {                            // not shown when the reply ended in the middle of a pass
+    const own = { t: tr.token, p: stop.i, d: stop.d + 1, kids: [], own: true };
+    stop.kids.push(own); all.push(own);
+  }
+  // One column per depth, each stacked around the middle line. Children keep their parents' order, so
+  // no two edges cross.
+  const columns = [[nodes[0]]];
+  for (let level = columns[0]; level.some((n) => n.kids.length); level = columns[columns.length - 1])
+    columns.push(level.flatMap((n) => n.kids));
+  for (const column of columns) column.forEach((n, k) => { n.row = k - (column.length - 1) / 2; });
+  const rows = Math.max(...columns.map((c) => c.length)), deepest = columns.length - 1 || 1;
+  const rowH = Math.min(40, Math.max(18, (H - 28) / rows)), chipH = Math.min(26, rowH - 6);
+  const size = Math.max(9, Math.min(13, chipH * 0.54)), pad = 22;
+  const colW = Math.min(184, (Math.max(W, 420) - 2 * pad - 104) / deepest);
+  const height = Math.max(H, rows * rowH + 28), top = height / 2 - rowH / 2;
+  ruler.font = `600 ${size}px ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif`;
+  const room = Math.max(colW - 22, 40), limit = Math.max(Math.floor((room - size * 1.4) / (size * 0.6)), 3);
+  for (const n of all) {
+    n.label = tokenLabel(n.t, limit);
+    n.w = Math.max(Math.min(ruler.measureText(n.label).width + size * 1.5, room), chipH * 1.25);
+    n.x = pad + n.d * colW; n.y = top + n.row * rowH + rowH / 2;
+    n.kind = n.own ? "own" : n.i === 0 ? "root" : kept.has(n.i) ? "kept" : n.p === stop.i && tr.missed ? "missed" : "";
+  }
+
+  const edge = (n, kind, extra = "") => {
+    const p = nodes[n.p], a = p.x + p.w, b = n.x, bend = (b - a) / 2;
+    return `<path class="edge ${kind}" ${extra} d="M${a.toFixed(1)} ${p.y.toFixed(1)}C${(a + bend).toFixed(1)} ${p.y.toFixed(1)} ${(b - bend).toFixed(1)} ${n.y.toFixed(1)} ${b.toFixed(1)} ${n.y.toFixed(1)}"/>`;
+  };
+  const chip = (n, kind, extra = "") => {
+    const y = n.y - chipH / 2, tip = n.q == null ? n.t : `${n.t}  ·  draft ${pct(n.q)}  ·  path ${pct(n.c)}`;
+    const bar = n.q == null || kind === "own" ? "" :
+      `<rect class="q" x="${(n.x + 5).toFixed(1)}" y="${(y + chipH - 3.5).toFixed(1)}" width="${((n.w - 10) * n.q).toFixed(1)}" height="1.6" rx=".8"/>`;
+    const note = kind === "own" ? `<text class="note own" x="${(n.x + n.w + 9).toFixed(1)}" y="${n.y.toFixed(1)}">target</text>` : "";
+    return `<g class="n ${kind}" ${extra}><title>${esc(tip)}</title>` +
+           `<rect class="chip" x="${n.x.toFixed(1)}" y="${y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${chipH}" rx="${Math.min(chipH / 2, 8)}"/>` +
+           `<text x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y - (bar ? 0.8 : 0)).toFixed(1)}" text-anchor="middle" font-size="${size}">${esc(n.label)}</text>${bar}</g>${note}`;
+  };
+
+  let under = "", over = "";
+  if (!staged) {
+    for (const n of all) if (n.p >= 0) (n.kind === "kept" || n.kind === "own" ? (over += edge(n, n.kind)) : (under += edge(n, n.kind)));
+    for (const n of all) over += chip(n, n.kind);
+  } else {
+    // Played: the proposal grows level by level in neutral colours, then the verdict walks the kept path
+    // and ends on the target's token.
+    const order = new Map(path.map((id, k) => [id, k]));
+    for (const n of all) if (!n.own && n.p >= 0) under += edge(n, "", `style="--d:${n.d}"`).replace('class="edge ', 'class="grow edge ');
+    for (const n of all) if (!n.own) under += chip(n, n.i === 0 ? "root" : "", `style="--d:${n.d}"`).replace('class="n ', 'class="grow n ');
+    for (const n of all) {
+      if (!n.kind || n.kind === "root") continue;
+      const step = n.own || n.kind === "missed" ? path.length : order.get(n.i);
+      const when = `style="--base:${deepest + 1};--i:${step}"`;
+      over += edge(n, n.kind, when).replace('class="edge ', 'class="verdict-step edge ') +
+              chip(n, n.kind, when).replace('class="n ', 'class="verdict-step n ').replace('class="note ', `${when} class="verdict-step note `);
+    }
+  }
+  return `<svg width="${Math.max(W, 420)}" height="${height}" viewBox="0 0 ${Math.max(W, 420)} ${height}">${under}${over}</svg>`;
+}
+
+function totalsHtml(run) {
+  const rs = run.rounds.map((r) => r.trace), tokens = sum(rs.map((r) => r.written)), kept = sum(rs.map((r) => r.kept));
+  const guesses = sum(rs.map((r) => r.nodes.length - 1)), none = rs.filter((r) => r.kept === 0).length;
+  const full = rs.filter((r) => r.kept > 0 && r.kept === Math.max(...r.nodes.map((n) => n.d))).length, most = Math.max(...rs.map((r) => r.written));
+  const counts = Array.from({ length: most }, (_, k) => rs.filter((r) => r.written === k + 1).length), peak = Math.max(...counts);
+  const row = (name, value, note = "") => `<dt>${name}</dt><dd>${value}${note ? `<small>${note}</small>` : ""}</dd>`;
+  return `<h3>Reply</h3><dl>${row("tokens", tokens)}${row("target passes", rs.length)}${row("tokens per pass", fmt(tokens / rs.length, 2))}</dl>` +
+    `<h3>Guesses</h3><dl>${row("made", guesses)}${row("kept", kept, guesses ? pct(kept / guesses) : "")}` +
+    `${row("unused", guesses - kept)}${row("draft passes", sum(rs.map((r) => r.draft_passes)))}</dl>` +
+    `<h3>Kept per pass</h3><dl>${row("longest run", Math.max(...rs.map((r) => r.kept)))}${row("average", fmt(kept / rs.length, 2))}` +
+    `${row("passes with none", none, pct(none / rs.length))}${row("passes with all kept", full, pct(full / rs.length))}</dl>` +
+    `<h3>Tokens written per pass</h3><div class="hist">${counts.map((c) => `<div style="height:${Math.max(c / peak * 100, 3)}%"><span>${c}</span></div>`).join("")}</div>` +
+    `<div class="hist-x">${counts.map((_, k) => `<span>${k + 1}</span>`).join("")}</div>`;
+}
+
+function select(i) {
+  const t = state.trace;
+  t.sel = Math.max(0, Math.min(i, t.run.rounds.length - 1)); t.hover = null;
+  showPass(false);
+}
+
+function stopPlay() {
+  const t = state.trace;
+  if (!t || !t.playing) return;
+  clearTimeout(t.timer); t.playing = false;
+  showPass(false);
+}
+
+function play() {
+  const t = state.trace;
+  if (t.sel >= t.run.rounds.length - 1) t.sel = 0;
+  t.playing = true; t.hover = null;
+  (function step() {
+    showPass(!reduced);
+    const tr = t.run.rounds[t.sel].trace, deepest = Math.max(...tr.nodes.map((n) => n.d), 0);
+    const wait = reduced ? 700 : (deepest + 1) * 110 + (tr.kept + 2) * 150 + 650;
+    t.timer = setTimeout(() => {
+      if (state.trace !== t || !t.playing) return;
+      if (t.sel >= t.run.rounds.length - 1) return stopPlay();
+      t.sel++; step();
+    }, wait);
+  })();
+}
+
+function hover(i) {
+  const t = state.trace;
+  if (!t || t.playing || t.hover === i) return;
+  t.hover = i; showPass(false);
+}
+
+// ---------------------------------------------------------------- settings
+const RANGES = ["depth", "k", "width", "temperature", "max_new"];
+const drafterOf = (method) => method === "plain" ? "plain" : method.split("-")[0];
+const shapeOf = (method) => method === "plain" ? "tree" : method.split("-")[1];
+
+function methodLabel() {
+  const m = state.config.methods.find((x) => x.id === state.settings.method);
+  return m ? m.label : state.settings.method;
+}
+
+function renderSettings() {
+  const s = state.settings, drafter = drafterOf(s.method), shape = state.shape;
+  for (const b of $("drafter").children) {
+    b.setAttribute("aria-pressed", b.dataset.v === drafter);
+    if (b.dataset.v === "head") b.disabled = !state.config.heads.length;
+    if (b.dataset.v === "model") b.disabled = !state.config.draft_model;
+  }
+  for (const b of $("shape").children) b.setAttribute("aria-pressed", b.dataset.v === shape);
+  $("shape-field").hidden = $("depth-field").hidden = drafter === "plain";
+  $("head-field").hidden = drafter !== "head";
+  $("k-field").hidden = $("width-field").hidden = drafter === "plain" || shape !== "tree";
+  for (const id of RANGES) { $(id).value = s[id]; $(id + "-out").textContent = id === "temperature" ? fmt(s[id], 2) : s[id]; }
+  $("seed").value = s.seed;
+  $("compare").checked = s.compare; $("compare").disabled = drafter === "plain";
+  $("tint").checked = state.tint;
+  $("summary").textContent = `${methodLabel()} · T ${fmt(s.temperature, 2)}`;
+}
+
+function setMethod(drafter, shape) {
+  state.shape = shape;
+  state.settings.method = drafter === "plain" ? "plain" : `${drafter}-${shape}`;
+  renderSettings();
+}
+
+// ---------------------------------------------------------------- chats and generation
+function newChat() {
+  state.current = { id: String(Date.now()) + Math.random(), title: "New chat", messages: [] };
+  state.chats.unshift(state.current);
+  renderThread(); renderSidebar(); $("input").focus();
+}
+
+function setRunning(on) {
+  state.running = on;
+  $("send-icon").innerHTML = on ? '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>' : '<path d="M12 19V5M6 11l6-6 6 6"/>';
+  $("send").title = on ? "Stop" : "Send"; $("send").setAttribute("aria-label", $("send").title);
+  $("send").disabled = !on && !$("input").value.trim();
+}
+
+async function send(text) {
+  if (state.running || !text.trim()) return;
+  if (!state.current) newChat();
+  closeTrace();
+  const chat = state.current, s = state.settings;
+  if (!chat.messages.length) chat.title = text.trim().split("\n")[0].slice(0, 60);
+  chat.messages.push({ role: "user", content: text.trim() });
+  const history = chat.messages.map((m) => ({ role: m.role, content: m.content }));
+  // With compare on, plain decoding runs first and the chosen method second; each gets its own card.
+  const planned = s.compare && s.method !== "plain" ? ["plain", s.method] : [s.method];
+  const label = (id) => (state.config.methods.find((x) => x.id === id) || { label: id }).label;
+  const reply = { role: "assistant", content: "", live: true,
+                  runs: planned.map((id) => ({ id, label: label(id), content: "", pieces: [], rounds: [], stats: null, state: "waiting" })) };
+  chat.messages.push(reply);
+  renderThread(); renderSidebar(); setRunning(true);
+  $("scroll").scrollTop = $("scroll").scrollHeight;
+
+  const handle = (event, data) => {
+    const run = reply.runs.find((r) => r.id === data.run);
+    if (event === "start") run.state = "live";
+    else if (event === "round") {
+      run.rounds.push({ first: run.pieces.length, count: data.pieces.length, trace: data.trace });
+      for (const p of data.pieces) { run.content += p.text; run.pieces.push(p); }
+    } else if (event === "stats") { run.stats = data; run.state = "done"; }
+    else if (event === "compare") reply.compare = data;
+    else if (event === "busy" || event === "error") reply.error = data.message;
+    updateLive(reply);
+  };
+
+  try {
+    const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history, settings: { ...s, head: $("head").value } }) });
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let cut;
+      while ((cut = buffer.indexOf("\n\n")) >= 0) {       // one server-sent event per blank line
+        const block = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+        const event = (block.match(/^event: (.*)$/m) || [])[1], data = (block.match(/^data: (.*)$/m) || [])[1];
+        if (event && data) handle(event, JSON.parse(data));
+      }
+    }
+  } catch (err) {
+    reply.error = "The server did not answer. Is it still running?";
+  }
+  reply.live = false;
+  for (const run of reply.runs) if (run.state === "live") run.state = "done";
+  // The chosen method's answer is the one a follow-up question continues from.
+  reply.content = reply.runs[reply.runs.length - 1].content || reply.runs[0].content;
+  updateLive(reply); setRunning(false);
+}
+
+// ---------------------------------------------------------------- events
+$("composer").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (state.running) return fetch("/api/stop", { method: "POST" });
+  const text = $("input").value; $("input").value = ""; autosize(); send(text);
+});
+function autosize() { const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 200) + "px"; $("send").disabled = !state.running && !t.value.trim(); }
+$("input").addEventListener("input", autosize);
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } });
+$("new-chat").addEventListener("click", () => { closeTrace(); newChat(); });
+$("examples").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || state.running) return;
+  newChat(); send(state.config.examples.groups[b.dataset.g].items[b.dataset.i].prompt);
+});
+$("history").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || state.running) return;
+  closeTrace();
+  state.current = state.chats.find((c) => c.id === b.dataset.chat); renderThread(); renderSidebar();
+});
+$("thread").addEventListener("click", (e) => {
+  const open = e.target.closest("[data-trace]"), token = e.target.closest(".tk");
+  if (open) {
+    const m = state.current.messages[open.closest(".turn").dataset.i], run = m.runs[open.dataset.trace];
+    return isTraced(run) ? closeTrace() : openTrace(m, run);
+  }
+  if (token && tracedBody(token)) { stopPlay(); return select(Number(token.dataset.r)); }
+  if (!e.target.classList.contains("copy")) return;
+  navigator.clipboard.writeText(e.target.closest(".codeblock").querySelector("code").textContent);
+  e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy"; }, 1200);
+});
+// A token of the traced reply points at its pass, and a pass in the strip at its tokens.
+function tracedBody(el) {
+  const t = state.trace, body = el.closest(".body[data-run]");
+  return t && body && state.current.messages[body.closest(".turn").dataset.i] === t.m && t.m.runs[body.dataset.run] === t.run;
+}
+$("thread").addEventListener("mouseover", (e) => { const tk = e.target.closest(".tk"); hover(tk && tracedBody(tk) ? Number(tk.dataset.r) : null); });
+$("thread").addEventListener("mouseleave", () => hover(null));
+$("strip").addEventListener("mousemove", (e) => { const g = e.target.closest(".rnd"); if (g) hover(Number(g.dataset.r)); });
+$("strip").addEventListener("mouseleave", () => hover(null));
+$("strip").addEventListener("click", (e) => { const g = e.target.closest(".rnd"); if (g) { stopPlay(); select(Number(g.dataset.r)); } });
+$("trace-prev").addEventListener("click", () => { stopPlay(); select(state.trace.sel - 1); });
+$("trace-next").addEventListener("click", () => { stopPlay(); select(state.trace.sel + 1); });
+$("trace-play").addEventListener("click", () => state.trace.playing ? stopPlay() : play());
+$("trace-close").addEventListener("click", closeTrace);
+document.addEventListener("keydown", (e) => {
+  if (!state.trace || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "ArrowLeft") { stopPlay(); select(state.trace.sel - 1); }
+  else if (e.key === "ArrowRight") { stopPlay(); select(state.trace.sel + 1); }
+  else if (e.key === " ") state.trace.playing ? stopPlay() : play();
+  else if (e.key === "Escape") closeTrace();
+  else return;
+  e.preventDefault();
+});
+new ResizeObserver(() => { if (state.trace) { renderStrip(); showPass(false); } }).observe($("trace"));
+$("hide-sidebar").addEventListener("click", () => { document.body.classList.add("no-sidebar"); $("show-sidebar").hidden = false; });
+$("show-sidebar").addEventListener("click", () => { document.body.classList.remove("no-sidebar"); $("show-sidebar").hidden = true; });
+$("toggle-settings").addEventListener("click", () => document.body.classList.toggle("no-settings"));
+$("drafter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) setMethod(b.dataset.v, state.shape); });
+$("shape").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMethod(drafterOf(state.settings.method), b.dataset.v); });
+for (const id of RANGES) $(id).addEventListener("input", () => { state.settings[id] = Number($(id).value); renderSettings(); });
+$("seed").addEventListener("change", () => { state.settings.seed = Math.trunc(Number($("seed").value) || 0); });
+function stepSeed(by) {
+  const seed = $("seed");
+  seed.value = Math.max(0, Math.trunc(Number(seed.value) || 0) + by);
+  seed.dispatchEvent(new Event("change"));
+}
+$("seed-down").addEventListener("click", () => stepSeed(-1));
+$("seed-up").addEventListener("click", () => stepSeed(1));
+$("compare").addEventListener("change", () => { state.settings.compare = $("compare").checked; });
+$("tint").addEventListener("change", () => { state.tint = $("tint").checked; renderThread(); });
+
+// ---------------------------------------------------------------- start
+async function start() {
+  if (query.get("theme")) document.documentElement.dataset.theme = query.get("theme");
+  state.config = await (await fetch("/api/config")).json();
+  const c = state.config;
+  state.settings = { ...c.defaults };
+  if (!c.heads.length) state.settings.method = c.draft_model ? "model-tree" : "plain";
+  state.shape = shapeOf(state.settings.method);
+  $("head").innerHTML = c.heads.map((h) => `<option>${esc(h)}</option>`).join("");
+  $("model").innerHTML = `${esc(c.target.split("/").pop())}<small>${esc(c.device)} · ${esc(c.dtype)}</small>`;
+  $("foot").textContent = "Runs on this machine. Whatever the method, the text is the target model's own.";
+  if (window.innerWidth < 760) { document.body.classList.add("no-sidebar"); $("show-sidebar").hidden = false; }
+
+  if (query.get("demo")) {                               // a recorded conversation, for looking at the page
+    const fx = await (await fetch("/api/fixture")).json();
+    Object.assign(state.settings, fx.settings);
+    state.shape = shapeOf(state.settings.method);
+    state.tint = query.get("tint") === "1";
+    state.current = { id: "demo", title: fx.title, messages: fx.messages };
+    state.chats = [state.current, ...(fx.other_titles || []).map((t, i) => ({ id: "o" + i, title: t, messages: [{ role: "user", content: t }] }))];
+    if (query.get("panel") === "1") document.body.classList.remove("no-settings");
+  }
+  renderSettings(); renderSidebar(); renderThread();
+  if (query.get("demo") && query.get("top") !== "1") $("scroll").scrollTop = $("scroll").scrollHeight;
+  if (query.get("demo") && query.get("trace") === "1") {     // the recording's trace, at a given pass
+    const m = state.current.messages[state.current.messages.length - 1], run = m.runs[m.runs.length - 1];
+    openTrace(m, run);
+    const want = query.get("pass"), passes = run.rounds.map((r) => r.trace);
+    // "miss": the pass where the draft got furthest before a wrong guess.
+    const miss = passes.reduce((best, r, i) => r.missed && r.kept > (best < 0 ? 0 : passes[best].kept) ? i : best, -1);
+    if (want) select(want === "miss" ? Math.max(miss, 0) : Number(want) - 1);
+    if (query.get("play") === "1") play();
+  }
+}
+start();
+</script>
+</body>
+</html>

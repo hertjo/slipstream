@@ -76,7 +76,7 @@ class TreeBuilder:
         # Leaves at the last level were never fed, so they own no row.
         for node in self.frontier:
             self.row.pop(node, None)
-        return Tree(torch.tensor(self.tokens, device=self.dev), self.parents), q_all
+        return Tree(torch.tensor(self.tokens, device=self.dev), self.parents, self.score), q_all
 
 
 class DraftModel:

@@ -15,6 +15,7 @@ import torch
 class Tree:
     tokens: torch.Tensor                     # [N]
     parents: list[int]                       # parents[0] == -1; parents[i] < i
+    score: list[float] | None = None         # log-probability of each node's path under the draft that grew it
     children: list[list[int]] = field(init=False)
     depth: torch.Tensor = field(init=False)  # [N], root at 0
     mask: torch.Tensor = field(init=False)   # [N, N] bool, mask[i, j]: j is i or an ancestor of i
