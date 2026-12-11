@@ -17,6 +17,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs
 
 import torch
 
@@ -27,7 +28,9 @@ from slipstream.model import Qwen3
 
 os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
+VENDOR = HERE / "vendor"                           # third-party files the page loads (the math renderer)
+VENDOR_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2"}
 METHODS = ["plain", "head-chain", "head-tree", "model-chain", "model-tree"]
 LABELS = {"plain": "plain", "head-chain": "draft head, chain", "head-tree": "draft head, tree",
           "model-chain": "draft model, chain", "model-tree": "draft model, tree"}
@@ -207,21 +210,34 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_file(self, name: str, kind: str) -> None:
+    def send_file(self, name: str, kind: str, cache: str = "no-store") -> None:
         body = (HERE / name).read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.end_headers()
         self.wfile.write(body)
 
+    def send_vendored(self, path: str) -> None:
+        """A file under demo/vendor/, and nothing else: known types only, and no path that leaves the folder."""
+        file = (HERE / path.lstrip("/")).resolve()
+        if VENDOR not in file.parents or not file.is_file() or file.suffix not in VENDOR_TYPES:
+            return self.send_json({"error": "not found"}, 404)
+        # Vendored files change only with a new copy of the library, so the browser may keep them for a day.
+        self.send_file(str(file.relative_to(HERE)), VENDOR_TYPES[file.suffix], "public, max-age=86400")
+
     def do_GET(self):
-        path = self.path.split("?")[0]
+        path, _, query = self.path.partition("?")
         if path == "/":
             self.send_file("index.html", "text/html; charset=utf-8")
+        elif path.startswith("/vendor/"):
+            self.send_vendored(path)
         elif path == "/api/fixture":
-            self.send_file("fixture.json", "application/json")
+            # ?name=math picks fixture-math.json; the name is letters only, so it cannot point anywhere else.
+            name = parse_qs(query).get("name", [""])[0]
+            file = f"fixture-{name}.json" if name.isalpha() and (HERE / f"fixture-{name}.json").is_file() else "fixture.json"
+            self.send_file(file, "application/json")
         elif path == "/api/config":
             e = self.engine
             if e is None:                          # --no-model: the page shows the recorded conversation

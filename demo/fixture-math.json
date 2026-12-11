@@ -1,0 +1,860 @@
+{
+ "note": "Written by hand to exercise the renderer; not a model's output.",
+ "model": {
+  "target": "Qwen/Qwen3-0.6B",
+  "device": "mps",
+  "dtype": "float32",
+  "heads": [
+   "head-0.6b-chat-20k",
+   "head-0.6b-chat"
+  ],
+  "draft_model": null
+ },
+ "title": "Geometric series",
+ "settings": {
+  "method": "head-tree",
+  "temperature": 0.0,
+  "max_new": 192,
+  "depth": 5,
+  "k": 4,
+  "width": 8,
+  "seed": 0,
+  "compare": true,
+  "head": "head-0.6b-chat-20k"
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Why does the geometric series converge, and what is the Basel sum?"
+  },
+  {
+   "role": "assistant",
+   "content": "For $ |x| < 1 $ the partial sums of the geometric series have a closed form. Multiply $ S_n = 1 + x + \\dots + x^n $ by $ 1 - x $ and everything but the two ends cancels:\n\n$$\nS_n = \\sum_{k=0}^{n} x^k = \\frac{1 - x^{n+1}}{1 - x}\n$$\n\nSince $x^{n+1} \\to 0$, the limit is \\( \\frac{1}{1-x} \\). At $x = \\tfrac12$ that is 2.\n\n---\n\n### The Basel sum\n\nEuler's value for the sum of the inverse squares:\n\n\\[ \\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6} \\approx 1.645 \\]\n\n| partial sum | value |\n|---|---|\n| $ n = 10 $ | 1.5498 |\n| $ n = 100 $ | 1.6350 |\n\nThe sum converges slowly: after $n$ terms the error is about $ 1/n $.\n\nA calculator that does this costs $100 new and $60 used. A formula with a missing brace, $ \\frac{1}{ $, is shown as it was written.",
+   "runs": [
+    {
+     "id": "head-tree",
+     "label": "draft head, tree",
+     "content": "For $ |x| < 1 $ the partial sums of the geometric series have a closed form. Multiply $ S_n = 1 + x + \\dots + x^n $ by $ 1 - x $ and everything but the two ends cancels:\n\n$$\nS_n = \\sum_{k=0}^{n} x^k = \\frac{1 - x^{n+1}}{1 - x}\n$$\n\nSince $x^{n+1} \\to 0$, the limit is \\( \\frac{1}{1-x} \\). At $x = \\tfrac12$ that is 2.\n\n---\n\n### The Basel sum\n\nEuler's value for the sum of the inverse squares:\n\n\\[ \\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6} \\approx 1.645 \\]\n\n| partial sum | value |\n|---|---|\n| $ n = 10 $ | 1.5498 |\n| $ n = 100 $ | 1.6350 |\n\nThe sum converges slowly: after $n$ terms the error is about $ 1/n $.\n\nA calculator that does this costs $100 new and $60 used. A formula with a missing brace, $ \\frac{1}{ $, is shown as it was written.",
+     "pieces": [
+      {
+       "text": "For",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " |x|",
+       "drafted": false
+      },
+      {
+       "text": " <",
+       "drafted": false
+      },
+      {
+       "text": " 1",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " the",
+       "drafted": true
+      },
+      {
+       "text": " partial",
+       "drafted": true
+      },
+      {
+       "text": " sums",
+       "drafted": true
+      },
+      {
+       "text": " of",
+       "drafted": false
+      },
+      {
+       "text": " the",
+       "drafted": true
+      },
+      {
+       "text": " geometric",
+       "drafted": false
+      },
+      {
+       "text": " series",
+       "drafted": true
+      },
+      {
+       "text": " have",
+       "drafted": true
+      },
+      {
+       "text": " a",
+       "drafted": true
+      },
+      {
+       "text": " closed",
+       "drafted": true
+      },
+      {
+       "text": " form.",
+       "drafted": true
+      },
+      {
+       "text": " Multiply",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " S_n",
+       "drafted": true
+      },
+      {
+       "text": " =",
+       "drafted": false
+      },
+      {
+       "text": " 1",
+       "drafted": false
+      },
+      {
+       "text": " +",
+       "drafted": true
+      },
+      {
+       "text": " x",
+       "drafted": true
+      },
+      {
+       "text": " +",
+       "drafted": true
+      },
+      {
+       "text": " \\dots",
+       "drafted": false
+      },
+      {
+       "text": " +",
+       "drafted": true
+      },
+      {
+       "text": " x^n",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": false
+      },
+      {
+       "text": " by",
+       "drafted": false
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " 1",
+       "drafted": true
+      },
+      {
+       "text": " -",
+       "drafted": true
+      },
+      {
+       "text": " x",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " and",
+       "drafted": false
+      },
+      {
+       "text": " everything",
+       "drafted": true
+      },
+      {
+       "text": " but",
+       "drafted": false
+      },
+      {
+       "text": " the",
+       "drafted": true
+      },
+      {
+       "text": " two",
+       "drafted": true
+      },
+      {
+       "text": " ends",
+       "drafted": true
+      },
+      {
+       "text": " cancels:",
+       "drafted": true
+      },
+      {
+       "text": "\n\n$$",
+       "drafted": true
+      },
+      {
+       "text": "\nS_n",
+       "drafted": true
+      },
+      {
+       "text": " =",
+       "drafted": true
+      },
+      {
+       "text": " \\sum_{k=0}^{n}",
+       "drafted": true
+      },
+      {
+       "text": " x^k",
+       "drafted": false
+      },
+      {
+       "text": " =",
+       "drafted": false
+      },
+      {
+       "text": " \\frac{1",
+       "drafted": true
+      },
+      {
+       "text": " -",
+       "drafted": true
+      },
+      {
+       "text": " x^{n+1}}{1",
+       "drafted": true
+      },
+      {
+       "text": " -",
+       "drafted": false
+      },
+      {
+       "text": " x}",
+       "drafted": true
+      },
+      {
+       "text": "\n$$",
+       "drafted": true
+      },
+      {
+       "text": "\n\nSince",
+       "drafted": false
+      },
+      {
+       "text": " $x^{n+1}",
+       "drafted": false
+      },
+      {
+       "text": " \\to",
+       "drafted": true
+      },
+      {
+       "text": " 0$,",
+       "drafted": true
+      },
+      {
+       "text": " the",
+       "drafted": true
+      },
+      {
+       "text": " limit",
+       "drafted": true
+      },
+      {
+       "text": " is",
+       "drafted": true
+      },
+      {
+       "text": " \\(",
+       "drafted": false
+      },
+      {
+       "text": " \\frac{1}{1-x}",
+       "drafted": true
+      },
+      {
+       "text": " \\).",
+       "drafted": false
+      },
+      {
+       "text": " At",
+       "drafted": true
+      },
+      {
+       "text": " $x",
+       "drafted": true
+      },
+      {
+       "text": " =",
+       "drafted": true
+      },
+      {
+       "text": " \\tfrac12$",
+       "drafted": true
+      },
+      {
+       "text": " that",
+       "drafted": true
+      },
+      {
+       "text": " is",
+       "drafted": true
+      },
+      {
+       "text": " 2.",
+       "drafted": true
+      },
+      {
+       "text": "\n\n---",
+       "drafted": true
+      },
+      {
+       "text": "\n\n###",
+       "drafted": false
+      },
+      {
+       "text": " The",
+       "drafted": false
+      },
+      {
+       "text": " Basel",
+       "drafted": true
+      },
+      {
+       "text": " sum",
+       "drafted": true
+      },
+      {
+       "text": "\n\nEuler's",
+       "drafted": true
+      },
+      {
+       "text": " value",
+       "drafted": false
+      },
+      {
+       "text": " for",
+       "drafted": true
+      },
+      {
+       "text": " the",
+       "drafted": true
+      },
+      {
+       "text": " sum",
+       "drafted": false
+      },
+      {
+       "text": " of",
+       "drafted": false
+      },
+      {
+       "text": " the",
+       "drafted": true
+      },
+      {
+       "text": " inverse",
+       "drafted": true
+      },
+      {
+       "text": " squares:",
+       "drafted": true
+      },
+      {
+       "text": "\n\n\\[",
+       "drafted": true
+      },
+      {
+       "text": " \\sum_{n=1}^{\\infty}",
+       "drafted": true
+      },
+      {
+       "text": " \\frac{1}{n^2}",
+       "drafted": false
+      },
+      {
+       "text": " =",
+       "drafted": true
+      },
+      {
+       "text": " \\frac{\\pi^2}{6}",
+       "drafted": false
+      },
+      {
+       "text": " \\approx",
+       "drafted": true
+      },
+      {
+       "text": " 1.645",
+       "drafted": true
+      },
+      {
+       "text": " \\]",
+       "drafted": true
+      },
+      {
+       "text": "\n\n|",
+       "drafted": true
+      },
+      {
+       "text": " partial",
+       "drafted": true
+      },
+      {
+       "text": " sum",
+       "drafted": true
+      },
+      {
+       "text": " |",
+       "drafted": true
+      },
+      {
+       "text": " value",
+       "drafted": true
+      },
+      {
+       "text": " |",
+       "drafted": false
+      },
+      {
+       "text": "\n|---|---|",
+       "drafted": false
+      },
+      {
+       "text": "\n|",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " n",
+       "drafted": true
+      },
+      {
+       "text": " =",
+       "drafted": false
+      },
+      {
+       "text": " 10",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " |",
+       "drafted": false
+      },
+      {
+       "text": " 1.5498",
+       "drafted": false
+      },
+      {
+       "text": " |",
+       "drafted": true
+      },
+      {
+       "text": "\n|",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " n",
+       "drafted": true
+      },
+      {
+       "text": " =",
+       "drafted": true
+      },
+      {
+       "text": " 100",
+       "drafted": false
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " |",
+       "drafted": false
+      },
+      {
+       "text": " 1.6350",
+       "drafted": true
+      },
+      {
+       "text": " |",
+       "drafted": true
+      },
+      {
+       "text": "\n\nThe",
+       "drafted": true
+      },
+      {
+       "text": " sum",
+       "drafted": true
+      },
+      {
+       "text": " converges",
+       "drafted": true
+      },
+      {
+       "text": " slowly:",
+       "drafted": true
+      },
+      {
+       "text": " after",
+       "drafted": true
+      },
+      {
+       "text": " $n$",
+       "drafted": true
+      },
+      {
+       "text": " terms",
+       "drafted": false
+      },
+      {
+       "text": " the",
+       "drafted": false
+      },
+      {
+       "text": " error",
+       "drafted": true
+      },
+      {
+       "text": " is",
+       "drafted": true
+      },
+      {
+       "text": " about",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": false
+      },
+      {
+       "text": " 1/n",
+       "drafted": true
+      },
+      {
+       "text": " $.",
+       "drafted": true
+      },
+      {
+       "text": "\n\nA",
+       "drafted": false
+      },
+      {
+       "text": " calculator",
+       "drafted": false
+      },
+      {
+       "text": " that",
+       "drafted": true
+      },
+      {
+       "text": " does",
+       "drafted": true
+      },
+      {
+       "text": " this",
+       "drafted": true
+      },
+      {
+       "text": " costs",
+       "drafted": true
+      },
+      {
+       "text": " $100",
+       "drafted": true
+      },
+      {
+       "text": " new",
+       "drafted": false
+      },
+      {
+       "text": " and",
+       "drafted": true
+      },
+      {
+       "text": " $60",
+       "drafted": false
+      },
+      {
+       "text": " used.",
+       "drafted": true
+      },
+      {
+       "text": " A",
+       "drafted": true
+      },
+      {
+       "text": " formula",
+       "drafted": true
+      },
+      {
+       "text": " with",
+       "drafted": true
+      },
+      {
+       "text": " a",
+       "drafted": true
+      },
+      {
+       "text": " missing",
+       "drafted": true
+      },
+      {
+       "text": " brace,",
+       "drafted": true
+      },
+      {
+       "text": " $",
+       "drafted": true
+      },
+      {
+       "text": " \\frac{1}{",
+       "drafted": false
+      },
+      {
+       "text": " $,",
+       "drafted": false
+      },
+      {
+       "text": " is",
+       "drafted": true
+      },
+      {
+       "text": " shown",
+       "drafted": true
+      },
+      {
+       "text": " as",
+       "drafted": true
+      },
+      {
+       "text": " it",
+       "drafted": false
+      },
+      {
+       "text": " was",
+       "drafted": true
+      },
+      {
+       "text": " written.",
+       "drafted": false
+      }
+     ],
+     "rounds": [
+      {
+       "first": 0,
+       "count": 3
+      },
+      {
+       "first": 3,
+       "count": 1
+      },
+      {
+       "first": 4,
+       "count": 6
+      },
+      {
+       "first": 10,
+       "count": 2
+      },
+      {
+       "first": 12,
+       "count": 9
+      },
+      {
+       "first": 21,
+       "count": 1
+      },
+      {
+       "first": 22,
+       "count": 4
+      },
+      {
+       "first": 26,
+       "count": 3
+      },
+      {
+       "first": 29,
+       "count": 1
+      },
+      {
+       "first": 30,
+       "count": 6
+      },
+      {
+       "first": 36,
+       "count": 2
+      },
+      {
+       "first": 38,
+       "count": 9
+      },
+      {
+       "first": 47,
+       "count": 1
+      },
+      {
+       "first": 48,
+       "count": 4
+      },
+      {
+       "first": 52,
+       "count": 3
+      },
+      {
+       "first": 55,
+       "count": 1
+      },
+      {
+       "first": 56,
+       "count": 6
+      },
+      {
+       "first": 62,
+       "count": 2
+      },
+      {
+       "first": 64,
+       "count": 9
+      },
+      {
+       "first": 73,
+       "count": 1
+      },
+      {
+       "first": 74,
+       "count": 4
+      },
+      {
+       "first": 78,
+       "count": 3
+      },
+      {
+       "first": 81,
+       "count": 1
+      },
+      {
+       "first": 82,
+       "count": 6
+      },
+      {
+       "first": 88,
+       "count": 2
+      },
+      {
+       "first": 90,
+       "count": 9
+      },
+      {
+       "first": 99,
+       "count": 1
+      },
+      {
+       "first": 100,
+       "count": 4
+      },
+      {
+       "first": 104,
+       "count": 3
+      },
+      {
+       "first": 107,
+       "count": 1
+      },
+      {
+       "first": 108,
+       "count": 6
+      },
+      {
+       "first": 114,
+       "count": 2
+      },
+      {
+       "first": 116,
+       "count": 9
+      },
+      {
+       "first": 125,
+       "count": 1
+      },
+      {
+       "first": 126,
+       "count": 4
+      },
+      {
+       "first": 130,
+       "count": 3
+      },
+      {
+       "first": 133,
+       "count": 1
+      },
+      {
+       "first": 134,
+       "count": 6
+      },
+      {
+       "first": 140,
+       "count": 2
+      },
+      {
+       "first": 142,
+       "count": 9
+      },
+      {
+       "first": 151,
+       "count": 1
+      },
+      {
+       "first": 152,
+       "count": 4
+      },
+      {
+       "first": 156,
+       "count": 2
+      }
+     ],
+     "state": "done",
+     "stats": {
+      "tokens": 158,
+      "passes": 43,
+      "tau": 3.6744186046511627,
+      "seconds": null,
+      "tokens_per_s": null,
+      "stopped": false
+     }
+    }
+   ]
+  }
+ ],
+ "other_titles": []
+}

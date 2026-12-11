@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slipstream</title>
+<link rel="stylesheet" href="/vendor/temml/Temml-Local.css">
 <style>
 :root {
   --bg: #ffffff; --side: #f9f9f9; --panel: #ffffff; --text: #0d0d0d; --muted: #6b6b6b; --faint: #8f8f8f;
@@ -81,6 +82,16 @@ body.no-sidebar .sidebar { margin-left: -260px; }
 .body > :first-child { margin-top: 0; } .body > :last-child { margin-bottom: 0; }
 .body p { margin: 0 0 14px; } .body ul, .body ol { margin: 0 0 14px; padding-left: 26px; } .body li { margin: 4px 0; }
 .body h3 { font-size: 17px; margin: 22px 0 8px; } .body h4 { font-size: 16px; margin: 18px 0 6px; }
+.body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+.body table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 14px; font-size: 15px; }
+.body th, .body td { border-bottom: 1px solid var(--line); padding: 7px 14px 7px 0; text-align: left; vertical-align: top; }
+.body th { font-weight: 600; color: var(--muted); font-size: 13px; }
+/* Math is MathML in the text colour. A displayed formula is centred and scrolls sideways if it is too wide. */
+.math math { font-size: 1.1em; }
+.math.display { margin: 18px 0; padding: 2px 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+.math.display math { font-size: 1.18em; }
+.math.display.tk { border-radius: 6px; }
+.math.raw code { white-space: nowrap; }
 .body code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code); padding: 2px 5px;
   border-radius: 5px; }
 .codeblock { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code); }
@@ -352,21 +363,65 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0 20px; }
   <p class="hint">Marks the tokens the draft wrote and the target kept.</p>
 </aside>
 
+<script src="/vendor/temml/temml.min.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const state = { config: null, settings: {}, chats: [], current: null, running: false, tint: false };
 
-// ---------------------------------------------------------------- markdown, escaped first
+// ---------------------------------------------------------------- markdown and math, escaped first
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// A formula is typeset once and kept: a streaming reply is redrawn many times a second.
+const typeset = new Map();
+
+function mathHtml(tex, display, source) {
+  // MathML from Temml. A formula Temml cannot parse (or a page without Temml) shows its source instead.
+  // data-src is the formula exactly as the reply wrote it, which is how it is matched back to its tokens.
+  const key = (display ? "d" : "i") + tex;
+  if (!typeset.has(key)) {
+    let html = null;
+    try { if (window.temml) html = temml.renderToString(tex.trim(), { displayMode: display, throwOnError: true }); }
+    catch { html = null; }
+    typeset.set(key, html);
+  }
+  const html = typeset.get(key), tag = display ? "div" : "span";
+  return `<${tag} class="math${display ? " display" : ""}${html ? "" : " raw"}" data-src="${esc(source)}">` +
+         `${html || `<code>${esc(source)}</code>`}</${tag}>`;
+}
+
+// "$x$" and "$ 1 - x $" are math; "$100 and $200" is money. A dollar pair counts as math when what it holds has
+// a TeX character in it, is one short symbol such as dx or f(x), or has a letter but no word ("1 - x", not "5 per").
+const looksLikeMath = (s) => /[\\^_{}=<>+]/.test(s)
+  || (/^[A-Za-z0-9()\[\],.'!*\/|-]{1,12}$/.test(s.trim()) && /[A-Za-z]/.test(s))
+  || (/[A-Za-z]/.test(s) && !/[A-Za-z]{2}/.test(s));
+// Inline code first, so nothing inside it is read as math. Then \( ... \), then $ ... $: the opening dollar is not
+// an amount followed by a word ("$100 and"), the closing one is not followed by a digit, and neither is escaped.
+const INLINE = /(`[^`\n]+`)|(?<!\\)\\\((.+?)\\\)|(?<![\\$])\$(?!\$)(?!\d[\d.,]*\s+[A-Za-z]{2})([^$\n]+?)(?<!\\)\$(?![\d$])/g;
+// Display math: $$ ... $$ and \[ ... \], also over several lines, but never across a blank line.
+const DISPLAY = /(`[^`\n]+`)|\$\$((?:(?!\n[ \t]*\n)[^])+?)\$\$|\\\[((?:(?!\n[ \t]*\n)[^])+?)\\\]/g;
+
 function inline(s) {
-  const codes = [];
-  s = esc(s).replace(/`([^`\n]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
-  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  const held = [];                                        // finished html, out of the way of the escaping below
+  const hold = (html) => `\u0000${held.push(html) - 1}\u0000`;
+  s = s.replace(INLINE, (all, code, paren, dollar) => {
+    if (code) return hold(`<code>${esc(code.slice(1, -1))}</code>`);
+    if (paren != null) return hold(mathHtml(paren, false, all));
+    return looksLikeMath(dollar) ? hold(mathHtml(dollar, false, all)) : all;
+  });
+  s = esc(s).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\[([^\]\n]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+  s = s.replace(/\\\$/g, "$$");                            // an escaped dollar is a dollar
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => held[i]);
+}
+
+function tableHtml(rows) {
+  // A pipe table is a header row, a row of dashes, then the body. Anything else is ordinary text.
+  const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  if (rows.length < 2 || !/^[\s:|-]+$/.test(rows[1]) || !rows[1].includes("-")) return `<p>${rows.map(inline).join("<br>")}</p>`;
+  const line = (row, tag) => `<tr>${cells(row).map((c) => `<${tag}>${inline(c)}</${tag}>`).join("")}</tr>`;
+  return `<table><thead>${line(rows[0], "th")}</thead><tbody>${rows.slice(2).map((r) => line(r, "td")).join("")}</tbody></table>`;
 }
 
 function markdown(text) {
@@ -382,23 +437,34 @@ function markdown(text) {
                `<button class="copy" type="button">Copy</button></header><pre><code>${esc(code)}</code></pre></div>`);
       return;
     }
-    let list = null, para = [];
+    // Display math comes out first and leaves a marker line behind. A formula whose closing delimiter has not
+    // streamed in yet does not match and stays plain text until it does.
+    const formulas = [];
+    part = part.replace(DISPLAY, (all, code, dollars, bracket) =>
+      code ? all : `\n\u0001${formulas.push(mathHtml(dollars ?? bracket, true, all)) - 1}\u0001\n`);
+    let list = null, para = [], table = [];
     const flushPara = () => { if (para.length) out.push(`<p>${para.map(inline).join("<br>")}</p>`); para = []; };
     const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map((x) => `<li>${inline(x)}</li>`).join("")}</${list.tag}>`); list = null; };
+    const flushTable = () => { if (table.length) out.push(tableHtml(table)); table = []; };
+    const flush = () => { flushPara(); flushList(); flushTable(); };
     for (const line of part.split("\n")) {
       const head = line.match(/^(#{1,4})\s+(.*)$/), ul = line.match(/^\s*[-*]\s+(.*)$/), ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
-      if (head) { flushPara(); flushList(); out.push(`<${head[1].length <= 2 ? "h3" : "h4"}>${inline(head[2])}</${head[1].length <= 2 ? "h3" : "h4"}>`); }
+      const formula = line.match(/^\u0001(\d+)\u0001$/);
+      if (formula) { flush(); out.push(formulas[formula[1]]); }
+      else if (/^\s*([-*_])\1{2,}\s*$/.test(line)) { flush(); out.push("<hr>"); }
+      else if (/^\s*\|.*\|\s*$/.test(line)) { flushPara(); flushList(); table.push(line); }
+      else if (head) { flush(); out.push(`<${head[1].length <= 2 ? "h3" : "h4"}>${inline(head[2])}</${head[1].length <= 2 ? "h3" : "h4"}>`); }
       else if (ul || ol) {
-        flushPara();
+        flushPara(); flushTable();
         const tag = ul ? "ul" : "ol";
         if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
         list.items.push((ul || ol)[1]);
       }
-      else if (!line.trim()) { flushPara(); flushList(); }
+      else if (!line.trim()) flush();
       else if (list && /^\s{2,}\S/.test(line)) list.items[list.items.length - 1] += " " + line.trim();
-      else { flushList(); para.push(line); }
+      else { flushList(); flushTable(); para.push(line); }
     }
-    flushPara(); flushList();
+    flush();
   });
   return out.join("");
 }
@@ -472,12 +538,28 @@ function annotate(body, run) {
   let at = 0;
   run.pieces.forEach((p) => { at += p.text.length; ends.push(at); });
   run.rounds.forEach((r, ri) => { for (let j = 0; j < r.count; j++) passOf[r.first + j] = ri; });
-  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => n.parentElement.closest(".codeblock header") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-  const texts = [];
-  while (walker.nextNode()) texts.push(walker.currentNode);
+  const pieceAt = (offset, from) => { while (from < ends.length - 1 && ends[from] <= offset) from++; return from; };
+  // In document order: the text nodes, and each formula as one item (its MathML is not the reply's characters).
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: (n) => {
+    if (n.nodeType === Node.ELEMENT_NODE) return n.classList.contains("math") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    return n.parentElement.closest(".math, .codeblock header") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+  } });
+  const items = [];
+  while (walker.nextNode()) items.push(walker.currentNode);
   let cursor = 0, piece = 0;
-  for (const node of texts) {
+  for (const node of items) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      // A formula is one unit. It belongs to the pass that wrote its first token, and it is tinted only when
+      // every token in it was a kept guess: half a formula cannot be tinted.
+      const src = node.dataset.src, found = source.indexOf(src, cursor);
+      if (found < 0) continue;
+      const first = pieceAt(found, piece), last = pieceAt(found + src.length - 1, first);
+      node.classList.add("tk");
+      node.dataset.r = passOf[first];
+      if (state.tint && run.pieces.slice(first, last + 1).every((p) => p.drafted)) node.classList.add("kept");
+      cursor = found + src.length; piece = last;
+      continue;
+    }
     const text = node.nodeValue, parts = document.createDocumentFragment();
     let from = 0, current = null;
     const flush = (to) => {
@@ -495,7 +577,7 @@ function annotate(body, run) {
       const found = source.indexOf(text[i], cursor);
       if (found < 0 || found - cursor > 40) continue;          // not from the reply (or lost track): leave it be
       cursor = found + 1;
-      while (piece < ends.length - 1 && ends[piece] <= found) piece++;
+      piece = pieceAt(found, piece);
       if (piece !== current) { flush(i); current = piece; }
     }
     flush(text.length);
@@ -958,7 +1040,7 @@ async function start() {
   if (window.innerWidth < 760) { document.body.classList.add("no-sidebar"); $("show-sidebar").hidden = false; }
 
   if (query.get("demo")) {                               // a recorded conversation, for looking at the page
-    const fx = await (await fetch("/api/fixture")).json();
+    const fx = await (await fetch("/api/fixture" + (query.get("fixture") ? "?name=" + encodeURIComponent(query.get("fixture")) : ""))).json();
     Object.assign(state.settings, fx.settings);
     state.shape = shapeOf(state.settings.method);
     state.tint = query.get("tint") === "1";
