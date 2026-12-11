@@ -178,5 +178,5 @@ The checks behind this are in [preflight.md](preflight.md), with the run order a
 - **E4:** the headline stream is chat → German → chat with 3 seeds; the second is chat → code → medical → chat
   with 1 seed. Policies: frozen, recent, replay (λ = 0.3). The online-distilled draft model baseline runs only
   if the hours allow, and the write-up says so if it did not.
-- **Open before training starts:** a depth-5 update with the 8B target does not fit on the card beyond 320
-  tokens, and the total-variation loss does not fit at all. The pre-flight lists the ways out.
+- **Training recipe:** each unroll step's loss is a mean over 128 uniformly drawn positions (unbiased), and
+  sequences are cut to 512 tokens, so that a depth-5 update fits next to the 8B target on the card.

@@ -3,10 +3,8 @@
 What was checked before any long run, with the evidence for each item. Everything ran on one spot L4
 (`g2-standard-8`, 24 GB) on 2026-12-10. Result files are in `docs/results/preflight/`.
 
-**Verdict.** Decoding, benchmarking, data generation, resuming and the budget guard are ready. Head training is
-not ready as planned: with the 8B target on a 24 GB card, a depth-5 unroll fits only up to 320 tokens and the
-total-variation loss does not fit at all. See [Open problem](#open-problem-head-training-memory) before
-starting step 2 of the run order.
+**Verdict.** Ready. Head training did not fit next to the 8B target at first; two changes fixed that, see
+[Head training memory](#head-training-memory).
 
 ## Checklist
 
@@ -23,7 +21,7 @@ starting step 2 of the run order.
 | 8B loads and decodes | Untied output layer handled; 15.3 GB loaded, 17.5 GB peak with head and trees | `preflight/memory-8b*.json` |
 | 8B data generation | 767 tokens/s through vLLM | `preflight/datagen-8b.meta.json` |
 | Resume after preemption | Training resumed at update 51 of 185; data and finished benchmark cells were reused | `scripts/rehearse.sh`: REHEARSAL PASSED |
-| Head training fits | **No**, see below | `preflight/memory-8b-depth5-*.json` |
+| Head training fits | Depth 5 at 640 tokens peaks at 19.8 of 22.0 GB, KL and TV alike | `preflight/memory-8b-fixed-*.json` |
 
 ## Plain decoding next to known engines
 
@@ -78,35 +76,32 @@ datasheet and should be confirmed before it goes in the paper.
 | Ridge N* = φ/β | about 403 | about 295 |
 | Measured plain decoding | 15.3 tokens/s (77% of the cap) | not available |
 
-## Open problem: head training memory
-
-Measured peak memory of one training update with the 8B target (22.0 GB usable):
-
-| Unroll depth | Loss | 320 tokens | 384 | 448 | 512 |
-|---|---|---|---|---|---|
-| 1 | KL | | | 20.5 GB, 0.40 s | |
-| 3 | KL | | 20.5 GB | | 21.3 GB |
-| 5 | KL | 20.9 GB, 0.69 s | does not fit | does not fit | does not fit |
-| 5 | TV | does not fit | does not fit | does not fit | does not fit |
+## Head training memory
 
 The target takes 15.3 GB. The head's fp32 weights, gradients and two Adam moments take another 4.4 GB, which
-leaves about 2 GB for activations, most of them vocabulary-sized. Half of the training sequences are longer
-than 320 tokens (median 334, 8% above 448). A leaner form of the divergence is already in (same value and
-gradient) and gained 0.1 GB.
+left about 2 GB for activations, most of them vocabulary-sized. As first written, a depth-5 update fitted only
+up to 320 tokens (half of the training sequences are longer) and the total-variation loss not at all
+(`preflight/memory-8b-depth5-*.json`).
 
-Ways out, none of them done:
+Two changes, then measured again on the L4 (22.0 GB usable):
 
-1. Keep the target's embedding table on the CPU during training (a lookup, 1.2 GB freed). Changes nothing in
-   the method.
-2. Compute the loss on a random subset of positions per sequence. Cuts the vocabulary-sized activations in
-   proportion. A small change to the training recipe, to be stated.
-3. Train the main head at depth 3 and 448 tokens, which fits today. Changes ablation (a) to depth 3 against 1.
-4. Keep depth 5 and cut sequences to 320 tokens. Fits with 1.1 GB to spare; truncates 55% of the sequences.
+1. The loss of each unroll step is a mean over 128 anchors drawn uniformly without replacement, a fresh draw
+   per step (`--positions`, 0 for all). The mean over a uniform subset is an unbiased estimate of the mean over
+   all anchors, so the expected gradient is the same; `tests/test_subset_loss.py` checks that a subset that is
+   everything changes nothing and that the mean of 60 draws matches the full loss. 128 because a 512-token
+   sequence has about 450 anchors: the vocabulary-sized tensors shrink to under a third, and each update still
+   averages 16 sequences x 5 steps x 128 positions. The training curves (top-1 agreement on 32 held-out
+   sequences) use 128 fixed anchors per step as well.
+2. The target's embedding table is only looked up, so it sits on the CPU while a head trains (1.2 GB).
 
-Options 1 and 2 together should make depth 5 at 448 tokens and the TV fine-tune fit; that needs one more
-10-minute measurement (`scripts/timing_8b.sh`) to confirm. Until one is chosen, `scripts/experiments.sh`
-defaults to option 4 for KL, and its TV step would skip every sequence. Training now skips and counts a
-sequence that runs out of memory instead of crashing, so the count is visible in `train.json`.
+| Unroll depth | Loss | 448 tokens | 512 | 640 |
+|---|---|---|---|---|
+| 1 | KL | 19.3 GB, 0.38 s | 19.3 GB, 0.40 s | 19.3 GB, 0.48 s |
+| 5 | KL | 19.3 GB, 0.80 s | 19.4 GB, 0.82 s | 19.8 GB, 0.98 s |
+| 5 | TV | 19.4 GB, 0.80 s | 19.6 GB, 0.82 s | 19.9 GB, 0.99 s |
+
+Training runs at 512 tokens (5% of the sequences are longer and get cut). A sequence that still runs out of
+memory is skipped and counted in `train.json` instead of ending the run.
 
 ## Frozen run order
 
@@ -116,16 +111,16 @@ per hour (on demand, an upper bound for spot).
 | # | Step | Hours | Dollars |
 |---|---|---|---|
 | 1 | Data: 20k chat prompts answered by the 8B target, vLLM at 767 tokens/s | 1.7 | 2 |
-| 2 | Main head, unroll depth 5, 20k sequences at 0.69 s plus curves | 4.2 | 4 |
+| 2 | Main head, unroll depth 5, 20k sequences at 0.82 s plus curves | 5.0 | 5 |
 | 3 | Ablation (a): head with depth 1 | 2.4 | 2 |
-| 4 | Ablation (b): TV fine-tune and KL for the same number of updates (a quarter epoch each) | 2.1 | 2 |
+| 4 | Ablation (b): TV fine-tune and KL for the same number of updates (a quarter epoch each) | 2.5 | 2 |
 | 5 | E1: plain, draft model and head, chain and tree; MT-Bench, code, math, medical; greedy and sampled; 40 prompts | 5.7 | 5 |
 | 6 | E2: main head and the three ablation heads on MT-Bench | 2.6 | 2 |
 | 7 | E4 headline stream, chat → German → chat; frozen, recent, replay (λ = 0.3); 3 seeds | 10 | 9 |
 | 8 | E4 second stream, chat → code → medical → chat; same policies; 1 seed | 4.2 | 4 |
 | 9 | Optional: a separate draft model distilled online, headline stream, 3 seeds | 4.5 | 4 |
 | | Start-up per VM (8B download, environments), preemptions: about 15% | 5.5 | 5 |
-| | **Total** | **about 43** | **about 39** |
+| | **Total** | **about 44** | **about 40** |
 
 Steps 1 to 6 are `scripts/experiments.sh`. Steps 7 to 9 use the drift harness from the `online` branch; their
 hours assume 150 requests per phase at 128 tokens and are the least certain numbers here. E5, the cost of
