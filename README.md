@@ -90,7 +90,7 @@ On small models vLLM runs circles around a Python loop. At 8B everyone is waitin
 15 GB of weights to come out of memory, and that is the size this is built for.
 
 Every number is in [`docs/results/`](docs/results), and the bookkeeping behind "when does guessing
-pay" is in the write-up.
+pay" is in [the write-up](paper/slipstream.pdf).
 
 ## ▶ How I know the output is right
 
@@ -147,7 +147,7 @@ the tests and supplies the tokenizer; vLLM only writes training data.
 
 ## ▶ The write-up
 
-The maths is in [`paper/`](paper): why one token costs about as much as sixty, the proof that the
+The maths is in [`paper/slipstream.pdf`](paper/slipstream.pdf) (source in [`paper/`](paper)): why one token costs about as much as sixty, the proof that the
 rule keeps the output exact, when guessing pays and what a round costs, the two rules for trees,
 what to train the helper on and why, and what learning online trades away. With small drawings
 next to the text.
