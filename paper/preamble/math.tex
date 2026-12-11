@@ -1,0 +1,44 @@
+% The subset of the thesis' math macros this note uses, plus its own notation.
+
+% Delimiters
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\pospart}{[}{]_{+}}
+\DeclarePairedDelimiter{\parens}{(}{)}
+\DeclarePairedDelimiter{\braces}{\{}{\}}
+
+% Operators
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\sign}{sgn}
+\DeclareMathOperator{\one}{\mathds{1}}
+\newcommand{\defeq}{\coloneqq}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\softmax}{softmax}
+
+% Probability
+\DeclareMathOperator{\ex}{\mathbb{E}}
+\DeclareMathOperator{\prob}{\mathbb{P}}
+\providecommand\given{\vert}
+\DeclarePairedDelimiterXPP{\exof}[1]{\ex}{[}{]}{}{%
+\renewcommand\given{\nonscript\,\delimsize\vert\nonscript\,\mathopen{}} #1}
+\DeclarePairedDelimiterXPP{\probof}[1]{\prob}{(}{)}{}{%
+\renewcommand\given{\nonscript\:\delimsize\vert\nonscript\:\mathopen{}} #1}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{D_{\mathrm{TV}}}
+
+% Calligraphic letters
+\def\gD{{\mathcal{D}}}
+\def\gL{{\mathcal{L}}}
+\def\gT{{\mathcal{T}}}
+\def\gV{{\mathcal{V}}}
+
+% Notation of the note (matches the code)
+\newcommand{\vocab}{\gV}                % vocabulary
+\newcommand{\pt}{p}                     % target next-token distribution
+\newcommand{\qd}{q}                     % draft next-token distribution
+\newcommand{\res}{r}                    % residual distribution
+\newcommand{\acc}{\alpha}               % acceptance probability of one draft token
+\newcommand{\cost}{c}                   % cost of a draft step relative to a target pass
+\newcommand{\bw}{\beta}                 % memory bandwidth
+\newcommand{\peak}{\phi}                % peak arithmetic throughput

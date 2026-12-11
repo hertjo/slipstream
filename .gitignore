@@ -13,3 +13,5 @@ paper/*.bbl
 paper/*.blg
 paper/*.toc
 .DS_Store
+paper/main.pdf
+paper/main.build.log

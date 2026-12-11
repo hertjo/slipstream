@@ -1,0 +1,446 @@
+\RequirePackage{fix-cm}
+\documentclass[paper=a4, fontsize=10pt, numbers=noenddot, parskip=false]{scrartcl}
+
+\input{preamble/style}
+\input{preamble/math}
+
+\begin{document}
+\frenchspacing
+\raggedbottom
+
+\notetitle{Slipstream}
+  {Speculative decoding with a draft head that learns from verification}
+  {Johannes Herter \enspace\textperiodcentered\enspace December 2026}
+
+\begin{noteabstract}
+At batch size one, a decoding step of a large language model is bounded by how fast its weights can be read,
+so checking several guessed tokens costs about as much as producing one. Speculative decoding uses this slack:
+a cheap draft proposes tokens, the target scores them in one pass, and a rejection rule keeps the output
+distribution exactly that of the target. The saving depends on how often the two agree, an agreement learned
+from data that erodes when the traffic moves away from that data. Yet every verification pass computes the
+target's next-token distribution at every drafted position, which is exactly the supervision the draft lacks.
+We derive the guarantees that make speculative decoding exact on chains and trees, characterise when it pays
+off, and train a draft head online on the by-products of verification, measuring what earlier online drafting
+left open: how a tree-drafting head recovers, what it forgets, and what learning costs on the serving GPU.
+\pending{one sentence of results.}
+\end{noteabstract}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{From next-token prediction to the cost of a token}\label{sec:intro}
+
+A language model does one thing: given a piece of text, it assigns a probability to every possible next token,
+a word or a fragment of one. Everything else is built on that. Since the transformer~\cite{vaswani2017} made
+it practical to learn this from very large corpora, such models are made in stages. Pretraining shows the model
+trillions of tokens and asks it, at every position, for the next one; this is where it picks up grammar, facts
+and the habits of code. Post-training turns the text predictor into something that answers: supervised
+fine-tuning on written demonstrations, then reinforcement learning, first from human preferences and more
+recently from rewards that can be checked, such as passing tests or reaching the right result. Each stage
+changes the weights. None of them changes how the model produces text.
+
+\begin{figure}[b]
+  \includegraphics[width=\textwidth]{figures/system}
+  \caption{Serving a language model, at three scales. Numbers are for Qwen3-8B on an H100 (\cref{app:roofline}).}\label{fig:system}
+\end{figure}
+That part is generation, and it is strictly sequential. A reply of a thousand tokens takes a thousand runs of
+the model, each consuming the token the previous run produced. On a GPU every run reads all weights from memory
+to produce a single token, and the arithmetic units sit mostly idle meanwhile (\cref{fig:system};
+\cref{sec:roofline} puts numbers on this). Training is limited by compute; serving one user is limited by memory. For whoever serves a model,
+that waiting is the bill.
+
+The way out is old in computing. Processors have long guessed the outcome of a branch, run ahead on the guess,
+and discarded the work when it was wrong, because being right often enough beats waiting. For language models
+the idea first appeared as blockwise parallel decoding~\cite{stern2018}: extra output heads guess several tokens
+at once, and the model keeps the longest stretch it agrees with. Speculative decoding~\cite{leviathan2023,
+chen2023} made it exact for sampling. A small draft proposes, the large target checks every proposal in one
+pass, and a rejection rule guarantees that the output has exactly the target's distribution. What remains is
+one number: how often draft and target agree. Since then the draft has moved closer to the target, as heads
+that read its hidden states~\cite{cai2024, li2024}, trees of guesses in place of a single line~\cite{miao2024,
+li2024b}, and training that lets the head practise on its own mistakes~\cite{li2025}. Inference engines now ship
+such heads for the models they serve.
+
+A draft is trained once, on a fixed collection of text, and then meets whatever its users send. A head trained
+on chat that receives code or clinical notes agrees less often, and the speedup goes with it, although nothing
+about the target has changed. This is where the note sits. Each verification pass already computes what the
+target would have said at every drafted position, which is precisely the label the draft is missing, so a
+server can keep training its draft on the traffic in front of it without a single extra target pass. Earlier
+work distilled a separate draft model this way~\cite{liu2024}. We ask the same of the heads used today: how fast
+they recover when the traffic moves, what they forget about the traffic they left, and what learning costs on a
+GPU that is also serving. \Cref{sec:roofline,sec:sampling,sec:trees} derive the machinery and its guarantees,
+\cref{sec:head,sec:online} the head and how it learns, and \cref{sec:experiments} the measurements.
+
+% ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
+\section{Why one token costs about as much as sixty}\label{sec:roofline}
+
+\aside{roofline}{10}
+Start with what a single decoding step does on the hardware. To produce the next token, the GPU streams every
+weight of the model from its memory to the compute units and multiplies. For $P$ parameters stored in bf16
+that is $2P$ bytes of reading and about $2P$ floating-point operations per token scored. If the step scores $N$
+tokens at once, the reading stays the same and only the arithmetic grows, to $2PN$. On a device with memory
+bandwidth $\bw$ and peak throughput $\peak$ a step therefore takes at least
+\begin{equation}\label{eq:roofline}
+  T(N) \;\geq\; \max\braces*{2P/\bw,\; 2PN/\peak}.
+\end{equation}
+The two terms are the two things a step can wait for, memory and arithmetic. For small $N$ memory wins and the
+time does not depend on $N$ at all; arithmetic only takes over at the ridge point $N^\ast = \peak/\bw$. In
+numbers: Qwen3-8B~\cite{qwen3} on an H100 reads $15.1$\,GB per pass, so a pass takes at least $4.5$\,ms, plain
+decoding tops out at 221 tokens per second, and $N^\ast \approx 295$ (\cref{app:roofline}). Real kernels at
+such skinny shapes reach neither peak, and the flat part ends earlier than the ideal ridge suggests. The
+conclusion survives: scoring a few dozen tokens costs about as much as scoring one. That idle capacity is what
+speculative decoding spends.
+
+% ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
+\section{Guess, check, and keep the answer exact}\label{sec:sampling}
+
+\aside{timeline}{9}
+If checking many tokens is as cheap as checking one, let something cheap guess several tokens and have the
+large model check them all in one go. The catch is that we must not change what the large model would have
+written, not even the randomness of its sampling. The rule that achieves this fits in two lines.
+
+Some notation first. Fix the text so far, a prefix $h$. Write $\pt = \pt(\cdot \given h)$ for the next-token
+distribution of the target, the large model whose output we want to reproduce exactly, and $\qd = \qd(\cdot
+\given h)$ for the draft's, both over the vocabulary $\vocab$ and both after temperature. How far apart they are
+is measured by the total variation distance $\TV(\pt, \qd) = \tfrac12 \norm{\pt - \qd}_1$, the probability mass
+on which the two disagree. The rule is the standard one~\cite{leviathan2023, chen2023}.
+
+\begin{theorem}[Exactness]\label{thm:exact}
+Draw $x \sim \qd$ and accept it with probability $\min\braces{1, \pt(x)/\qd(x)}$; otherwise output
+$y \sim \res = \pospart{\pt - \qd} / \norm{\pospart{\pt - \qd}}_1$. The output is distributed as $\pt$, and the
+draft is accepted with probability
+\begin{equation}\label{eq:alpha}
+  \acc \;=\; \textstyle\sum_{x \in \vocab} \min\braces{\pt(x), \qd(x)} \;=\; 1 - \TV(\pt, \qd).
+\end{equation}
+\end{theorem}
+
+In words: a guess the target likes at least as much as the draft did is always kept, and a guess the draft
+overrates is kept with a probability that shrinks the more it is overrated. When a guess is thrown out, the
+replacement comes only from the tokens the draft underrated, the residual $\res$. The two pieces add up exactly
+to $\pt$:
+
+\begin{proof}
+Accepting $x$ has probability $\qd(x)\min\braces{1, \pt(x)/\qd(x)} = \min\braces{\pt(x), \qd(x)}$, which sums to
+$\acc$. As $\min\braces{a, b} = a - \pospart{a - b}$, the rejection probability $1 - \acc$ is
+$\norm{\pospart{\pt - \qd}}_1$, so $\prob(\text{output} = y) = \min\braces{\pt(y), \qd(y)} + \pospart{\pt(y) -
+\qd(y)} = \pt(y)$. If $\acc = 1$ the rejection branch has probability zero. The second form of
+\eqref{eq:alpha} is $\min\braces{a, b} = \tfrac12(a + b - \abs{a - b})$.
+\end{proof}
+
+\aside{accept}{8}
+Greedy decoding needs no separate treatment. At temperature zero both distributions put all their mass on their
+argmax, a guess survives exactly when it is the target's choice, and the residual is that choice. Our
+implementation uses one code path for both.
+
+\head{Chains.} One guess per pass would gain little, so the draft guesses a run of $\gamma$ tokens,
+$x_i \sim \qd(\cdot \given h, x_{<i})$ for $i \leq \gamma$, each building on the guesses before it. One target
+pass scores all $\gamma + 1$ prefixes at once, since a transformer processes a known sequence in parallel, and
+\cref{thm:exact} is applied from left to right. The first rejected guess ends the round and is replaced by its
+residual sample. If every guess survives, the target's distribution after the last one gives a bonus token
+$\pt(\cdot \given h, x_{\leq\gamma})$ at no extra cost. A round thus emits $\tau \in \braces{1, \dots, \gamma +
+1}$ tokens per target pass, and the text has exactly the law of the target writing token by token
+(\cref{app:proofs}).
+
+How many tokens a round yields depends on how often guesses survive. A simple model gives closed forms.
+
+\begin{proposition}[When speculation pays]\label{prop:speedup}
+If positions are accepted independently with probability $\acc < 1$, then $\prob(\tau > i) = \acc^i$ for
+$i \leq \gamma$ and
+\begin{equation}\label{eq:tau}
+  \exof{\tau} = \textstyle\sum_{i=0}^{\gamma} \acc^i = \dfrac{1 - \acc^{\gamma+1}}{1 - \acc},
+  \qquad
+  S(\gamma) = \dfrac{1 - \acc^{\gamma+1}}{(1 - \acc)(1 + \gamma\cost)},
+\end{equation}
+where $S$ is the speedup when a draft step costs $\cost$ target passes and a pass over $\gamma + 1$ tokens costs
+one. Some $\gamma \geq 1$ beats plain decoding if and only if $\acc > \cost$, and the best real $\gamma$ has a
+closed form in the Lambert function (\cref{app:gamma}).
+\end{proposition}
+
+\asidepair{chain}{speedup}
+The first formula is a geometric series: a round gets past guess $i$ only if all earlier guesses survived. The
+second divides the tokens a round yields by what it costs, one target pass plus $\gamma$ draft steps. The
+threshold is easy to keep in mind: speculation helps exactly when a guess survives more often than a draft step
+costs, counted in target passes.
+
+\begin{proof}[Proof of the threshold]
+If $\acc \leq \cost$, then $\sum_{i \leq \gamma} \acc^i \leq 1 + \gamma\acc \leq 1 + \gamma\cost$, so $S \leq 1$
+for every $\gamma$. If $\acc > \cost$, then $S(1) = (1 + \acc)/(1 + \cost) > 1$.
+\end{proof}
+
+For the head of \cref{sec:head}, which reads $0.9$\,B parameters a step against the target's $7.6$\,B,
+$\cost \approx 0.12$. At $\acc = 0.8$ the best chain has $\gamma = 5$, $\exof{\tau} = 3.7$ and $S = 2.3$. In
+practice acceptance falls the further a guess lies from the last verified token, so independence is optimistic,
+and the experiments report measured $\tau$ rather than \eqref{eq:tau}.
+
+% ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
+\section{Trees: hedging the guess}\label{sec:trees}
+
+\aside{treemask}{10}
+A chain bets on one guess per position. When the draft is torn, say between \emph{the} and \emph{a}, it pays to
+keep both and continue each. The chain becomes a tree $\gT$, and growing it where the draft is most confident
+places the budget well~\cite{li2024b}. The root is the last token the target produced. Every other node $v$ is a
+guessed token; the path from the root to $v$ spells a candidate continuation $h_v$, and $C(v)$ are the
+alternatives guessed after it. The target still scores the whole tree in one pass. Each node attends to the
+committed text and to its own ancestors, nothing else, at position $\abs{h}$ plus its depth~\cite{miao2024,
+cai2024}, so sibling branches never see each other and each is scored as if it stood alone. Two rules turn the
+scored tree back into exact output.
+
+The first does not compare probabilities at all. The target samples as it always would, and the tree only
+decides how far the round gets before that sample is new.
+
+\begin{proposition}[Draw and match]\label{prop:match}
+At node $v$ draw $y \sim \pt(\cdot \given h_v)$; if $y$ is the token of a child $u \in C(v)$, move to $u$ and
+repeat, otherwise emit the path and then $y$. For any tree the output has the law of ancestral sampling from
+$\pt$, and the walk descends from $v$ with probability $m(v) = \sum_{u \in C(v)} \pt(x_u \given h_v)$.
+\end{proposition}
+
+\begin{proof}
+Every emitted token, the path included, is a draw from $\pt$ given what precedes it; the tree only decides when
+the round stops. Draws at nodes the walk never visits are independent of it and unused.
+\end{proof}
+
+The second rule extends \cref{thm:exact} to several guesses. Each child gets its turn, and every rejection
+removes from the target's distribution the part the draft has already tried.
+
+\begin{proposition}[Recursive rejection]\label{prop:recursive}
+Let $v$ have children $x_1, \dots, x_k$ drawn independently from $\qd(\cdot \given h_v)$. Starting from $\res_1 =
+\pt(\cdot \given h_v)$, accept $x_i$ with probability $\min\braces{1, \res_i(x_i)/\qd(x_i)}$ and otherwise set
+$\res_{i+1} = \pospart{\res_i - \qd}/\norm{\pospart{\res_i - \qd}}_1$; if all are rejected, emit $y \sim
+\res_{k+1}$. The token leaving $v$ is distributed as $\pt(\cdot \given h_v)$.
+\end{proposition}
+
+\aside{rules}{6}
+Stage $i$ is \cref{thm:exact} with $\res_i$ in the role of the target, and the proof works backwards from the
+last stage (\cref{app:proofs}). The two rules favour different drafts. A single child drawn from $\qd$ survives
+rejection with probability $\sum_x \min\braces{\pt(x), \qd(x)}$ and matching with probability $\ex_{x \sim
+\qd}\pt(x) = \sum_x \pt(x)\qd(x)$, which is never larger, since $\pt\qd \leq \min\braces{\pt, \qd}$ on $[0, 1]$.
+For sampled children rejection is the better rule. Matching wins elsewhere: it only asks that the children
+cover where the target puts its mass, which makes it the natural rule for children chosen as the draft's top
+$k$. A draft that ranks tokens like the target then does well even when its probabilities are off, and no two
+children repeat a token. Slipstream matches on top-$k$ trees and rejects on sampled chains.
+
+% ------------------------------------------------------------------------------------------------------------
+\roomfor{8\baselineskip}
+\section{The draft head, and what to train it for}\label{sec:head}
+
+\begin{figure}[t]
+  \includegraphics[width=\textwidth]{figures/arch}
+  \caption{Where the draft head sits. It reads the target's residual stream at three depths, runs one block of
+  its own beside the stack, and borrows the target's embedding and output layer; one verification pass returns
+  true features and training labels.}\label{fig:head}
+\end{figure}
+Where should the guesses come from? A separate small model works, but it sees only the text, not what the
+target has already computed about it. The heads in use today read the target's internal state
+instead~\cite{li2024, li2025}. Picture a small helper riding on the large model: it looks at what the model has
+already worked out, guesses a few tokens ahead, and lets the model check the guesses (\cref{fig:head}). Ours works as follows. At position $t$ a linear map fuses the target's hidden
+states from a low, a middle and a high layer: the low one still knows which token stands here, the high one
+already leans towards what comes next. The result is joined with the embedding of token $t + 1$, and a single
+decoder block turns the pair into a prediction of the target's next hidden state, which a final norm of its
+own and the target's output projection turn into a distribution $\qd_\theta$. To guess further ahead, the head feeds its
+prediction back in place of the target's state. Training unrolls exactly this loop, so the head practises on
+its own slightly wrong predictions, not only on perfect inputs it will never see while drafting.
+
+What should training optimise? By \eqref{eq:alpha} each position contributes an acceptance of $1 - \TV(\pt,
+\qd_\theta)$, so total variation is the honest objective. The usual loss is a different one, the forward
+divergence $\KL(\pt \,\Vert\, \qd_\theta)$: cross-entropy against the target's whole distribution used as soft
+labels. Pinsker's inequality links the two, so pushing the divergence down pushes acceptance up:
+\begin{equation}\label{eq:pinsker}
+  1 - \acc = \TV(\pt, \qd_\theta) \leq \sqrt{\tfrac12 \KL(\pt \,\Vert\, \qd_\theta)}.
+\end{equation}
+Why not train on total variation directly? The gradients in the head's logits $z$ (\cref{app:grads}) show the
+difference:
+\begin{equation}\label{eq:grads}
+  \nabla_z \KL(\pt \,\Vert\, \qd_\theta) = \qd_\theta - \pt,
+  \qquad
+  \partial_{z_j} \TV(\pt, \qd_\theta) = \tfrac12\, \qd_\theta(j)\parens[\big]{s_j - \ex_{\qd_\theta} s},
+  \quad s_j = \sign\parens[\big]{\qd_\theta(j) - \pt(j)}.
+\end{equation}
+\besidetext{grads}{The divergence pulls up every token the target prefers, however unlikely the draft currently finds it. The
+total variation gradient carries the factor $\qd_\theta(j)$: it cannot see a token the draft has not yet learned
+to consider, which is exactly where an untrained draft is weakest (\cref{app:grads}; both cases beside). So we train with the divergence and try
+total variation only as a fine-tuning loss on a head that is already close.}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Learning from the checks the server already does}\label{sec:online}
+
+Training the draft on served traffic is not new. Online speculative decoding~\cite{liu2024} distils a separate
+small draft on the queries it serves, shows acceptance recovering after a change of domain, and argues that the
+idle compute of memory-bound serving pays for the updates; a production system reports a 20\% higher median
+acceptance from training drafts on live hidden states on dedicated training nodes~\cite{baseten2026}. Three
+questions stay open, and they are what this note measures. The draft: a head that reads the target's features
+and drafts trees, where earlier work adapts a separate model drafting chains. Forgetting: earlier work releases
+its buffer after each update and judges forgetting from one figure; here it is the other side of a trade-off
+with recovery (\cref{prop:tradeoff}), measured with and without replay. Cost: updates run on the serving GPU
+between decoding steps and are priced in tokens per second, not estimated in floating-point operations. We also
+train on total variation, the quantity acceptance depends on, which earlier online work did not compare.
+
+\besidetext{online}{When the target verifies a tree of $N$ nodes, it computes its features and its next-token distribution
+$\pt(\cdot \given h_v)$ at every node, at rejected nodes just as much as at accepted ones. That is exactly the
+input and label the head trains on, so every verification pass hands over $N$ training examples for free. They
+are the right examples, too: they sit at the contexts the draft itself proposed, the situations it will face
+again. We keep only the target's top-$K$ probabilities per node rather than all $151{,}936$. Between decoding
+steps the server takes a gradient step on a buffer of its last $B$ requests, mixed with replay of the original
+training data at rate $\lambda$.}
+
+What does this mix do when the traffic changes? Say it switches from $\gD_0$ to $\gD_1$, with head losses
+$\gL_0$ and $\gL_1$ on the two. For a while the buffer still holds old requests, and $n$ requests after the
+switch the update minimises
+\begin{equation}\label{eq:mixture}
+  \gL_{w}(\theta) = w\,\gL_0(\theta) + (1 - w)\,\gL_1(\theta),
+  \qquad w = \lambda + (1 - \lambda)\pospart{1 - n/B}.
+\end{equation}
+Buffer lag and replay thus act through a single number, the weight $w$ on the old traffic. It falls from one to
+$\lambda$ over $B$ requests, which sets how fast the head recovers, and $\lambda$ sets where it settles, which
+decides how much of the old traffic it remembers. The two goals pull against each other.
+
+\begin{proposition}[Bias against forgetting]\label{prop:tradeoff}
+If $\theta_w$ minimises $\gL_w$, then $w \mapsto \gL_1(\theta_w)$ is nondecreasing and $w \mapsto
+\gL_0(\theta_w)$ is nonincreasing.
+\end{proposition}
+
+The proof uses only the optimality of $\theta_w$ and $\theta_{w'}$, no convexity (\cref{app:proofs}). With
+\eqref{eq:pinsker}, a lower loss on a distribution guarantees higher acceptance there. Replay therefore buys
+acceptance on the old traffic, in case it returns, with acceptance on the traffic in front of us, and no choice
+of $\lambda$ improves both. How much each side costs is an empirical question; E4 measures it.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Experiments}\label{sec:experiments}
+
+\head{Correctness.} The hand-written model matches the reference implementation to $1.1 \cdot 10^{-4}$ in the
+logits of Qwen3-0.6B in fp32. Greedy speculative decoding reproduces greedy decoding token for token on every
+test prompt, for chains, top-$k$ trees and sampled trees, with drafts kept in every case. On a toy model with
+known $\pt$ and $\qd$ over six tokens, a chi-squared test on the joint law of two generated tokens
+($3 \cdot 10^4$ samples) gives $p = 0.67$, $0.51$ and $0.15$ for chains, matching and recursive rejection, and
+rejects at $p < 10^{-6}$ a rule that resamples from $\pt$ instead of the residual.
+
+\head{Speed.} \pending{E1: $\tau$, tokens per second and speedup with 95\% intervals for plain decoding, a draft
+model and the head on chains, static and dynamic trees; MT-Bench, HumanEval, GSM8K, MedQA; temperatures 0 and 1;
+Qwen3-8B on one H100. E2 ablations, E3 speedup against batch size.}
+
+\head{Drift.} \pending{E4: $\tau$ per request over a stream moving from chat to code to medical questions, for a
+frozen head, online updates and online updates with replay, against a separate draft model distilled online
+as in~\cite{liu2024}; recovery time and forgetting. E5: the cost of updating on the serving GPU.}
+
+% Not a float: it must stay in this section, whatever the page breaks do.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+  \begin{minipage}[t]{0.49\linewidth}\figslot{figures/e1.pdf}{3.6cm}\end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\figslot{figures/drift.pdf}{3.6cm}\end{minipage}
+  \captionof{figure}{\pending{Left: speedup and tokens per pass by method and dataset. Right: acceptance over a drifting
+  stream for the three policies.}}\label{fig:results}
+\end{minipage}\par\medskip
+
+\head{Limitations.} \pending{written with the results.}
+
+% ------------------------------------------------------------------------------------------------------------
+\begingroup\footnotesize
+\setlength{\bibsep}{1pt}
+\renewcommand{\refname}{\normalsize\spacedlowsmallcaps{References}}
+\begin{thebibliography}{99}
+\bibitem{vaswani2017}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez, L.~Kaiser, I.~Polosukhin.
+Attention is all you need. \emph{NeurIPS}, 2017.
+\bibitem{stern2018}
+M.~Stern, N.~Shazeer, J.~Uszkoreit. Blockwise parallel decoding for deep autoregressive models.
+\emph{NeurIPS}, 2018.
+\bibitem{leviathan2023}
+Y.~Leviathan, M.~Kalman, Y.~Matias. Fast inference from transformers via speculative decoding. \emph{ICML}, 2023.
+\bibitem{chen2023}
+C.~Chen, S.~Borgeaud, G.~Irving, J.-B.~Lespiau, L.~Sifre, J.~Jumper. Accelerating large language model decoding
+with speculative sampling. \emph{arXiv:2302.01318}, 2023.
+\bibitem{miao2024}
+X.~Miao et al. SpecInfer: accelerating large language model serving with tree-based speculative inference and
+verification. \emph{ASPLOS}, 2024.
+\bibitem{li2024}
+Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE: speculative sampling requires rethinking feature uncertainty.
+\emph{ICML}, 2024.
+\bibitem{li2024b}
+Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE-2: faster inference of language models with dynamic draft trees.
+\emph{EMNLP}, 2024.
+\bibitem{li2025}
+Y.~Li, F.~Wei, C.~Zhang, H.~Zhang. EAGLE-3: scaling up inference acceleration of large language models via
+training-time test. \emph{NeurIPS}, 2025.
+\bibitem{cai2024}
+T.~Cai, Y.~Li, Z.~Geng, H.~Peng, J.~D.~Lee, D.~Chen, T.~Dao. Medusa: simple LLM inference acceleration framework
+with multiple decoding heads. \emph{ICML}, 2024.
+\bibitem{qwen3}
+Qwen Team. Qwen3 technical report. \emph{arXiv:2505.09388}, 2025.
+\bibitem{liu2024}
+X.~Liu et al. Online speculative decoding. \emph{ICML}, 2024.
+\bibitem{baseten2026}
+Baseten. Live draft model training for speculative decoding. Engineering blog, June 2026.
+\end{thebibliography}
+\endgroup
+
+% ------------------------------------------------------------------------------------------------------------
+\appendix
+\section{The roofline for Qwen3-8B}\label{app:roofline}
+
+Qwen3-8B has hidden size $H = 4096$, 36 blocks, 32 query and 8 key-value heads of dimension 128, an MLP of width
+$12{,}288$ and an untied vocabulary of $151{,}936$. A block holds $2H^2$ query and output weights, $2 \cdot H \cdot
+1024$ key and value weights and $3 \cdot H \cdot 12{,}288$ MLP weights, $192.9$\,M in all. A pass reads the 36
+blocks and the output projection, $P = 36 \cdot 192.9\,\mathrm{M} + 622\,\mathrm{M} = 7.57$\,B parameters or
+$15.1$\,GB in bf16; the input embedding is gathered row by row. At $\bw = 3.35$\,TB/s this takes $4.52$\,ms,
+while the $2P = 15.1$\,GFLOP of one token take $15.3\,\mu$s at $\peak = 989$\,TFLOP/s (dense bf16). A pass over
+$N$ tokens has an arithmetic intensity of about $N$ FLOP per byte against the device's $\peak/\bw = 295$, so it
+is memory-bound for every $N$ below that.
+
+The cache adds $2 \cdot 36 \cdot 8 \cdot 128$ values per token of context, $147{,}456$ bytes in bf16, so a pass
+at context $L$ moves $15.1\,\mathrm{GB} + 0.147\,\mathrm{MB} \cdot L$, two percent more at $L = 2048$.
+Attention adds $4 \cdot 36 \cdot 4096 \cdot L$ FLOP per scored token, small next to $2P$ until $L$ reaches tens of
+thousands.
+
+\section{The best chain length}\label{app:gamma}
+
+With $a = -\ln \acc > 0$, maximise $f(\gamma) = (1 - e^{-a(\gamma+1)})/(1 + \gamma\cost)$ over $\gamma \geq 0$.
+The condition $f' = 0$ reads $e^{-a(\gamma+1)}\parens{\cost + a(1 + \gamma\cost)} = \cost$. With
+$z = \cost + a + a\gamma\cost$, so that $a(\gamma + 1) = (z - \cost - a + a\cost)/\cost$, it becomes
+$-(z/\cost)\, e^{-z/\cost} = -e^{-1 - a(1-\cost)/\cost}$. For $\cost < 1$ the right-hand side lies in $(-1/e, 0)$, so $-z/\cost$ is a value of the Lambert function, on the
+lower branch because $z/\cost = 1 + a/\cost + a\gamma > 1$. Solving for $\gamma$,
+\[
+  \gamma^\ast = \frac{-\cost\, W_{-1}\!\parens*{-e^{-1 - a(1-\cost)/\cost}} - \cost - a}{a\cost},
+\]
+and the chain length is the better of the two neighbouring integers. For $\acc = 0.8$ and $\cost = 0.12$,
+$\gamma^\ast = 5.25$; for $\acc = 0.9$, $\gamma^\ast = 8.78$ and $S = 3.1$.
+
+\section{Proofs}\label{app:proofs}
+
+\head{Chains.} Condition on the history up to position $i$ and on the acceptance of $x_1, \dots, x_{i-1}$. The
+draft drew $x_i$ from $\qd(\cdot \given h, x_{<i})$ with randomness independent of the earlier acceptance coins,
+so on this event $x_i$ is still a fresh draw from it, and \cref{thm:exact} makes the token emitted at position
+$i$ a draw from $\pt(\cdot \given h, x_{<i})$. The bonus token is drawn from $\pt$ directly. The chain rule of
+probability assembles the joint law.
+
+\head{Recursive rejection.} Let $Z_i$ be the token emitted when the procedure starts at stage $i$ with residual
+$\res_i$. By definition $Z_{k+1} \sim \res_{k+1}$. If $Z_{i+1} \sim \res_{i+1}$, stage $i$ proposes $x_i \sim
+\qd$ independently of the later children, accepts with probability $\min\braces{1, \res_i(x_i)/\qd(x_i)}$ and
+otherwise returns a draw from $\res_{i+1} = \pospart{\res_i - \qd}/\norm{\pospart{\res_i - \qd}}_1$. That is
+\cref{thm:exact} with target $\res_i$, so $Z_i \sim \res_i$, and $Z_1 \sim \res_1 = \pt(\cdot \given h_v)$. The walk
+leaves $v$ downwards with probability $1 - \prod_{i \leq k}(1 - \acc_i)$, $\acc_i = \sum_x \min\braces{\res_i(x),
+\qd(x)}$.
+
+\head{Bias against forgetting.} Let $w < w'$ and $\Delta_j = \gL_j(\theta_{w'}) - \gL_j(\theta_w)$. Optimality of
+$\theta_w$ for $\gL_w$ and of $\theta_{w'}$ for $\gL_{w'}$ gives
+\[
+  w\,\Delta_0 + (1 - w)\,\Delta_1 \geq 0,
+  \qquad
+  w'\,\Delta_0 + (1 - w')\,\Delta_1 \leq 0.
+\]
+Subtracting, $(w' - w)(\Delta_0 - \Delta_1) \leq 0$, so $\Delta_0 \leq \Delta_1$. The first inequality then
+gives $\Delta_1 \geq w(\Delta_1 - \Delta_0) \geq 0$, and the second $\Delta_0 \leq -(1 - w')(\Delta_1 - \Delta_0)
+\leq 0$.
+
+\section{Gradients of the two losses}\label{app:grads}
+
+With $\qd = \softmax(z)$, $\partial \qd(y)/\partial z_j = \qd(y)(\one[y = j] - \qd(j))$. The divergence is
+$\KL(\pt \,\Vert\, \qd) = \sum_y \pt(y)\ln \pt(y) - \sum_y \pt(y) z_y + \ln\sum_y e^{z_y}$, with gradient
+$\qd - \pt$. Total variation has $\partial \TV/\partial \qd(y) = \tfrac12 s_y$ wherever $\qd(y) \neq \pt(y)$, so
+\[
+  \frac{\partial \TV}{\partial z_j}
+  = \frac12 \sum_y s_y\, \qd(y)\parens[\big]{\one[y = j] - \qd(j)}
+  = \frac12\, \qd(j)\parens[\Big]{s_j - \sum_y s_y \qd(y)}.
+\]
+A token with $\pt(j) > 0 = \qd(j)$ receives no gradient from total variation and $-\pt(j)$ from the divergence.
+With $O = \braces{j : \qd(j) > \pt(j)}$ and $U$ its complement, $\sum_y s_y \qd(y) = \qd(O) - \qd(U)$, so the
+gradient is $\qd(j)\,\qd(U)$ on $O$ and $-\qd(j)\,\qd(O)$ on $U$, and $\norm{\nabla_z \TV}_1 = 2\,\qd(O)\,\qd(U)$: it
+vanishes when the draft puts no mass on the tokens it underrates.
+\end{document}
