@@ -6,6 +6,7 @@
 #   PROJECT=my-project cloud/controller.sh start <job> [args]     # ship this checkout, run the job there
 #   PROJECT=my-project cloud/controller.sh status                 # the tail of its log, and its ledger
 #   PROJECT=my-project cloud/controller.sh fetch                  # bring results and ledger entries home
+#                                                                 # (WEIGHTS=1: the trained heads as well)
 #   PROJECT=my-project cloud/controller.sh delete                 # remove it (fetch first)
 #
 # The job is anything cloud/retry.sh takes, e.g. `bash scripts/experiments.sh`. When the job ends, with
@@ -66,7 +67,9 @@ status)
   ;;
 fetch)
   # Results, heads, data and logs come home; the controller's ledger lines are added to the local ledger.
-  ssh "cd slipstream && tar czf ~/home.tgz runs data docs/results 2>/dev/null; cp ~/drive.log ~/slipstream-drive.log"
+  # Head weights (a gigabyte each for a large target) stay on the controller unless WEIGHTS=1 asks for them.
+  skip="--exclude=*.safetensors"; [ "${WEIGHTS:-0}" = 1 ] && skip=""
+  ssh "cd slipstream && tar czf ~/home.tgz $skip runs data docs/results 2>/dev/null; cp ~/drive.log ~/slipstream-drive.log"
   gcloud compute scp "$NAME":~/home.tgz /tmp/$NAME-home.tgz --zone "$ZONE" --project "$PROJECT" --quiet
   gcloud compute scp "$NAME":~/slipstream-drive.log "$ROOT/runs/cloud-logs/controller-drive.log" --zone "$ZONE" --project "$PROJECT" --quiet
   mkdir -p /tmp/$NAME-home && tar xzf /tmp/$NAME-home.tgz -C /tmp/$NAME-home
