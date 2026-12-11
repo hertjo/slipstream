@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Callable, Protocol
 
 import torch
 
@@ -56,11 +56,15 @@ def sync(device: torch.device) -> None:
 @torch.no_grad()
 def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: float = 0.0,
              drafter: Drafter | None = None, rule: str = "match", stop: set[int] = frozenset(),
-             gen: torch.Generator | None = None, max_len: int = 4096) -> Result:
+             gen: torch.Generator | None = None, max_len: int = 4096,
+             on_round: Callable[[list[int], list[bool]], bool | None] | None = None) -> Result:
     """Generate up to max_new tokens after prompt ([L] token ids).
 
     rule: "match" for trees whose children were picked deterministically (top-k), "rejection" for trees
     whose children were drawn from q. Both are exact; they differ in how often a draft is kept.
+
+    on_round: called after every target pass with the tokens it produced and, for each, whether it was a
+    kept draft (True) or the target's own token (False). Returning True ends generation.
     """
     dev = prompt.device
     cache = target.new_cache(1, max_len)
@@ -98,11 +102,15 @@ def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: flo
             drafter.accept(path, tree, scored, token)
         new = [int(tree.tokens[i]) for i in path[1:]] + [token]
         out.accepted.append(len(new))
+        emitted = 0
         for t in new:
             out.tokens.append(t)
+            emitted += 1
             if t in stop or len(out.tokens) == max_new:
                 break
-        if out.tokens[-1] in stop:
+        # Every token of a round but the last was drafted; the last is the target's own.
+        halt = on_round is not None and on_round(new[:emitted], [i < len(new) - 1 for i in range(emitted)])
+        if out.tokens[-1] in stop or halt:
             break
         root = token
 
