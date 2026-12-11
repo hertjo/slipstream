@@ -53,7 +53,7 @@ class Head(nn.Module):
         return lm_head(self.norm(h).to(lm_head.weight.dtype))
 
     def pair_inputs(self, g: torch.Tensor, tokens: torch.Tensor) -> torch.Tensor:
-        embedding = self.target.embed_tokens(tokens).to(g.dtype)
+        embedding = self.target.embed(tokens).to(g.dtype)
         return self.fc(torch.cat([g, embedding], -1))
 
     # ------------------------------------------------------------------ drafting

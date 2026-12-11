@@ -54,12 +54,22 @@ def sequences(path: Path, max_len: int) -> list[tuple[list[int], int]]:
     return out
 
 
+POSITIONS = 128   # anchors per unroll step that enter the loss, see train_step
+
+
 def train_step(head: Head, target: Qwen3, ids: torch.Tensor, start: int, steps: int, loss: str,
-               decay: float) -> tuple[torch.Tensor, list[float]]:
+               decay: float, positions: int | None = None,
+               gen: torch.Generator | None = None) -> tuple[torch.Tensor, list[float]]:
     """Loss on one sequence, and per-step top-1 agreement with the target (greedy acceptance at that depth).
 
     Step s at anchor a predicts token a+s+1 from the target's distribution at position a+s. Only anchors
     whose label falls in the response count: that is where drafting happens.
+
+    positions: if set, each step's loss and agreement are means over that many anchors drawn uniformly
+    without replacement (all of them if there are fewer), a fresh draw per step. The mean over a uniform
+    subset is an unbiased estimate of the mean over all anchors, so the expected gradient is unchanged. The
+    head still runs on every anchor; only the vocabulary-sized tensors (logits, probabilities, their
+    gradients) shrink, and those are what does not fit next to an 8B target on a 24 GB card.
     """
     T = ids.shape[1]
     L = T - steps                                      # anchors 0 .. L-1 all have a label for every step
@@ -70,8 +80,12 @@ def train_step(head: Head, target: Qwen3, ids: torch.Tensor, start: int, steps: 
     total, agree = 0.0, []
     for s, h in enumerate(feats, start=1):
         a0 = max(start - s, 0)                         # first anchor whose label is a response token
-        p_logits = out.logits[0, a0 + s:L + s]
-        q_logits = head.logits(h[0, a0:L])
+        anchors = torch.arange(a0, L, device=ids.device)
+        if positions is not None and len(anchors) > positions:
+            pick = torch.randperm(len(anchors), generator=gen, device=gen.device if gen else "cpu")[:positions]
+            anchors = anchors[pick.to(ids.device)]
+        p_logits = out.logits[0, anchors + s]
+        q_logits = head.logits(h[0, anchors])
         total = total + decay ** (s - 1) * divergence(p_logits, q_logits, loss).mean()
         agree.append(float((p_logits.argmax(-1) == q_logits.argmax(-1)).float().mean()))
     return total / sum(decay ** k for k in range(steps)), agree
@@ -92,6 +106,8 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--accumulate", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--checkpoint-minutes", type=float, default=10)
+    ap.add_argument("--positions", type=int, default=POSITIONS,
+                    help="anchors per unroll step in the loss (0: all); curves use the same number")
     ap.add_argument("--max-updates", type=int, default=None, help="stop this call after so many updates")
     ap.add_argument("--init", type=Path, default=None, help="start from a trained head (fine-tuning)")
     a = ap.parse_args(argv)
@@ -103,7 +119,11 @@ def main(argv: list[str] | None = None):
     target = Qwen3.load(a.target, dtype=dtype, device=dev)
     for p in target.parameters():
         p.requires_grad_(False)
+    if dev == "cuda" and target.embedding_to_cpu():
+        print("embedding table kept on the CPU")
     head = Head(target, HeadConfig(fused=not a.single_layer)).to(dev).float()
+    positions = a.positions or None
+    draws = torch.Generator().manual_seed(a.seed)      # which anchors enter the loss
     head.start_from_target()
     if a.init:
         head.load_state_dict(load_file(a.init / "head.safetensors", device=dev))
@@ -160,7 +180,8 @@ def main(argv: list[str] | None = None):
         for k in range(a.accumulate):
             ids, start = sequence(update * a.accumulate + k)
             try:
-                loss, _ = train_step(head, target, torch.tensor([ids], device=dev), start, a.steps, a.loss, a.decay)
+                loss, _ = train_step(head, target, torch.tensor([ids], device=dev), start, a.steps, a.loss,
+                                     a.decay, positions, draws)
                 (loss / a.accumulate).backward()
                 losses.append(loss.item())            # a plain number, detached from the graph
             except torch.OutOfMemoryError:
@@ -180,8 +201,9 @@ def main(argv: list[str] | None = None):
         if update % 25 == 0 or last or stop:
             head.eval()
             with torch.no_grad():
-                agree = [train_step(head, target, torch.tensor([i], device=dev), s, a.steps, a.loss, a.decay)[1]
-                         for i, s in held]
+                probe = torch.Generator().manual_seed(0)       # the same anchors at every evaluation
+                agree = [train_step(head, target, torch.tensor([i], device=dev), s, a.steps, a.loss, a.decay,
+                                    positions, probe)[1] for i, s in held]
             per_step = [sum(x[k] for x in agree) / len(agree) for k in range(a.steps)]
             row = {"update": update, "loss": sum(losses) / len(losses), "agree": per_step,
                    "seconds": time.time() - t0}

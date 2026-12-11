@@ -191,6 +191,22 @@ class Qwen3(nn.Module):
         n = cfg.num_hidden_layers
         self.taps = (1, n // 2, n - 3)   # low, middle and high features for the draft head
 
+    def embed(self, tokens: torch.Tensor) -> torch.Tensor:
+        """Token embeddings on the tokens' device. The table itself may live elsewhere (`embedding_to_cpu`)."""
+        table = self.embed_tokens.weight
+        return self.embed_tokens(tokens.to(table.device)).to(tokens.device)
+
+    def embedding_to_cpu(self) -> bool:
+        """Move the embedding table off the GPU; returns whether it did.
+
+        A lookup needs no GPU, and for a large target the table is over a gigabyte that head training has no
+        room for. Not possible where the table doubles as the output layer (tied weights).
+        """
+        if self.cfg.tie_word_embeddings:
+            return False
+        self.embed_tokens.to("cpu")
+        return True
+
     def new_cache(self, batch: int, max_len: int) -> KVCache:
         p = self.lm_head.weight
         return KVCache(self.cfg.num_hidden_layers, batch, self.cfg.num_key_value_heads, self.cfg.head_dim,
@@ -215,7 +231,7 @@ class Qwen3(nn.Module):
         angles = self.rotary.at(cache.starts() + depth.expand(B, T), self.lm_head.weight.dtype)
         attend, kv_len = attention_window(cache, mask, T, offset)
 
-        x = self.embed_tokens(tokens)
+        x = self.embed(tokens)
         taps = []
         for i, block in enumerate(self.layers):
             x = block(x, angles, cache, attend, kv_len, offset)
