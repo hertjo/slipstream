@@ -67,7 +67,7 @@ echo "== uploading code"
 # Whatever earlier runs brought home goes up too (heads and checkpoints, data, result files), so a rerun
 # after a preemption finds its finished steps and continues.
 (cd "$ROOT" && { git ls-files; for d in runs data docs/results; do
-    [ -d $d ] && find $d -type f -not -name '*.log' -not -path 'runs/cloud-*'; done; } \
+    if [ -d $d ]; then find $d -type f -not -name '*.log' -not -path 'runs/cloud-*'; fi; done; } \
   | sort -u | tr '\n' '\0' | xargs -0 tar czf /tmp/$NAME.tgz)
 gcloud compute scp /tmp/$NAME.tgz "$NAME":~/code.tgz --zone "$ZONE" --project "$PROJECT" --quiet
 ssh "mkdir -p slipstream && tar xzf code.tgz -C slipstream && curl -LsSf https://astral.sh/uv/install.sh | sh"
