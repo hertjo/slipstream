@@ -17,6 +17,7 @@ N_EVAL=${N_EVAL:-40}                         # held-out prompts per domain
 MAX_NEW=${MAX_NEW:-192}                      # tokens generated per evaluation prompt
 MAX_LEN=${MAX_LEN:-448}                      # training sequences are cut to this many tokens; an update
                                              # at 512 peaks at 21.3 of the L4's 22.0 GB with Qwen3-8B, 640 does not fit
+CHECKPOINT_MINUTES=${CHECKPOINT_MINUTES:-10}  # a preemption loses at most this much training
 DATA=data/chat-$TAG.jsonl
 RESULTS=docs/results/$TAG
 mkdir -p $RESULTS
@@ -31,7 +32,7 @@ fi
 train() {                                    # train <name> <extra arguments...>
   local out=runs/head-$TAG-$1; shift
   [ -f $out/head.safetensors ] || python -m slipstream.train.offline --target $TARGET --data $DATA \
-    --out $out --epochs 1 --accumulate 16 --max-len $MAX_LEN "$@"
+    --out $out --epochs 1 --accumulate 16 --max-len $MAX_LEN --checkpoint-minutes $CHECKPOINT_MINUTES "$@"
 }
 
 # 2. The main head, then 3. one head per ablation, each differing from the main one in a single thing.
