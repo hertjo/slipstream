@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The offline experiments for one target, in their fixed order: data, the main head, the ablation heads,
-# the speed table (E1) and the ablations (E2).
+# the speed table (E1) and the ablations (E2). The drift experiment (E4, E5) is scripts/drift.sh.
 #
 #   MAX_HOURS=12 cloud/run.sh bash scripts/experiments.sh                          # Qwen3-8B, full size
 #   TARGET=Qwen/Qwen3-0.6B TAG=rehearsal N_TRAIN=300 N_EVAL=4 MAX_NEW=64 \
@@ -17,6 +17,8 @@ N_EVAL=${N_EVAL:-40}                         # held-out prompts per domain
 MAX_NEW=${MAX_NEW:-192}                      # tokens generated per evaluation prompt
 MAX_LEN=${MAX_LEN:-448}                      # training sequences are cut to this many tokens; an update
                                              # at 512 peaks at 21.3 of the L4's 22.0 GB with Qwen3-8B, 640 does not fit
+DEPTH=${DEPTH:-5}                           # drafted tokens the main head is unrolled over in training
+TUNE_EPOCHS=${TUNE_EPOCHS:-0.25}             # length of the two fine-tunes
 CHECKPOINT_MINUTES=${CHECKPOINT_MINUTES:-10}  # a preemption loses at most this much training
 DATA=data/chat-$TAG.jsonl
 RESULTS=docs/results/$TAG
@@ -35,18 +37,22 @@ train() {                                    # train <name> <extra arguments...>
     --out $out --epochs 1 --accumulate 16 --max-len $MAX_LEN --checkpoint-minutes $CHECKPOINT_MINUTES "$@"
 }
 
-# 2. The main head, then 3. one head per ablation, each differing from the main one in a single thing.
-train main
-train single-layer --single-layer            # input: the last layer only, not three fused layers
+# 2. The main head, trained five drafted tokens deep.
+train main --steps $DEPTH
+
+# 3. One head per ablation, each differing from the main one in a single thing.
 train no-unroll --steps 1                    # no training-time test
-train tv --loss tv --init runs/head-$TAG-main --epochs 0.25 --lr 1e-4    # total variation, as fine-tuning
+# The loss: total variation as a short fine-tune of the main head, next to the same number of further
+# updates with the divergence, so the comparison is between losses and not between training lengths.
+train tv      --steps $DEPTH --init runs/head-$TAG-main --epochs $TUNE_EPOCHS --lr 1e-4 --loss tv
+train kl-more --steps $DEPTH --init runs/head-$TAG-main --epochs $TUNE_EPOCHS --lr 1e-4 --loss kl
 
 # 4. E1: plain decoding, a draft model and the main head, on every domain, greedy and sampled.
 python -m slipstream.bench.run --target $TARGET --draft-model $DRAFT --head runs/head-$TAG-main \
   --domains mtbench code math medical --n $N_EVAL --max-new $MAX_NEW --temperature 0 1 --out $RESULTS/e1.json
 
 # 5. E2: the ablation heads next to the main one, on the chat benchmark.
-python -m slipstream.bench.run --target $TARGET --head runs/head-$TAG-main --head runs/head-$TAG-single-layer \
-  --head runs/head-$TAG-no-unroll --head runs/head-$TAG-tv \
+python -m slipstream.bench.run --target $TARGET --head runs/head-$TAG-main --head runs/head-$TAG-no-unroll \
+  --head runs/head-$TAG-tv --head runs/head-$TAG-kl-more \
   --domains mtbench --n $N_EVAL --max-new $MAX_NEW --temperature 0 1 --out $RESULTS/e2.json
 echo "== experiments done"

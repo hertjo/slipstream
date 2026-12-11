@@ -40,7 +40,8 @@ def peak(step) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
-    ap.add_argument("--lengths", type=int, nargs="+", default=[384, 448, 512, 640])
+    ap.add_argument("--lengths", type=int, nargs="+", default=[320, 384, 448, 512])
+    ap.add_argument("--steps", type=int, default=5, help="training-time test depth")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     dev = "cuda"
@@ -67,6 +68,7 @@ def main():
     report["decode_tree"] = peak(decode)
 
     opt = torch.optim.AdamW(head.parameters(), lr=1e-5)
+    report["train_steps"] = a.steps
     report["train_update"] = {}
     for length in a.lengths:
         ids = torch.randint(1000, 50000, (1, length), device=dev)
@@ -77,7 +79,7 @@ def main():
             for _ in range(3):                       # the first one pays for allocation; report the last
                 torch.cuda.synchronize()
                 t0 = time.perf_counter()
-                loss, _ = train_step(head, target, ids, length // 4, 3, "kl", 0.8)
+                loss, _ = train_step(head, target, ids, length // 4, a.steps, "kl", 0.8)
                 loss.backward()
                 opt.step()
                 opt.zero_grad(set_to_none=True)
