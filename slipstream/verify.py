@@ -24,6 +24,16 @@ def sample(p: torch.Tensor, gen: torch.Generator | None = None) -> torch.Tensor:
     return torch.multinomial(flat, 1, generator=gen).view(p.shape[:-1])
 
 
+def draws(logits: torch.Tensor, temperature: float, gen: torch.Generator | None = None) -> list[int]:
+    """One token from the target per row of logits ([N, V]), as Python ints: the one GPU read of a round.
+
+    At temperature 0 this is the argmax, with no softmax over the vocabulary.
+    """
+    if temperature == 0:
+        return logits.argmax(-1).tolist()
+    return sample(next_token_probs(logits, temperature), gen).tolist()
+
+
 def residual(p: torch.Tensor, q: torch.Tensor) -> torch.Tensor:
     """norm(max(0, p - q)): what is left of p after q has been given its chance."""
     r = (p - q).clamp_min(0)
@@ -63,7 +73,11 @@ def tree_match(p: torch.Tensor, tree: Tree, gen: torch.Generator | None = None):
     p: [N, V] target distributions after each node. Returns the accepted path (node indices, root first)
     and the token drawn after its last node.
     """
-    y = sample(p, gen).tolist()               # one draw per node; only the visited ones are used
+    return walk(tree, sample(p, gen).tolist())
+
+
+def walk(tree: Tree, y: list[int]):
+    """Draw-and-match given the target's draw y[v] at every node v; only the visited ones are used."""
     path, node = [0], 0
     while True:
         child = tree.child_with_token(node, y[node])
@@ -88,7 +102,7 @@ def tree_rejection(p: torch.Tensor, q: torch.Tensor, tree: Tree, gen: torch.Gene
     while True:
         r = p[node]
         for child in tree.children[node]:
-            x = int(tree.tokens[child])
+            x = tree.ids[child]
             u = float(torch.rand((), device=p.device, generator=gen))
             if u * float(q[node, x]) < float(r[x]):
                 path.append(child)

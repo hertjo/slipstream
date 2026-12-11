@@ -9,9 +9,8 @@ SMALL = os.environ.get("SLIPSTREAM_TEST_MODEL", "Qwen/Qwen3-0.6B")
 
 
 def device() -> str:
-    if torch.cuda.is_available():
-        return "cuda"
-    return "mps" if torch.backends.mps.is_available() else "cpu"
+    from slipstream.device import pick_device
+    return pick_device()
 
 
 @pytest.fixture(scope="session")

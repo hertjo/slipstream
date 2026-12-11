@@ -1,0 +1,60 @@
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1546.10it/s]
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  9.02it/s]Fetching 6 files: 100%|██████████| 6/6 [00:08<00:00,  1.51s/it]Fetching 6 files: 100%|██████████| 6/6 [00:08<00:00,  1.44s/it]
+___ test_prefill_logits_match[Explain why the sky is blue in two sentences.] ___
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<00:53,  5.78it/s]Loading weights:  69%|██████▉   | 214/311 [00:00<00:00, 957.69it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 883.53it/s]
+__________________ test_training_resumes_from_its_checkpoint ___________________
+----------------------------- Captured stdout call -----------------------------
+head: 21.0M parameters, 16 sequences, 4 updates
+{"update": 0, "loss": 4.98271119594574, "agree": [0.18465909641236067, 0.0, 0.0], "seconds": 1.9595270156860352}
+{"update": 1, "loss": 4.851052641868591, "agree": [0.19176137074828148, 0.0, 0.0], "seconds": 3.904482126235962}
+stopping after update 1; run again to continue
+resuming at update 2
+head: 21.0M parameters, 16 sequences, 4 updates
+{"update": 3, "loss": 5.239423036575317, "agree": [0.19460227992385626, 0.0, 0.0], "seconds": 6.074247360229492}
+saved /tmp/pytest-of-johannesherter/pytest-0/test_training_resumes_from_its0/head/head.safetensors
+----------------------------- Captured stderr call -----------------------------
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 647.34it/s]
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 377.27it/s]
+_______________________ test_sampled_chain_matches_plain _______________________
+---------------------------- Captured stderr setup -----------------------------
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1528.17it/s]
+=========================== short test summary info ============================
+PASSED tests/test_bf16.py::test_bf16_is_as_close_to_fp32_as_the_reference
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[Explain why the sky is blue in two sentences.-chain]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[Explain why the sky is blue in two sentences.-tree]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[Explain why the sky is blue in two sentences.-sampled]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[def fibonacci(n):-chain]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[def fibonacci(n):-tree]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[def fibonacci(n):-sampled]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[prompt2-chain]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[prompt2-tree]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[prompt2-sampled]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[List three prime numbers greater than 100.-chain]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[List three prime numbers greater than 100.-tree]
+PASSED tests/test_decode.py::test_greedy_output_is_unchanged[List three prime numbers greater than 100.-sampled]
+PASSED tests/test_head.py::test_unroll_matches_step_by_step_drafting
+PASSED tests/test_head.py::test_head_drafting_leaves_greedy_output_unchanged[shape0]
+PASSED tests/test_head.py::test_head_drafting_leaves_greedy_output_unchanged[shape1]
+PASSED tests/test_model.py::test_prefill_logits_match[Explain why the sky is blue in two sentences.]
+PASSED tests/test_model.py::test_prefill_logits_match[def fibonacci(n):]
+PASSED tests/test_model.py::test_prefill_logits_match[prompt2]
+PASSED tests/test_model.py::test_prefill_logits_match[List three prime numbers greater than 100.]
+PASSED tests/test_model.py::test_greedy_generation_matches_reference
+PASSED tests/test_model.py::test_incremental_equals_prefill
+PASSED tests/test_model.py::test_rejected_rows_leave_no_trace
+PASSED tests/test_model.py::test_tree_mask_matches_separate_branches
+PASSED tests/test_model.py::test_gather_keeps_a_tree_path
+PASSED tests/test_resume.py::test_training_resumes_from_its_checkpoint
+PASSED tests/test_sampling.py::test_two_plain_runs_agree
+PASSED tests/test_sampling.py::test_sampled_chain_matches_plain
+PASSED tests/test_sampling.py::test_top_k_tree_matches_plain
+PASSED tests/test_sampling.py::test_unchecked_drafts_are_caught
+PASSED tests/test_verify.py::test_chain_is_exact
+PASSED tests/test_verify.py::test_chain_test_detects_a_broken_rule
+PASSED tests/test_verify.py::test_tree_rejection_is_exact
+PASSED tests/test_verify.py::test_tree_rejection_test_detects_a_broken_rule
+PASSED tests/test_verify.py::test_tree_match_is_exact
+PASSED tests/test_verify.py::test_acceptance_rate_is_one_minus_total_variation
+PASSED tests/test_verify.py::test_greedy_is_the_zero_temperature_limit
+37 passed in 2317.67s (0:38:37)

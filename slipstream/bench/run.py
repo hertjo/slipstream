@@ -16,6 +16,7 @@ import torch
 from safetensors.torch import load_file
 
 from ..decode import generate
+from ..device import pick_device
 from ..drafters import DraftModel, HeadDrafter
 from ..head import Head, HeadConfig
 from ..model import Qwen3
@@ -50,7 +51,7 @@ def main():
     a = ap.parse_args()
 
     from transformers import AutoTokenizer
-    dev = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
+    dev = torch.device(pick_device())
     dtype = getattr(torch, a.dtype)
     tok = AutoTokenizer.from_pretrained(a.target, token=False)
     target = Qwen3.load(a.target, dtype=dtype, device=dev)
@@ -68,10 +69,15 @@ def main():
 
     results = {"environment": environment(dev), "args": {k: str(v) for k, v in vars(a).items()},
                "shapes": SHAPES, "domains": {}}
+    if a.out.exists():                              # a rerun after a preemption keeps what is finished
+        results["domains"] = json.loads(a.out.read_text())["domains"]
     for domain in a.domains:
         requests = [torch.tensor(chat_ids(tok, p), device=dev) for p in prompts(domain, "test", a.n)]
         for temperature in a.temperature:
             key = f"{domain}, T={temperature:g}"
+            if key in results["domains"]:
+                print(f"{key}: already measured, skipping")
+                continue
             gen = torch.Generator(device=dev).manual_seed(0)
 
             def run(drafter_factory):

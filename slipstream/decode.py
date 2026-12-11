@@ -93,26 +93,23 @@ def generate(target: Qwen3, prompt: torch.Tensor, max_new: int, temperature: flo
 
     while len(out.tokens) < max_new:
         round_start = time.perf_counter()
-        if drafter is None:
-            tree, q = Tree(torch.tensor([root], device=dev), [-1]), None
-        else:
-            tree, q = drafter.propose(root, temperature, gen)
+        tree, q = (Tree.root(root, dev), None) if drafter is None else drafter.propose(root, temperature, gen)
         scored = target(tree.tokens[None], cache, tree.mask, tree.depth)
-        p = verify.next_token_probs(scored.logits[0], temperature)
 
         if rule == "rejection" and q is not None:
+            p = verify.next_token_probs(scored.logits[0], temperature)
             if all(len(c) <= 1 for c in tree.children):                 # a chain: the vectorised rule
                 n, token = verify.chain(p, q[:-1], tree.tokens[1:], gen)
                 path, token = list(range(n + 1)), int(token)
             else:
                 path, token = verify.tree_rejection(p, q, tree, gen)
         else:
-            path, token = verify.tree_match(p, tree, gen)
+            path, token = verify.walk(tree, verify.draws(scored.logits[0], temperature, gen))
 
-        cache.gather(torch.tensor([path], device=dev), len(path))
+        cache.gather([path])
         if drafter is not None:
             drafter.accept(path, tree, scored, token)
-        new = [int(tree.tokens[i]) for i in path[1:]] + [token]
+        new = [tree.ids[i] for i in path[1:]] + [token]
         out.accepted.append(len(new))
         emitted = 0
         for t in new:

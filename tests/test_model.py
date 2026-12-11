@@ -112,7 +112,7 @@ def test_gather_keeps_a_tree_path(small_fp32, tokenizer, dev):
     small_fp32(ids, cache)
     cache.commit(ids.shape[1])
     small_fp32(torch.tensor([[5, 6, 7]], device=dev), cache, mask, depth)
-    cache.gather(torch.tensor([[1, 2]], device=dev), torch.tensor([2], device=dev))
+    cache.gather([[1, 2]])
     got = small_fp32(torch.tensor([[99]], device=dev), cache).logits
 
     ref = small_fp32.new_cache(1, 512)

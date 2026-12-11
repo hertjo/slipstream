@@ -17,7 +17,7 @@ import torch.nn.functional as F
 from torch import nn
 
 from .cache import KVCache
-from .model import Block, Config, Qwen3, RMSNorm, attention_mask
+from .model import Block, Config, Qwen3, RMSNorm, attention_window, rotate
 
 
 @dataclass
@@ -53,7 +53,7 @@ class Head(nn.Module):
         return lm_head(self.norm(h).to(lm_head.weight.dtype))
 
     def pair_inputs(self, g: torch.Tensor, tokens: torch.Tensor) -> torch.Tensor:
-        embedding = self.target.embed_tokens(tokens).to(g.dtype)
+        embedding = self.target.embed(tokens).to(g.dtype)
         return self.fc(torch.cat([g, embedding], -1))
 
     # ------------------------------------------------------------------ drafting
@@ -63,17 +63,13 @@ class Head(nn.Module):
         return KVCache(1, batch, cfg.num_key_value_heads, cfg.head_dim, max_len, p.dtype, p.device)
 
     @torch.no_grad()
-    def draft_pass(self, g: torch.Tensor, tokens: torch.Tensor, cache: KVCache, mask: torch.Tensor,
-             depth: torch.Tensor, offset: int) -> torch.Tensor:
+    def draft_pass(self, g: torch.Tensor, tokens: torch.Tensor, cache: KVCache, mask: torch.Tensor | None,
+                   depth: torch.Tensor, offset: int) -> torch.Tensor:
         """Run pairs past the cache like `Qwen3.forward`. Returns the output features [B, T, H]."""
         B, T = tokens.shape
-        P = offset + T
-        mask = mask.expand(B, T, P)
-        positions = cache.lengths[:, None] + depth.expand(B, T)
-        kv_len = int(cache.lengths.max()) + P
-        attend = attention_mask(cache.lengths, mask, kv_len)
-        x = self.pair_inputs(g, tokens)
-        return self.block(x, positions, self.target.rotary, cache, attend, kv_len, offset)
+        angles = self.target.rotary.at(cache.starts() + depth.expand(B, T), g.dtype)
+        attend, kv_len = attention_window(cache, mask, T, offset)
+        return self.block(self.pair_inputs(g, tokens), angles, cache, attend, kv_len, offset)
 
     # ------------------------------------------------------------------ training
     def unroll(self, g: torch.Tensor, tokens: torch.Tensor, steps: int) -> list[torch.Tensor]:
@@ -101,8 +97,8 @@ class Head(nn.Module):
             q = attn.q_norm(attn.q_proj(h).view(B, L, n_h, d)).transpose(1, 2)
             k = attn.k_norm(attn.k_proj(h).view(B, L, n_kv, d)).transpose(1, 2)
             v = attn.v_proj(h).view(B, L, n_kv, d).transpose(1, 2)
-            rot = self.target.rotary
-            q, k = rot(q, positions), rot(k, positions)
+            angles = self.target.rotary.at(positions, x.dtype)
+            q, k = rotate(q, angles), rotate(k, angles)
             keys.append(k)
             values.append(v)
             # Keys: step 1 for every anchor (causal), then steps 2..s at the same anchor only (diagonal).

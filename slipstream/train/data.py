@@ -16,6 +16,8 @@ from pathlib import Path
 
 import torch
 
+from ..device import pick_device
+
 os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
 
@@ -94,7 +96,9 @@ def respond_vllm(target_id: str, texts: list[str], out: Path, max_new: int, temp
     for decoding experiments. Written in chunks so a preempted run resumes where it stopped."""
     from vllm import LLM, SamplingParams
     from vllm.inputs import TokensPrompt
-    llm = LLM(target_id, dtype="bfloat16", gpu_memory_utilization=0.85, seed=0)
+    # max_model_len: Qwen3 advertises 40k tokens of context, and reserving KV cache for that leaves an
+    # 8B model no room on a 24 GB card. Prompts and replies here stay far below 4096.
+    llm = LLM(target_id, dtype="bfloat16", gpu_memory_utilization=0.92, max_model_len=4096, seed=0)
     tok = llm.get_tokenizer()
     params = SamplingParams(temperature=temperature, max_tokens=max_new, seed=0)
     done = sum(1 for _ in out.open()) if out.exists() else 0
@@ -112,7 +116,7 @@ def respond_vllm(target_id: str, texts: list[str], out: Path, max_new: int, temp
                   flush=True)
     out.with_suffix(".meta.json").write_text(json.dumps(
         {"target": target_id, "max_new": max_new, "temperature": temperature, "prompts": len(texts),
-         "engine": "vllm"}, indent=1))
+         "engine": "vllm", "tokens_this_call": made, "seconds_this_call": round(time.time() - t0, 1)}, indent=1))
 
 
 def main():
@@ -135,7 +139,7 @@ def main():
         os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
         respond_vllm(a.target, texts, a.out, a.max_new, a.temperature)
     else:
-        dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+        dev = pick_device()
         respond(a.target, texts, a.out, a.max_new, a.temperature, a.batch, dev)
 
 

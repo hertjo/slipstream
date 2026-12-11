@@ -163,3 +163,20 @@ between decode steps. Also: how many updates per request pay for themselves.
 - **Online updates destabilise the head.** The update size is capped and replay is mixed in. If τ ever drops
   below the frozen head's, that is reported as a result.
 - **Spot preemption.** Runs checkpoint every few minutes and resume.
+
+## Frozen for the Qwen3-8B round
+
+The checks behind this are in [preflight.md](preflight.md), with the run order and its hours.
+
+- **Hardware:** one spot L4 (24 GB), runs one after the other. The H100 figures above describe the original
+  plan; the roofline for the L4 is in the pre-flight (50.5 ms per pass, a cap of about 20 tokens per second).
+- **E2, kept:** training depth (main head unrolled 5 tokens deep, ablation head with depth 1), and the loss
+  (total variation as a short fine-tune of the main head, against further KL updates of the same length).
+- **E2, dropped:** the head that reads only the last layer.
+- **E3, dropped:** speedup against batch size. The decode loop serves one request at a time; this is a stated
+  limitation of the results.
+- **E4:** the headline stream is chat → German → chat with 3 seeds; the second is chat → code → medical → chat
+  with 1 seed. Policies: frozen, recent, replay (λ = 0.3). The online-distilled draft model baseline runs only
+  if the hours allow, and the write-up says so if it did not.
+- **Training recipe:** each unroll step's loss is a mean over 128 uniformly drawn positions (unbiased), and
+  sequences are cut to 512 tokens, so that a depth-5 update fits next to the 8B target on the card.

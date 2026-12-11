@@ -10,7 +10,6 @@ library is `scaled_dot_product_attention`.
 from __future__ import annotations
 
 import json
-import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,8 +19,6 @@ from safetensors import safe_open
 from torch import nn
 
 from .cache import KVCache
-
-KV_BUCKET = 256   # attention reads the cache up to a multiple of this, so a run sees few distinct shapes
 
 
 @dataclass
@@ -68,15 +65,19 @@ class Rotary(nn.Module):
         self.register_buffer("cos", angles.cos().float(), persistent=False)
         self.register_buffer("sin", angles.sin().float(), persistent=False)
 
-    def forward(self, x: torch.Tensor, positions: torch.Tensor) -> torch.Tensor:
-        """x: [B, H, T, D], positions: [B, T]."""
-        cos = self.cos[positions][:, None].to(x.dtype)                                  # [B, 1, T, D]
-        sin = self.sin[positions][:, None].to(x.dtype)
-        # Rotating the pair (a, b) by angle t gives (a cos t - b sin t, b cos t + a sin t); with a in the first
-        # half and b in the second, that is x * cos + (-b, a) * sin.
-        half = x.shape[-1] // 2
-        rotated = torch.cat([-x[..., half:], x[..., :half]], dim=-1)
-        return x * cos + rotated * sin
+    def at(self, positions: torch.Tensor, dtype: torch.dtype) -> tuple[torch.Tensor, torch.Tensor]:
+        """cos and sin for positions [B, T], each [B, 1, T, D]. Looked up once per pass, used by every layer."""
+        return self.cos[positions][:, None].to(dtype), self.sin[positions][:, None].to(dtype)
+
+
+def rotate(x: torch.Tensor, angles: tuple[torch.Tensor, torch.Tensor]) -> torch.Tensor:
+    """Apply rotary positions to x: [B, H, T, D]."""
+    cos, sin = angles
+    # Rotating the pair (a, b) by angle t gives (a cos t - b sin t, b cos t + a sin t); with a in the first
+    # half and b in the second, that is x * cos + (-b, a) * sin.
+    half = x.shape[-1] // 2
+    rotated = torch.cat([-x[..., half:], x[..., :half]], dim=-1)
+    return x * cos + rotated * sin
 
 
 class Attention(nn.Module):
@@ -91,18 +92,17 @@ class Attention(nn.Module):
         self.q_norm = RMSNorm(self.d, cfg.rms_norm_eps)   # Qwen3 normalises each head's query and key
         self.k_norm = RMSNorm(self.d, cfg.rms_norm_eps)
 
-    def forward(self, x, positions, rotary: Rotary, cache: KVCache, mask: torch.Tensor, kv_len: int,
-                offset: int):
+    def forward(self, x, angles, cache: KVCache, mask: torch.Tensor | None, kv_len: int, offset: int):
+        """mask: [B, 1, T, kv_len] bool (one mask for all heads), or None when every row may be seen."""
         B, T, _ = x.shape
         q = self.q_norm(self.q_proj(x).view(B, T, self.n_heads, self.d)).transpose(1, 2)
         k = self.k_norm(self.k_proj(x).view(B, T, self.n_kv, self.d)).transpose(1, 2)
         v = self.v_proj(x).view(B, T, self.n_kv, self.d).transpose(1, 2)
-        q, k = rotary(q, positions), rotary(k, positions)
+        q, k = rotate(q, angles), rotate(k, angles)
         cache.write(self.layer, k, v, offset)
         keys, values = cache.view(self.layer, kv_len)
-        # mask[:, None] adds the head axis (one mask for all heads); enable_gqa lets each key-value head serve
-        # its group of query heads without copying it.
-        out = F.scaled_dot_product_attention(q, keys, values, attn_mask=mask[:, None], enable_gqa=True)
+        # enable_gqa lets each key-value head serve its group of query heads without copying it.
+        out = F.scaled_dot_product_attention(q, keys, values, attn_mask=mask, enable_gqa=True)
         return self.o_proj(out.transpose(1, 2).reshape(B, T, self.n_heads * self.d))
 
 
@@ -125,24 +125,51 @@ class Block(nn.Module):
         self.post_attention_layernorm = RMSNorm(cfg.hidden_size, cfg.rms_norm_eps)
         self.mlp = MLP(cfg)
 
-    def forward(self, x, positions, rotary, cache, mask, kv_len, offset):
-        x = x + self.self_attn(self.input_layernorm(x), positions, rotary, cache, mask, kv_len, offset)
+    def forward(self, x, angles, cache, mask, kv_len, offset):
+        x = x + self.self_attn(self.input_layernorm(x), angles, cache, mask, kv_len, offset)
         return x + self.mlp(self.post_attention_layernorm(x))
 
 
-def attention_mask(lengths: torch.Tensor, pending: torch.Tensor, kv_len: int) -> torch.Tensor:
-    """Which cache rows each new token attends to: [B, T, kv_len] bool.
+def attention_window(cache: KVCache, pending: torch.Tensor | None, new: int, offset: int):
+    """What a pass of `new` tokens attends to: (mask, kv_len).
 
-    lengths: [B] committed rows per sequence, visible to every new token.
-    pending: [B, T, P] which of the P pending rows each new token sees.
-    Rows past the pending region are stale (rejected drafts, earlier rounds) and stay hidden.
+    Every new token sees the committed prefix. `pending` ([B, T, P] or [T, P] bool) says which of the P
+    pending rows (earlier draft passes and this one) each new token sees; None means all earlier ones and
+    causal within the pass. The mask comes back as [B, 1, T, kv_len], or as None when nothing has to be
+    hidden, which is the case for the one-token step of plain decoding.
     """
-    B, T, P = pending.shape
-    attend = torch.zeros(B, T, kv_len, dtype=torch.bool, device=pending.device)
-    for b, n in enumerate(lengths.tolist()):           # one sync for the whole batch; B is small
-        attend[b, :, :n] = True
-        attend[b, :, n:n + P] = pending[b]
-    return attend
+    P = offset + new
+    if not cache.aligned:
+        return _ragged_window(cache, pending, new, P)
+    start = cache.lengths[0]
+    kv_len = start + P                              # rows past this are stale and simply not read
+    if kv_len > cache.max_len:
+        raise ValueError(f"cache holds {cache.max_len} rows, this pass needs {kv_len}")
+    device = cache.k.device
+    if pending is None:
+        if new == 1:
+            return None, kv_len
+        # Token i of this pass is pending row offset + i: it sees every row up to and including its own.
+        pending = torch.ones(new, P, dtype=torch.bool, device=device).tril(diagonal=offset)
+    pending = pending.expand(cache.batch, new, P)
+    prefix = torch.ones(cache.batch, new, start, dtype=torch.bool, device=device)
+    return torch.cat([prefix, pending], dim=2)[:, None], kv_len
+
+
+def _ragged_window(cache: KVCache, pending: torch.Tensor | None, new: int, P: int):
+    """The same for sequences of different lengths: each row of the batch gets its own prefix width."""
+    device = cache.k.device
+    kv_len = max(cache.lengths) + P
+    if kv_len > cache.max_len:
+        raise ValueError(f"cache holds {cache.max_len} rows, this pass needs {kv_len}")
+    if pending is None:
+        pending = torch.ones(new, P, dtype=torch.bool, device=device).tril(diagonal=P - new)
+    pending = pending.expand(cache.batch, new, P)
+    mask = torch.zeros(cache.batch, new, kv_len, dtype=torch.bool, device=device)
+    for b, length in enumerate(cache.lengths):
+        mask[b, :, :length] = True
+        mask[b, :, length:length + P] = pending[b]
+    return mask[:, None], kv_len
 
 
 @dataclass
@@ -164,6 +191,22 @@ class Qwen3(nn.Module):
         n = cfg.num_hidden_layers
         self.taps = (1, n // 2, n - 3)   # low, middle and high features for the draft head
 
+    def embed(self, tokens: torch.Tensor) -> torch.Tensor:
+        """Token embeddings on the tokens' device. The table itself may live elsewhere (`embedding_to_cpu`)."""
+        table = self.embed_tokens.weight
+        return self.embed_tokens(tokens.to(table.device)).to(tokens.device)
+
+    def embedding_to_cpu(self) -> bool:
+        """Move the embedding table off the GPU; returns whether it did.
+
+        A lookup needs no GPU, and for a large target the table is over a gigabyte that head training has no
+        room for. Not possible where the table doubles as the output layer (tied weights).
+        """
+        if self.cfg.tie_word_embeddings:
+            return False
+        self.embed_tokens.to("cpu")
+        return True
+
     def new_cache(self, batch: int, max_len: int) -> KVCache:
         p = self.lm_head.weight
         return KVCache(self.cfg.num_hidden_layers, batch, self.cfg.num_key_value_heads, self.cfg.head_dim,
@@ -183,26 +226,15 @@ class Qwen3(nn.Module):
                 Default offset .. offset + T - 1.
         """
         B, T = tokens.shape
-        dev = tokens.device
-        pending = offset + T                            # pending rows once this pass is written
-        if mask is None:
-            # Token i of this pass is pending row offset + i: it sees every row up to and including its own.
-            mask = torch.ones(T, pending, dtype=torch.bool, device=dev).tril(diagonal=offset)
         if depth is None:
-            depth = torch.arange(offset, pending, device=dev)
-        mask = mask.expand(B, T, pending)
-        positions = cache.lengths[:, None] + depth.expand(B, T)
+            depth = torch.arange(offset, offset + T, device=tokens.device)
+        angles = self.rotary.at(cache.starts() + depth.expand(B, T), self.lm_head.weight.dtype)
+        attend, kv_len = attention_window(cache, mask, T, offset)
 
-        need = int(cache.lengths.max()) + pending
-        if need > cache.max_len:
-            raise ValueError(f"cache holds {cache.max_len} rows, this pass needs {need}")
-        kv_len = min(cache.max_len, math.ceil(need / KV_BUCKET) * KV_BUCKET)
-        attend = attention_mask(cache.lengths, mask, kv_len)
-
-        x = self.embed_tokens(tokens)
+        x = self.embed(tokens)
         taps = []
         for i, block in enumerate(self.layers):
-            x = block(x, positions, self.rotary, cache, attend, kv_len, offset)
+            x = block(x, angles, cache, attend, kv_len, offset)
             if i in self.taps:
                 taps.append(x)
         logits = self.lm_head(self.norm(x))
