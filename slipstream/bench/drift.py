@@ -21,6 +21,7 @@ import numpy as np
 import torch
 
 from ..decode import generate
+from ..device import pick_device
 from ..drafters import HeadDrafter
 from ..model import Qwen3
 from ..train.data import chat_ids, prompts
@@ -99,16 +100,21 @@ def main():
     ap.add_argument("--updates", type=int, default=4)
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--loss", default="kl", choices=["kl", "tv"])
+    ap.add_argument("--steps", type=int, default=3, help="unroll depth of an update; use the head's training depth")
+    ap.add_argument("--positions", type=int, default=128, help="rows per unroll step in an update's loss (0: all)")
     ap.add_argument("--train-len", type=int, default=640, help="longest sequence an update trains on, in tokens")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
 
     from transformers import AutoTokenizer
-    dev = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
+    dev = torch.device(pick_device())
     tok = AutoTokenizer.from_pretrained(a.target, token=False)
     target = Qwen3.load(a.target, dtype=torch.bfloat16 if dev.type == "cuda" else torch.float32, device=dev)
     eos = {tok.convert_tokens_to_ids(t) for t in ["<|im_end|>", "<|endoftext|>"]}
     shape = SHAPES[a.shape]
+    # A head that learns needs its gradients and Adam's moments on the card. Next to a large target that
+    # only fits with the embedding table on the CPU, and then every policy decodes that way, frozen included.
+    embedding_on_cpu = dev.type == "cuda" and target.embedding_to_cpu()
 
     def serve(head, ids, learner=None) -> dict:
         res = generate(target, ids, a.max_new, 0.0, HeadDrafter(head, learner=learner, **shape), "match", eos)
@@ -116,7 +122,8 @@ def main():
 
     # What decides the numbers. The policies and seeds asked for may differ between a run and its rerun.
     args = {k: str(v) for k, v in vars(a).items() if k not in ("policies", "seeds", "out")}
-    results = {"environment": environment(dev), "args": args, "shape": shape, "runs": resume(a.out, args)}
+    results = {"environment": environment(dev), "args": args, "shape": shape,
+               "embedding_on_cpu": embedding_on_cpu, "runs": resume(a.out, args)}
     done = {(r["policy"], r["seed"]) for r in results["runs"]}
     for seed in a.seeds:
         stream, probe_set = build_stream(tok, a.phases, a.n, a.probe, seed, dev)
@@ -128,7 +135,7 @@ def main():
             head = load_head(target, a.head).float()                   # every policy starts from the same head
             learner = OnlineLearner(head, policy, a.buffer, a.replay_rate, a.replay, lr=a.lr, loss=a.loss,
                                     update_every=a.update_every, updates=a.updates, batch=a.batch, max_len=a.train_len,
-                                    seed=seed)
+                                    seed=seed, steps=a.steps, positions=a.positions or None)
 
             def probe() -> float:
                 return pooled_tau([serve(head, ids) for ids in probe_set])

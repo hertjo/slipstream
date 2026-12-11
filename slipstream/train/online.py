@@ -44,6 +44,13 @@ class Episode:
     # Rejected children of kept nodes: (position of the parent, the child's token, its label ids and probs).
     siblings: list[tuple[int, int, torch.Tensor, torch.Tensor]] = field(default_factory=list)
 
+    def to(self, device) -> "Episode":
+        """A copy with its tensors on `device`."""
+        def move(tensors):
+            return [t.to(device) for t in tensors]
+        return Episode(self.tokens, move(self.taps), move(self.label_ids), move(self.label_probs), self.labelled,
+                       [(pos, tok, ids.to(device), probs.to(device)) for pos, tok, ids, probs in self.siblings])
+
 
 def raw_taps(head: Head, out: Output) -> torch.Tensor:
     """What `Head.features` fuses, before the fuse layer: [T, C]. Stored raw so that fuse keeps training."""
@@ -80,19 +87,27 @@ class OnlineLearner:
     def __init__(self, head: Head, policy: str = "recent", buffer_requests: int = 32, replay_rate: float = 0.3,
                  replay_path: Path | None = None, top_k: int = 64, steps: int = 3, decay: float = 0.8,
                  loss: str = "kl", lr: float = 5e-5, update_every: int = 4, updates: int = 4, batch: int = 4,
-                 max_len: int = 640, seed: int = 0):
+                 max_len: int = 640, seed: int = 0, positions: int | None = 128, replay_pool: int = 256):
         assert policy in POLICIES
         assert policy != "replay" or replay_path is not None, "replay needs the original training file"
         self.head, self.policy = head.float(), policy          # the head learns in fp32 whatever the target runs in
         self.top_k, self.steps, self.decay, self.loss = top_k, steps, decay, loss
         self.replay_rate, self.update_every, self.updates, self.batch = replay_rate, update_every, updates, batch
         self.max_len = max_len
+        # As in offline training: each unroll step's loss is a mean over this many uniformly drawn rows, an
+        # unbiased estimate that keeps the vocabulary-sized tensors small enough for a large target.
+        self.positions = positions
+        self.draws = torch.Generator().manual_seed(seed)
         self.buffer: deque[Episode] = deque(maxlen=buffer_requests)
         self.episode: Episode | None = None
         self.requests = 0
         self.rng = random.Random(seed)
         self.opt = torch.optim.AdamW(head.parameters(), lr=lr, betas=(0.9, 0.95), weight_decay=0.0)
-        self.replay_lines = Path(replay_path).read_text().splitlines() if policy == "replay" else []
+        # Replay draws from a fixed pool of training sequences. Each one needs a target pass for its features
+        # and labels; that pass is made once, the first time the sequence is drawn, and kept on the CPU.
+        lines = Path(replay_path).read_text().splitlines() if policy == "replay" else []
+        self.replay_lines = random.Random(seed).sample(lines, min(replay_pool, len(lines)))
+        self.replay_cache: dict[int, Episode] = {}
         # Where the time goes: collecting labels during decoding, gradient steps, target passes for replay.
         self.seconds = {"collect": 0.0, "update": 0.0, "replay_target": 0.0}
         self.losses: list[float] = []
@@ -124,19 +139,22 @@ class OnlineLearner:
         t0 = time.perf_counter()
         ep = self.episode
         taps = raw_taps(self.head, target)
-        ids, probs = top_k_label(target.logits[0], self.top_k)
         first = len(ep.taps)                                   # the position of the round's root
         on_path = {node: first + i for i, node in enumerate(path)}
-        kept = taps[torch.tensor(path, device=taps.device)]    # a copy: a view would keep every node's states alive
-        for i, node in enumerate(path):
+        rejected = [node for node, parent in enumerate(tree.parents) if node not in on_path and parent in on_path]
+        # Labels only for the nodes that are stored: the kept path and the rejected children of its nodes.
+        # A softmax over the vocabulary for every node of the tree would be most of the collecting time.
+        wanted = torch.tensor(path + rejected, device=taps.device)
+        ids, probs = top_k_label(target.logits[0, wanted], self.top_k)
+        kept = taps[wanted[: len(path)]]                       # a copy: a view would keep every node's states alive
+        for i in range(len(path)):
             ep.taps.append(kept[i])
-            ep.label_ids.append(ids[node])
-            ep.label_probs.append(probs[node])
+            ep.label_ids.append(ids[i])
+            ep.label_probs.append(probs[i])
             ep.labelled.append(True)
-        ep.tokens += [int(tree.tokens[node]) for node in path[1:]] + [token]
-        for node, parent in enumerate(tree.parents):
-            if node not in on_path and parent in on_path:
-                ep.siblings.append((on_path[parent], int(tree.tokens[node]), ids[node], probs[node]))
+        ep.tokens += [tree.ids[node] for node in path[1:]] + [token]
+        for j, node in enumerate(rejected, start=len(path)):
+            ep.siblings.append((on_path[tree.parents[node]], tree.ids[node], ids[j], probs[j]))
         self.seconds["collect"] += time.perf_counter() - t0
 
     def end_request(self) -> None:
@@ -177,6 +195,8 @@ class OnlineLearner:
             values.append(v)
             feat = out[0]
             rows = labelled[s:s + n].nonzero()[:, 0]                                 # anchors whose label exists
+            if self.positions is not None and len(rows) > self.positions:
+                rows = rows[torch.randperm(len(rows), generator=self.draws)[: self.positions].to(dev)]
             if len(rows):
                 step_loss = coarse_divergence(head.logits(feat[rows]), label_ids[rows + s], label_probs[rows + s],
                                               self.loss)
@@ -194,6 +214,8 @@ class OnlineLearner:
         """
         dev, L = g.device, len(g)
         sibs = [s for s in ep.siblings if 1 <= s[0] - first < L - 1]                  # parents inside the window
+        if self.positions is not None and len(sibs) > self.positions:
+            sibs = [sibs[i] for i in torch.randperm(len(sibs), generator=self.draws)[: self.positions].tolist()]
         if not sibs:
             return torch.zeros(0, device=dev)
         anchors = torch.tensor([s[0] - first for s in sibs], device=dev)
@@ -207,9 +229,12 @@ class OnlineLearner:
     @torch.no_grad()
     def replay_episode(self) -> Episode:
         """A sequence of the original training data, with features and labels from a fresh target pass."""
-        t0 = time.perf_counter()
         target, dev = self.head.target, self.head.fc.weight.device
-        row = json.loads(self.rng.choice(self.replay_lines))
+        index = self.rng.randrange(len(self.replay_lines))
+        if index in self.replay_cache:
+            return self.replay_cache[index].to(dev)
+        t0 = time.perf_counter()
+        row = json.loads(self.replay_lines[index])
         ids = (row["prompt"] + row["response"])[: self.max_len + len(row["prompt"])]   # keep some response
         out = target(torch.tensor([ids[:-1]], device=dev), target.new_cache(1, len(ids)))
         label_ids, label_probs = top_k_label(out.logits[0], self.top_k)
@@ -218,6 +243,7 @@ class OnlineLearner:
                      label_probs=list(label_probs), labelled=[j >= first_label for j in range(len(ids) - 1)])
         sync(dev)
         self.seconds["replay_target"] += time.perf_counter() - t0
+        self.replay_cache[index] = ep.to("cpu")
         return ep
 
     def update(self) -> None:
