@@ -1,6 +1,7 @@
 """Timing that survives scrutiny: warm-up kept apart, device-synchronised clocks, intervals on every ratio."""
 from __future__ import annotations
 
+import os
 import platform
 import subprocess
 from dataclasses import asdict, dataclass
@@ -12,11 +13,11 @@ import torch
 def environment(device: torch.device) -> dict:
     """Everything a reader needs to know before trusting a number."""
     gpu = torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor() or device.type
-    try:
+    commit = os.environ.get("SLIPSTREAM_COMMIT")     # set by cloud/run.sh, where there is no .git
+    if not commit:
         git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-        commit = git.stdout.strip()
-    except OSError:
-        commit = "unknown"
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
+        commit = (git.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")) or "unknown"
     return {"device": device.type, "gpu": gpu, "torch": torch.__version__, "commit": commit}
 
 

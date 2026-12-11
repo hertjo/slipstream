@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# The offline experiments for one target, in their fixed order: data, the main head, the ablation heads,
+# the speed table (E1) and the ablations (E2).
+#
+#   MAX_HOURS=12 cloud/run.sh bash scripts/experiments.sh                          # Qwen3-8B, full size
+#   TARGET=Qwen/Qwen3-0.6B TAG=rehearsal N_TRAIN=300 N_EVAL=4 MAX_NEW=64 \
+#     cloud/run.sh bash scripts/experiments.sh                                     # a rehearsal in minutes
+#
+# Every step skips work that is already done, and training resumes from its last checkpoint, so after a
+# preemption the same command continues where the run stopped.
+set -euo pipefail
+TARGET=${TARGET:-Qwen/Qwen3-8B}
+DRAFT=${DRAFT:-Qwen/Qwen3-0.6B}              # the separate draft model of the baseline rows
+TAG=${TAG:-8b}
+N_TRAIN=${N_TRAIN:-20000}                    # training prompts
+N_EVAL=${N_EVAL:-40}                         # held-out prompts per domain
+MAX_NEW=${MAX_NEW:-192}                      # tokens generated per evaluation prompt
+MAX_LEN=${MAX_LEN:-640}                      # training sequences are cut to this many tokens
+DATA=data/chat-$TAG.jsonl
+RESULTS=docs/results/$TAG
+mkdir -p $RESULTS
+
+# 1. Training data: the target's own replies to chat prompts, generated with vLLM in its own environment.
+if [ ! -f "${DATA%.jsonl}.meta.json" ]; then
+  uv venv -q .venv-gen && uv pip install -q --python .venv-gen vllm datasets
+  VLLM_WORKER_MULTIPROC_METHOD=spawn PYTHONPATH=. .venv-gen/bin/python -m slipstream.train.data \
+    --target $TARGET --domain chat --n $N_TRAIN --max-new 256 --engine vllm --out $DATA
+fi
+
+train() {                                    # train <name> <extra arguments...>
+  local out=runs/head-$TAG-$1; shift
+  [ -f $out/head.safetensors ] || python -m slipstream.train.offline --target $TARGET --data $DATA \
+    --out $out --epochs 1 --accumulate 16 --max-len $MAX_LEN "$@"
+}
+
+# 2. The main head, then 3. one head per ablation, each differing from the main one in a single thing.
+train main
+train single-layer --single-layer            # input: the last layer only, not three fused layers
+train no-unroll --steps 1                    # no training-time test
+train tv --loss tv --init runs/head-$TAG-main --epochs 0.25 --lr 1e-4    # total variation, as fine-tuning
+
+# 4. E1: plain decoding, a draft model and the main head, on every domain, greedy and sampled.
+python -m slipstream.bench.run --target $TARGET --draft-model $DRAFT --head runs/head-$TAG-main \
+  --domains mtbench code math medical --n $N_EVAL --max-new $MAX_NEW --temperature 0 1 --out $RESULTS/e1.json
+
+# 5. E2: the ablation heads next to the main one, on the chat benchmark.
+python -m slipstream.bench.run --target $TARGET --head runs/head-$TAG-main --head runs/head-$TAG-single-layer \
+  --head runs/head-$TAG-no-unroll --head runs/head-$TAG-tv \
+  --domains mtbench --n $N_EVAL --max-new $MAX_NEW --temperature 0 1 --out $RESULTS/e2.json
+echo "== experiments done"

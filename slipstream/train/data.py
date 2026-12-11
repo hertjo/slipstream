@@ -16,6 +16,8 @@ from pathlib import Path
 
 import torch
 
+from ..device import pick_device
+
 os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
 
@@ -112,7 +114,7 @@ def respond_vllm(target_id: str, texts: list[str], out: Path, max_new: int, temp
                   flush=True)
     out.with_suffix(".meta.json").write_text(json.dumps(
         {"target": target_id, "max_new": max_new, "temperature": temperature, "prompts": len(texts),
-         "engine": "vllm"}, indent=1))
+         "engine": "vllm", "tokens_this_call": made, "seconds_this_call": round(time.time() - t0, 1)}, indent=1))
 
 
 def main():
@@ -135,7 +137,7 @@ def main():
         os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
         respond_vllm(a.target, texts, a.out, a.max_new, a.temperature)
     else:
-        dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+        dev = pick_device()
         respond(a.target, texts, a.out, a.max_new, a.temperature, a.batch, dev)
 
 
