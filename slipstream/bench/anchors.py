@@ -46,7 +46,7 @@ def main():
         os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
         from vllm import LLM, SamplingParams
         from vllm.inputs import TokensPrompt
-        llm = LLM(a.model, dtype="bfloat16", gpu_memory_utilization=0.85, seed=0)
+        llm = LLM(a.model, dtype="bfloat16", gpu_memory_utilization=0.92, max_model_len=4096, seed=0)
         tok = llm.get_tokenizer()
         requests = [chat_ids(tok, t) for t in texts]
 

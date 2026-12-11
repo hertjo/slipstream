@@ -15,7 +15,8 @@ TAG=${TAG:-8b}
 N_TRAIN=${N_TRAIN:-20000}                    # training prompts
 N_EVAL=${N_EVAL:-40}                         # held-out prompts per domain
 MAX_NEW=${MAX_NEW:-192}                      # tokens generated per evaluation prompt
-MAX_LEN=${MAX_LEN:-640}                      # training sequences are cut to this many tokens
+MAX_LEN=${MAX_LEN:-448}                      # training sequences are cut to this many tokens; an update
+                                             # at 512 peaks at 21.3 of the L4's 22.0 GB with Qwen3-8B, 640 does not fit
 DATA=data/chat-$TAG.jsonl
 RESULTS=docs/results/$TAG
 mkdir -p $RESULTS

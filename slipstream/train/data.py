@@ -96,7 +96,9 @@ def respond_vllm(target_id: str, texts: list[str], out: Path, max_new: int, temp
     for decoding experiments. Written in chunks so a preempted run resumes where it stopped."""
     from vllm import LLM, SamplingParams
     from vllm.inputs import TokensPrompt
-    llm = LLM(target_id, dtype="bfloat16", gpu_memory_utilization=0.85, seed=0)
+    # max_model_len: Qwen3 advertises 40k tokens of context, and reserving KV cache for that leaves an
+    # 8B model no room on a 24 GB card. Prompts and replies here stay far below 4096.
+    llm = LLM(target_id, dtype="bfloat16", gpu_memory_utilization=0.92, max_model_len=4096, seed=0)
     tok = llm.get_tokenizer()
     params = SamplingParams(temperature=temperature, max_tokens=max_new, seed=0)
     done = sum(1 for _ in out.open()) if out.exists() else 0
