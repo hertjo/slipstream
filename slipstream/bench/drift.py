@@ -32,9 +32,9 @@ from .timing import environment
 os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
 
-def build_stream(tok, phases: list[str], n: int, probe: int, seed: int, dev):
+def build_stream(tok, phases: list[str], lengths: list[int], probe: int, seed: int, dev):
     """Requests per phase, and the chat probe set. A domain that appears twice gets different prompts."""
-    need = {d: phases.count(d) * n for d in set(phases)}
+    need = {d: sum(n for p, n in zip(phases, lengths) if p == d) for d in set(phases)}
     need["chat"] = need.get("chat", 0) + probe
     pool = {d: prompts(d, "test", count, seed) for d, count in need.items()}
     for d, count in need.items():
@@ -46,7 +46,7 @@ def build_stream(tok, phases: list[str], n: int, probe: int, seed: int, dev):
     probe_set = [encode(t) for t in pool["chat"][:probe]]
     pool["chat"] = pool["chat"][probe:]
     stream = []
-    for domain in phases:
+    for domain, n in zip(phases, lengths):
         stream.append([encode(t) for t in pool[domain][:n]])
         pool[domain] = pool[domain][n:]
     return stream, probe_set
@@ -87,6 +87,7 @@ def main():
     ap.add_argument("--replay", type=Path, default=None, help="the head's training file, for the replay policy")
     ap.add_argument("--phases", nargs="+", default=["chat", "code", "medical", "chat"])
     ap.add_argument("--n", type=int, default=60, help="requests per phase")
+    ap.add_argument("--lengths", type=int, nargs="+", default=None, help="requests of each phase, if they differ")
     ap.add_argument("--probe", type=int, default=12, help="held-out chat prompts for the forgetting probe")
     ap.add_argument("--max-new", type=int, default=128)
     ap.add_argument("--policies", nargs="+", default=list(POLICIES), choices=POLICIES)
@@ -106,6 +107,8 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
 
+    lengths = a.lengths or [a.n] * len(a.phases)
+    assert len(lengths) == len(a.phases), "--lengths needs one number per phase"
     from transformers import AutoTokenizer
     dev = torch.device(pick_device())
     tok = AutoTokenizer.from_pretrained(a.target, token=False)
@@ -126,7 +129,7 @@ def main():
                "embedding_on_cpu": embedding_on_cpu, "runs": resume(a.out, args)}
     done = {(r["policy"], r["seed"]) for r in results["runs"]}
     for seed in a.seeds:
-        stream, probe_set = build_stream(tok, a.phases, a.n, a.probe, seed, dev)
+        stream, probe_set = build_stream(tok, a.phases, lengths, a.probe, seed, dev)
         for policy in a.policies:
             if (policy, seed) in done:
                 print(f"seed {seed} {policy:7s} already in {a.out}, skipped", flush=True)

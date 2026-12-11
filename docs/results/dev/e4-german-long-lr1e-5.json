@@ -1,0 +1,6882 @@
+{
+ "environment": {
+  "device": "cuda",
+  "gpu": "NVIDIA L4",
+  "torch": "2.15.0+cu132",
+  "commit": "14330cd"
+ },
+ "args": {
+  "target": "Qwen/Qwen3-0.6B",
+  "head": "runs/head-0.6b-chat-20k",
+  "replay": "data/chat-0.6b-20k.jsonl",
+  "phases": "['chat', 'german', 'chat']",
+  "n": "60",
+  "lengths": "[40, 600, 40]",
+  "probe": "12",
+  "max_new": "128",
+  "shape": "tree",
+  "window": "8",
+  "replay_rate": "0.3",
+  "buffer": "32",
+  "lr": "1e-05",
+  "update_every": "4",
+  "updates": "4",
+  "batch": "4",
+  "loss": "kl",
+  "steps": "3",
+  "positions": "128",
+  "train_len": "640"
+ },
+ "shape": {
+  "depth": 5,
+  "k": 4,
+  "width": 8
+ },
+ "embedding_on_cpu": false,
+ "runs": [
+  {
+   "policy": "recent",
+   "seed": 0,
+   "commit": "14330cd",
+   "requests": [
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.002058301000005,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02703276299999402,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.242833823000012,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.021915153000009013,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.368634763000017,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028514539000070727,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.252974610000024,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02165279399997644,
+     "update_s": 1.8247476889999916,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 39,
+     "decode_s": 2.455566312000002,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.017542981999866925,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.663131034999992,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024075087000085205,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.2810200520000024,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.021824469000137015,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.0418817240000067,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.020628558999845836,
+     "update_s": 1.50078195399999,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.6072316610000144,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023985619000086444,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.0543902400000036,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02138088899999957,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.375881461000006,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02297345500014103,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 2.9928707200000133,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02102257999999324,
+     "update_s": 1.483272587999977,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 8,
+     "decode_s": 0.5007882799999948,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.005584336999987727,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3705617650000192,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023394671000033895,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.199903962999997,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022259335000029523,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4095042589999878,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023108130999872856,
+     "update_s": 1.495682205999998,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.468315899000004,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023930725000127495,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.1276355239999987,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02096155499998531,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.547405093000009,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023249048999957722,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.1498521350000033,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.020985419999874466,
+     "update_s": 1.4915020149999805,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.678593425000031,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023569187999953556,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 2.8300944520000257,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.01922692099986989,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.254285949000007,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02141444299985551,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 111,
+     "passes": 34,
+     "decode_s": 2.134185513000034,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.015152197999952932,
+     "update_s": 1.4876891160000127,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 4.159823845000005,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.027455817000145544,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.7939134999999737,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02522378600014008,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4278497130000005,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02247405300028049,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.8839827320000495,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025670413000113967,
+     "update_s": 1.481459559999962,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.9595034219999548,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026854000000014366,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 100,
+     "passes": 56,
+     "decode_s": 3.53454966999999,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02404159799999661,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.7823318019999874,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025637245000041275,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.714653096999996,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024490406000438725,
+     "update_s": 1.464743382999984,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.548972372000037,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024447487999850637,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.306991469000025,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.029054103000419218,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.044732186000033,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026626598000007107,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3113492770000335,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022735579000027428,
+     "update_s": 1.4660643660000119,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.135990832999994,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.021999575000108962,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.085888662000002,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026575327000045945,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.5259921960000042,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02375656000026538,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 18,
+     "passes": 7,
+     "decode_s": 0.4363714360000017,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.003990826999881847,
+     "update_s": 1.4578607139999917,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 85,
+     "passes": 76,
+     "decode_s": 4.722597510000014,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030243128999984492,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.526966834999996,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040663163999965946,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.747764496000002,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0426481139999737,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.8707413359999805,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04326500899958319,
+     "update_s": 1.4565615280000088,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.773060347000012,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04124822999983735,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.469483245000049,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040091536999341315,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 50,
+     "passes": 48,
+     "decode_s": 3.0364356129999805,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01980876500016393,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 121,
+     "decode_s": 7.557990156000017,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.045782489000202986,
+     "update_s": 1.4558609860000047,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 63,
+     "passes": 50,
+     "decode_s": 3.251845949000028,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02135312000001477,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.735179592999998,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040352307000262044,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 27,
+     "passes": 24,
+     "decode_s": 1.5493289359999949,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010687840999878517,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.913024044999986,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04339365300006648,
+     "update_s": 1.424881317000029,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 45,
+     "passes": 34,
+     "decode_s": 2.178682908999974,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015094210000142994,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 7.045714186999987,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0443175519998249,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 83,
+     "decode_s": 5.337474737999969,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034061138000140545,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 61,
+     "decode_s": 3.933597598999995,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02518362099976912,
+     "update_s": 1.4236427839999806,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 56,
+     "passes": 48,
+     "decode_s": 3.0661232499999755,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019947349999995367,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 96,
+     "decode_s": 6.154560686000025,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038067695999927764,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.799717902999987,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04380822300026921,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.830373084999962,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04210516299968958,
+     "update_s": 1.4476698060000217,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 10,
+     "decode_s": 0.6540559570000255,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.005361578999952599,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.909734120999985,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044758913999487504,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.778318393000063,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04215751500038323,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 7.101977365000039,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.047349558999371766,
+     "update_s": 1.4127270099999123,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 6.936617672000011,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044043334999628314,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 34,
+     "decode_s": 2.1445593029999372,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01524478999999701,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 49,
+     "passes": 23,
+     "decode_s": 1.4881404079999356,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01183161800020116,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 3.1164567320000742,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022634130000255936,
+     "update_s": 1.462351419000015,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.346668611000041,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04144332199928158,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 115,
+     "decode_s": 7.418969182999945,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0447727709999981,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.584766770999977,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04080027499969674,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.882325649999984,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04327256499982468,
+     "update_s": 1.5472263630000498,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.892922601000009,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044241092999641296,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.653298274000008,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0366567990005251,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 112,
+     "decode_s": 7.129924369000037,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04525925200096026,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.794588977999979,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042422214000794156,
+     "update_s": 1.4956382330000224,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.7731783399999586,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037373446999708904,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 82,
+     "passes": 67,
+     "decode_s": 4.306387240999925,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02669987800004492,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 42,
+     "passes": 36,
+     "decode_s": 2.308161810999991,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01495935700006612,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 44,
+     "passes": 41,
+     "decode_s": 2.6025345010000365,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016877466999630997,
+     "update_s": 1.390496569999982,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.966269569000019,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04501744399999552,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.881115156000078,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03745093500015173,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 46,
+     "decode_s": 2.959776490000081,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020449748000260115,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.185181588999967,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040018865000774895,
+     "update_s": 1.4449791239999286,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 102,
+     "decode_s": 6.514390866999975,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04074710200018217,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 46,
+     "decode_s": 2.879472271000054,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018494603999783976,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 79,
+     "decode_s": 5.026204629999938,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.032287399000210826,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.792053129999999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041439251000952027,
+     "update_s": 1.4465808679999554,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.817884941999978,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037439591000065775,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 80,
+     "decode_s": 5.220208958999933,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03234448899945619,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 54,
+     "passes": 43,
+     "decode_s": 2.712212094999927,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01691695300041829,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.752963715999954,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02416394100043817,
+     "update_s": 1.454305717000011,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 7.116704715999958,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0446102610003436,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.712570848000041,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04346480400067776,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 47,
+     "decode_s": 3.0679133400000183,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020318475000067338,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 7.025195327999995,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04423456699953476,
+     "update_s": 1.453180925999959,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 7.035357159,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04643532999989475,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.7879811169999584,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026483076999284094,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.429976592999992,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041864683000198966,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.5264531010000155,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03704639700004009,
+     "update_s": 1.4640428320000183,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.4299955459999865,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03968537099910918,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 77,
+     "decode_s": 4.92889525999999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03135889100042277,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.2435553679999884,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02844583700050407,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 123,
+     "passes": 107,
+     "decode_s": 6.791119250999941,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04213335700001153,
+     "update_s": 1.437687808000078,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.9013834819999147,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025252367999542003,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 18,
+     "decode_s": 1.1511660600000369,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008604582999851118,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 71,
+     "passes": 54,
+     "decode_s": 3.437230389999968,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0225056650000397,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 73,
+     "passes": 64,
+     "decode_s": 4.031936407999979,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025452319000351054,
+     "update_s": 1.489201310999988,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 83,
+     "passes": 71,
+     "decode_s": 4.441138807000016,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026799775000654336,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.278416382000046,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03844008900045992,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.765355935999992,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04079512100076954,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 80,
+     "decode_s": 5.089419197999973,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03231669800004511,
+     "update_s": 1.4482923450000271,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.533799574999989,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03929379099997732,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.197126860000026,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038126404000422554,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 7.11282648100007,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042646098999853166,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 85,
+     "passes": 53,
+     "decode_s": 3.412919620000025,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021854419999272068,
+     "update_s": 1.4633611750000455,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.908231778999948,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03700656599971808,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 97,
+     "decode_s": 6.311523888000011,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04022713599988492,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 118,
+     "passes": 84,
+     "decode_s": 5.325855188000105,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.032224963999738065,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 23,
+     "passes": 17,
+     "decode_s": 1.0735522630000105,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007615370000166877,
+     "update_s": 1.4641057659999888,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 97,
+     "passes": 79,
+     "decode_s": 4.974564953000026,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03070416500020201,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 5.877906731000053,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03678868300050908,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 101,
+     "passes": 61,
+     "decode_s": 3.903040926000017,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025790839999672244,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 66,
+     "passes": 53,
+     "decode_s": 3.6006380469999613,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021702377999872624,
+     "update_s": 1.4104245290000108,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.518954908000069,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03901801099925706,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.977037147000033,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04186449400026504,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 87,
+     "decode_s": 5.541496684000094,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03494147900039479,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 78,
+     "decode_s": 5.036702982000065,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031616783000004034,
+     "update_s": 1.4575900219999767,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 34,
+     "passes": 30,
+     "decode_s": 1.970475577000002,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.012909600000284627,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 87,
+     "passes": 72,
+     "decode_s": 4.733715091000022,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03120927700035736,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 34,
+     "passes": 27,
+     "decode_s": 1.8115396809999993,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013023030000340441,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.696765453000012,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0260120640000423,
+     "update_s": 1.487732101000006,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.434803518999956,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0291805920007846,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 105,
+     "passes": 88,
+     "decode_s": 5.717978486999982,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03754601999980878,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 15,
+     "passes": 10,
+     "decode_s": 0.6687234800000397,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.006844346999969275,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 48,
+     "passes": 36,
+     "decode_s": 2.2992275990000053,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015514029000200935,
+     "update_s": 1.4697621550000122,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 40,
+     "passes": 23,
+     "decode_s": 1.554496835000009,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.011098796999704064,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 93,
+     "passes": 77,
+     "decode_s": 4.9863361969999005,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03379496499985635,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 93,
+     "passes": 49,
+     "decode_s": 3.2651446490000353,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022306804999971064,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.569524823000052,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030744263000087813,
+     "update_s": 1.4311664830000836,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 32,
+     "passes": 14,
+     "decode_s": 0.9064358389999825,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007171531000153664,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 57,
+     "decode_s": 3.6884450000000015,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024854333000462248,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.539800527000011,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04197920799992971,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.749637722999978,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04354548799960867,
+     "update_s": 1.4462682890000451,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 13,
+     "passes": 7,
+     "decode_s": 0.483771833999981,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.00452999499998441,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.8327765269999645,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026358001000630793,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.518467838999982,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04065965899974344,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.333827763000045,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04125525000063135,
+     "update_s": 1.3663644980000527,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 107,
+     "passes": 86,
+     "decode_s": 5.490755138000054,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03508757799977502,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 118,
+     "passes": 64,
+     "decode_s": 4.147941859999946,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02802186199926382,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 51,
+     "passes": 43,
+     "decode_s": 2.862385054000015,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019400592999886612,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.449794642000029,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023528724999778206,
+     "update_s": 1.4724381600000243,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.506697399000018,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023795450999386958,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.226800795000031,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039628137999443425,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.298520160999942,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03919854700097858,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 122,
+     "passes": 89,
+     "decode_s": 5.7060130679999475,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.035090512999886414,
+     "update_s": 1.5337604670000928,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.24390263500004,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0386369699996294,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 46,
+     "passes": 38,
+     "decode_s": 2.4817876019999403,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016689901000177088,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.342466595000019,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02942390000021078,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 112,
+     "decode_s": 7.159830541000019,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04415939900081867,
+     "update_s": 1.4332472690000486,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 35,
+     "decode_s": 2.245307657000012,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015793771000517154,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 83,
+     "decode_s": 5.43053820199998,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036702144000173575,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 7,
+     "passes": 6,
+     "decode_s": 0.3974309089999224,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.004179396999916207,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 47,
+     "passes": 31,
+     "decode_s": 2.039103827999952,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016167831999382543,
+     "update_s": 1.4361233580000317,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.842899970999952,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04289759099992807,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.350875400999939,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04157658500025718,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.708814193999842,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03822955300074682,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.80944316099999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04417622400046639,
+     "update_s": 1.4287586089999422,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 21,
+     "passes": 18,
+     "decode_s": 1.1514887999999246,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.00851764899994123,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.330763109000145,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04142754100075763,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.676268941999979,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036079957999163526,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.812713104000068,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041809362000321926,
+     "update_s": 1.4363430539999626,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8227286139999705,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02610322999953496,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 21,
+     "passes": 16,
+     "decode_s": 1.0239012419999654,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007724110999561162,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.651188161000164,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0427416460013319,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 87,
+     "decode_s": 5.6246917170001325,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03801904199985984,
+     "update_s": 1.4267469869998877,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 84,
+     "passes": 71,
+     "decode_s": 4.519163162000041,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030065731000149754,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 105,
+     "passes": 75,
+     "decode_s": 4.7441115639999225,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031247147999465597,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 76,
+     "passes": 64,
+     "decode_s": 4.07112180099989,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0258887219990811,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.823963021000054,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03758721999884074,
+     "update_s": 1.4441024269999616,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.444323991999909,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04034163800065471,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.758232514999918,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03637487400169448,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 54,
+     "passes": 40,
+     "decode_s": 2.538091902999895,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.017611064000220722,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.155336662000082,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03315711400023247,
+     "update_s": 1.5091208830001506,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.588641482999947,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040948799999341645,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 5.938735477000137,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03738336400010667,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.928886495999905,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037051657000347404,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.736418521999894,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043605917001059424,
+     "update_s": 1.4883320500000536,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.247454375999951,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04025078599988774,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 118,
+     "passes": 90,
+     "decode_s": 5.859496597999851,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036953900998696554,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 44,
+     "decode_s": 2.844191930999841,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01843825000059951,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.630459016000032,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030031048999717314,
+     "update_s": 1.3880430159999833,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 46,
+     "passes": 36,
+     "decode_s": 2.2671286459999465,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.014730005000501478,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.755658754000024,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03997368400041523,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.641703747000065,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023704423999333812,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 41,
+     "passes": 34,
+     "decode_s": 2.2077355849999094,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.014256566999847564,
+     "update_s": 1.4509041070000421,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 53,
+     "passes": 39,
+     "decode_s": 2.4936109860000215,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01688585099964257,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.464856145999875,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040418699998554075,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.714887911999995,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044023860999686804,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 75,
+     "passes": 32,
+     "decode_s": 2.1125406670000757,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015578841000433385,
+     "update_s": 1.4636678980000397,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.328855566000129,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040334192000273106,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.819371369999999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04116719899820964,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 12,
+     "passes": 10,
+     "decode_s": 0.6326499169999806,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.005695670000022801,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 68,
+     "passes": 43,
+     "decode_s": 3.0076847349998843,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018424941000148465,
+     "update_s": 1.4833699529999649,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.766530734000071,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03697774499937623,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 25,
+     "passes": 19,
+     "decode_s": 1.226790574000006,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008969618999117301,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.5432659369998873,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024894679999761138,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.833459841999911,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037127473999817084,
+     "update_s": 1.4303414609998981,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 92,
+     "passes": 53,
+     "decode_s": 3.409803222000164,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022392335999484203,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.286133142999915,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03931552400081273,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 17,
+     "passes": 11,
+     "decode_s": 0.732745179999938,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.006157137000172952,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 87,
+     "passes": 71,
+     "decode_s": 4.627268738000112,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029457499998670755,
+     "update_s": 1.4927984410001045,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 66,
+     "passes": 36,
+     "decode_s": 2.3332123760001195,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015250072999606346,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 22,
+     "passes": 18,
+     "decode_s": 1.1595945809999648,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.00861948499959908,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.860766759000171,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03586816500001078,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 91,
+     "decode_s": 5.879550467999934,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036072326002113186,
+     "update_s": 1.4529634420000548,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.205586285999971,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031812296999305545,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.205577600999959,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03243658700034757,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 122,
+     "passes": 99,
+     "decode_s": 6.411430759000041,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03899102799846332,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.396820989000162,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03877104200114445,
+     "update_s": 1.411308093000116,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 39,
+     "decode_s": 2.475633103000064,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016029710999418967,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 88,
+     "passes": 72,
+     "decode_s": 4.65777140299997,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028881235999278942,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 41,
+     "passes": 35,
+     "decode_s": 2.2304101699999137,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015035553999723561,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.389485224000055,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03922615300075449,
+     "update_s": 1.4406671269998697,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.6221803429998545,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034951524001598955,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.480788222000001,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03991065099921798,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.030455750999863,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03777525299892659,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.424086107999983,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03949395699964953,
+     "update_s": 1.42041551300008,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.541289231999826,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04057276399998955,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 92,
+     "decode_s": 5.841174597999952,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03670723899949735,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 104,
+     "passes": 81,
+     "decode_s": 5.126187890999972,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03198405399916737,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.36821030100009,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027724357999886706,
+     "update_s": 1.384654707999971,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.072591124000155,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026667633998613383,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 5,
+     "passes": 3,
+     "decode_s": 0.19362060599996767,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0025569460001406696,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 25,
+     "passes": 12,
+     "decode_s": 0.7738710910000464,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0068446610000592045,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 65,
+     "decode_s": 4.227612737000072,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027002017999620875,
+     "update_s": 1.4248147120001704,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 91,
+     "decode_s": 5.925345751000123,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03888610599938147,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.800627063000093,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04352668199840082,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 28,
+     "passes": 22,
+     "decode_s": 1.4112063219999982,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010584057999949437,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 16,
+     "decode_s": 1.0748303369998666,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008096065999779967,
+     "update_s": 1.4528747209999437,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.91639196899996,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03751623900029699,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 51,
+     "passes": 26,
+     "decode_s": 1.710753018000105,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013359950999529246,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 43,
+     "decode_s": 2.7176350550000734,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018193382000390557,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 74,
+     "passes": 40,
+     "decode_s": 2.537801083999966,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.017813576000435205,
+     "update_s": 1.3909582010001031,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.633621936999816,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043385766999108455,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.112184013999922,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027447342999266766,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.67718378099994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03609124499985228,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 62,
+     "passes": 36,
+     "decode_s": 2.377743991999978,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01656470299940338,
+     "update_s": 1.4290156839999781,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 28,
+     "passes": 19,
+     "decode_s": 1.2246885099998508,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.009523342999955275,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 53,
+     "decode_s": 3.447011835000012,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022809668000263628,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.844614486999944,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04218682900045678,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 86,
+     "decode_s": 5.564151556999832,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03457505499977742,
+     "update_s": 1.4395550579999963,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 100,
+     "passes": 89,
+     "decode_s": 5.745539144000077,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03480828799979463,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 5.910467272999995,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03670564000003651,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.379933383999969,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040295134999723814,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.206340699999828,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0380951679987902,
+     "update_s": 1.4785740600000281,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 17,
+     "decode_s": 1.1043477789999088,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008956765999300842,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.500069938000024,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029063295000923972,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.226798035000002,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0392170520003674,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 113,
+     "decode_s": 7.328416868999966,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04541904200027602,
+     "update_s": 1.4810855850000735,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.791422031000138,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04229996100070821,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.835234990000117,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041495763001194064,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.8443526249998285,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03620227799865461,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.791227186000015,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03675991399995837,
+     "update_s": 1.4875141899999562,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 94,
+     "decode_s": 6.0473533699998825,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0383098729989797,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 67,
+     "passes": 53,
+     "decode_s": 3.390711286999931,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021705816999201488,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.230477586000006,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04003129300099317,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.297356289999925,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028585174999761875,
+     "update_s": 1.4868787670000074,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 35,
+     "passes": 20,
+     "decode_s": 1.3043177019999348,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.009587467999608634,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 93,
+     "passes": 70,
+     "decode_s": 4.525613582000005,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02914835500018853,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.1143045209998945,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02794780000067476,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.46836174200007,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04200562199957858,
+     "update_s": 1.4938030819998858,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.480352503999939,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042394216000275264,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.699011848000055,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036499623998679454,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 39,
+     "passes": 34,
+     "decode_s": 2.193532878000042,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015945092999572807,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 75,
+     "passes": 60,
+     "decode_s": 3.8829139470001337,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02712620700071966,
+     "update_s": 1.4897977059999903,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 44,
+     "passes": 20,
+     "decode_s": 1.325692373000038,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010182204999637179,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 25,
+     "passes": 21,
+     "decode_s": 1.377596666999807,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.009938410999211555,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 34,
+     "passes": 22,
+     "decode_s": 1.437503789999937,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010310955001386901,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 4.066643850999981,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02811099499967895,
+     "update_s": 1.4362171200000375,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.089213369999925,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02762142299934567,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 19,
+     "passes": 18,
+     "decode_s": 1.152509775999988,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008423495000215553,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.256741121999994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04029534299888837,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.513898301999916,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04318844700219415,
+     "update_s": 1.4325598650000302,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.027383843999814,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0385816670004715,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.901806286999999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037499272000331985,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.3416569620001155,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.033741970999244586,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.6906810330001463,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024019032000751395,
+     "update_s": 1.3698396390000198,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.8515526969999883,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026483762000225397,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 30,
+     "passes": 21,
+     "decode_s": 1.363581662000115,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010495917999833182,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 21,
+     "passes": 16,
+     "decode_s": 1.0687045540000781,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008086228000138362,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.367423729999928,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029714419000811176,
+     "update_s": 1.4068140939998557,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.377384480000046,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023859757000082027,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 118,
+     "passes": 90,
+     "decode_s": 5.725070578999976,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03772660399840788,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 10,
+     "passes": 5,
+     "decode_s": 0.32324359299991556,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.004516834000014569,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.304854957000089,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04090470099936283,
+     "update_s": 1.448050794999972,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.403734850999854,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034487516999433865,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.407888491999984,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02932693700040545,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.454588877999868,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04000976899851594,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 7.049026379999987,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044923526000047787,
+     "update_s": 1.3663406209998357,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 100,
+     "passes": 81,
+     "decode_s": 5.171650392999936,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.032997415001318586,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.584555079999973,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029684539997560933,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.670387572999971,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04118761900008394,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3702142459999322,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02240359400025227,
+     "update_s": 1.4804433599999811,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 34,
+     "passes": 24,
+     "decode_s": 1.5418371829998705,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01155672400000185,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.131208558000026,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03901666000115256,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.084152815000152,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027270105000297917,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 73,
+     "passes": 58,
+     "decode_s": 3.750920735000136,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024609712999790645,
+     "update_s": 1.4497738879999815,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 76,
+     "decode_s": 4.8434924570001385,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03053395599886244,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 76,
+     "passes": 39,
+     "decode_s": 2.4499018239998804,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.017232726999964143,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.263739022999971,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03933991499866352,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.228983737000135,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03837695099969096,
+     "update_s": 1.4371749699998873,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 81,
+     "passes": 60,
+     "decode_s": 3.8599911789999624,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024579878999020366,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 87,
+     "decode_s": 5.644391545999952,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03659786499997608,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.021052712000028,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03912191600011283,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 5.89271546000009,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037903697999354335,
+     "update_s": 1.4086167129999012,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 19,
+     "passes": 17,
+     "decode_s": 1.098546001999921,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.008259942999529812,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 105,
+     "passes": 57,
+     "decode_s": 3.68183441400015,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02526835000094252,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.492229869000084,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04112862600072731,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.872588609000104,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03717986099945847,
+     "update_s": 1.4461491930001102,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 74,
+     "passes": 57,
+     "decode_s": 3.7282828849999987,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02461944099854918,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.331461879000017,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023258390001728912,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 21,
+     "passes": 17,
+     "decode_s": 1.0653573089998645,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007642678999900454,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.5354875220000395,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03419404099940948,
+     "update_s": 1.4306458199998815,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 36,
+     "decode_s": 2.3076957499999935,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015944769000270753,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 73,
+     "decode_s": 4.697362378999969,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031420479998587325,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.650884116000043,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043259963000991775,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4901299660000404,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023730377000447334,
+     "update_s": 1.4341669060002005,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.432935763999922,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034883598999158494,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 86,
+     "decode_s": 5.536545713000123,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03564415999926496,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 5.972071903000142,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0382871950007484,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.120151107000083,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03937882800050829,
+     "update_s": 1.4400958020000871,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.203387529999873,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039477820000001884,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.31166739199989,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042331766999723186,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 44,
+     "decode_s": 2.846133704000067,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020159685000635363,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 62,
+     "passes": 45,
+     "decode_s": 2.9268054120000215,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020010523999644647,
+     "update_s": 1.4603043380000145,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.640975992999984,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03685434900035034,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.175503531000004,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0388040860007095,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.889973250999901,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026507072000413245,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.685873779999838,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0431416429996716,
+     "update_s": 1.4638585740001417,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.695542549000038,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04211447599936946,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 78,
+     "passes": 65,
+     "decode_s": 4.232052131000046,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02792113399914342,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 18,
+     "passes": 13,
+     "decode_s": 0.8298141969999051,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0064672080002310395,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 49,
+     "passes": 24,
+     "decode_s": 1.5759000259999993,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.012145055999781107,
+     "update_s": 1.4246423820000018,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 67,
+     "passes": 50,
+     "decode_s": 3.2276196380000783,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021065842000325574,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.543939439000042,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04173673899890673,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 42,
+     "passes": 30,
+     "decode_s": 2.009418407999874,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013438975999861213,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 35,
+     "passes": 32,
+     "decode_s": 2.0394430349999766,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013655483001002722,
+     "update_s": 1.4319280110000818,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 111,
+     "passes": 86,
+     "decode_s": 5.500659026999983,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.033721580999554135,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.553229461000001,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04030370599980415,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 78,
+     "passes": 62,
+     "decode_s": 3.9506710179998663,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02519088199937869,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 79,
+     "decode_s": 5.057923133000031,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03149643099959576,
+     "update_s": 1.4289538509999602,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 21,
+     "passes": 14,
+     "decode_s": 0.8903226990000803,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.006677237000076275,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 38,
+     "passes": 29,
+     "decode_s": 1.865067559000181,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.012228440999251688,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 29,
+     "passes": 23,
+     "decode_s": 1.5178931219998049,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01016125799992551,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 71,
+     "passes": 58,
+     "decode_s": 3.7867899249999937,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023849945000847583,
+     "update_s": 1.432891065000149,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6445901209999647,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025093327999002213,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.8374829530000625,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03795656199986297,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.905035468000051,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03764022199948158,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.6543690539999716,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02390218500067931,
+     "update_s": 1.4180186739999954,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 4.0386574660001315,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026638512998943042,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.155029060000061,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0386635029997251,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.3151766039998165,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04002560700087088,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 95,
+     "passes": 73,
+     "decode_s": 4.727596650999885,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029714110999293553,
+     "update_s": 1.4019772679998823,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.95455303499989,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03831099600097332,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 44,
+     "passes": 37,
+     "decode_s": 2.3617319759998736,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016465224000057788,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 44,
+     "decode_s": 2.8490668219999407,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018114038999556215,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 64,
+     "passes": 46,
+     "decode_s": 2.9824666140000318,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019244493000996954,
+     "update_s": 1.4038677749999806,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 75,
+     "decode_s": 4.966803714000207,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03139132899991637,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 102,
+     "passes": 82,
+     "decode_s": 5.534287432999918,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03460994699980802,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.890814519000287,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03729799700249714,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 78,
+     "decode_s": 5.041356168999755,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03166188099885403,
+     "update_s": 1.4274533090001569,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 99,
+     "passes": 79,
+     "decode_s": 5.1596658590001425,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031833738999011985,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.9479260070002056,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0266788859994449,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.339183192999826,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040884681998704764,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.448732685000323,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04022961400141867,
+     "update_s": 1.395935197000199,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.113983001000179,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02761166999971465,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.407282037000186,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040400898001735186,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.348723507000159,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04104864700275357,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.0725246609999886,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03936474600186557,
+     "update_s": 1.4480797470000653,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.255979020999803,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04036406200066267,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.621790308000072,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03586719900204116,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 81,
+     "decode_s": 5.217440129000352,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03407099499781907,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.246940888000154,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04118802900075025,
+     "update_s": 1.474893229999907,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.341587923999668,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03002892000040447,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 85,
+     "decode_s": 5.478212977000112,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03675155400151198,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.129944757999965,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02254142599986153,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 96,
+     "passes": 73,
+     "decode_s": 4.6535443369998575,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03102504700063946,
+     "update_s": 1.4776327810000112,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.340945610999825,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04136316399944917,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.23517296,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023179584001809417,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.845292652999888,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037431684999774006,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.29538863200014,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029113405996668007,
+     "update_s": 1.4945263519998662,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.9565501699999004,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027794637001079536,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.649807349000184,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031092947997422016,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.57597547100022,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024646185997426073,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.952130349000072,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040408883000964124,
+     "update_s": 1.4823449170003187,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.990688061000128,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04031472400401981,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 45,
+     "decode_s": 2.8684771369999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020279131001188944,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.3750825349998195,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04333765700175718,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.2647355660001267,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02327425899920854,
+     "update_s": 1.489027587000237,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.346392387999913,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041666521998195094,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 27,
+     "passes": 11,
+     "decode_s": 0.712005285000032,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.006883519001348759,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.884109321999858,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03840104499795416,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.8917307609999625,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039337868997336045,
+     "update_s": 1.4868653710000217,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.156768570999702,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041581178000342334,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 39,
+     "passes": 29,
+     "decode_s": 1.8869522169998163,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013543948000915407,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.734439499000018,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04448363599794902,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.7855338470003517,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026512902999456855,
+     "update_s": 1.4793912369996178,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 80,
+     "decode_s": 5.168286443999932,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03393065999898681,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.143896670999766,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039734224001222174,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 28,
+     "passes": 19,
+     "decode_s": 1.2104158610000013,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.009076924000964937,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.846349243000077,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03994677600121577,
+     "update_s": 1.4695944979998785,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 46,
+     "decode_s": 2.9913497239999742,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020040470001276844,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 41,
+     "passes": 33,
+     "decode_s": 2.1375590759998886,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.014948754998840741,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.318356689000211,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04310483800054499,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.100409269000011,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04053312599990022,
+     "update_s": 1.4569277000000511,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.626560026000334,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030670743000428047,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 64,
+     "passes": 45,
+     "decode_s": 2.927483908999875,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01947862499855546,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 120,
+     "passes": 91,
+     "decode_s": 5.88961190200007,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03805850199796623,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 85,
+     "decode_s": 5.594334337999953,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03885554000225966,
+     "update_s": 1.4754950759997882,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 80,
+     "passes": 64,
+     "decode_s": 4.178855317000398,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028769233997536503,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 73,
+     "decode_s": 4.725020046000282,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.032800855000459705,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 78,
+     "decode_s": 5.092187047000152,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03448302699916894,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 16,
+     "passes": 13,
+     "decode_s": 0.8470832540001538,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007572105999770429,
+     "update_s": 1.4223918429997866,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.9968355650003105,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041184481001437234,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.391743010000027,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034738584000024275,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 56,
+     "passes": 45,
+     "decode_s": 2.9314022610001302,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019314892999318545,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.357674078999935,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04036978300109695,
+     "update_s": 1.5063830890003373,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 78,
+     "decode_s": 5.087293373000193,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03401099800021257,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.395313575999808,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04258252699901277,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 41,
+     "passes": 33,
+     "decode_s": 2.1487269089998335,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015334285997141706,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.914149079999788,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039431315998626815,
+     "update_s": 1.4569352729999991,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 79,
+     "passes": 67,
+     "decode_s": 4.41232496199973,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03116377899868894,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.870646882000074,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03879820800239031,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.786673976000202,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03718885899979796,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 99,
+     "passes": 70,
+     "decode_s": 4.4437956299998405,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02845287899754112,
+     "update_s": 1.4337696049997248,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 109,
+     "passes": 80,
+     "decode_s": 5.163141689999975,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.033944155001336185,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.728153251000094,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037923486997442524,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.659123674000057,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0425069719944986,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 43,
+     "passes": 21,
+     "decode_s": 1.3871573340002215,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010409428998173098,
+     "update_s": 1.441661275000115,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.570372326999859,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026007009997101704,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.7973315050003293,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026474903999314847,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 45,
+     "decode_s": 2.8739046159998907,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020840653000050224,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.5946441819996835,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02415644499933478,
+     "update_s": 1.4255687509999007,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.3461225270002615,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03530871299881255,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 101,
+     "passes": 80,
+     "decode_s": 5.1457284339999205,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03318949099866586,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.087341547000051,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03867889799994373,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.291241448000164,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040930097000455135,
+     "update_s": 1.4490026799999214,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 90,
+     "decode_s": 5.802222473999791,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03859973600265221,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 98,
+     "passes": 71,
+     "decode_s": 4.6727129849996345,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03208131100109313,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 72,
+     "passes": 36,
+     "decode_s": 2.3709652389998155,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.017187028999160248,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.431758443000035,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04108359699785069,
+     "update_s": 1.4740254359999199,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.904761899999812,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026424053999562602,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.185722166999767,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0407133400017301,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 77,
+     "decode_s": 4.920337706000282,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03206489200010765,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.5017781900000955,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04041216099949452,
+     "update_s": 1.4857059460000528,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 36,
+     "passes": 29,
+     "decode_s": 1.8634637280001698,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013552827001149126,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 80,
+     "decode_s": 5.2006210240001565,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.035180317999675026,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.395830034000028,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030419749001794116,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.439822513999843,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04173329099876355,
+     "update_s": 1.4658851649996905,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.6720325559999765,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04256404999978258,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.822648482000204,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043747793999045825,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 97,
+     "passes": 75,
+     "decode_s": 4.861763657999745,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031539282998892304,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.5732647499999075,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04181604700079333,
+     "update_s": 1.507004181999946,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 87,
+     "decode_s": 5.612891369999943,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03739488300016092,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.8530865389998326,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03837091699961093,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.95812793999994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03897670299920719,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 76,
+     "passes": 56,
+     "decode_s": 3.63357682700007,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02507578400127386,
+     "update_s": 1.4703475490000528,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.330983688999822,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0413413619990024,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 34,
+     "passes": 29,
+     "decode_s": 1.9762982940001166,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.014406710000002931,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 100,
+     "passes": 76,
+     "decode_s": 4.906990093999866,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03249363299801189,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.0082941979999305,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03934547600283622,
+     "update_s": 1.4779564099999334,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 81,
+     "decode_s": 5.186203300000216,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.033982673999162216,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 7.155896286999905,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0469727489980869,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 29,
+     "passes": 23,
+     "decode_s": 1.4895463980001296,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01076927300209718,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.883781446999819,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03743701199937277,
+     "update_s": 1.4784364379997896,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 76,
+     "passes": 59,
+     "decode_s": 3.8091272269998626,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025622590001603385,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 43,
+     "passes": 30,
+     "decode_s": 1.9451379510001061,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013473793000684964,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 102,
+     "passes": 79,
+     "decode_s": 5.134272611000142,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03351784399956159,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.207180554999923,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040442138001253625,
+     "update_s": 1.4779509539998799,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 2,
+     "passes": 2,
+     "decode_s": 0.13040847399997801,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.002221846000338701,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 79,
+     "passes": 59,
+     "decode_s": 3.8977628249999725,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02685966000171902,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 80,
+     "decode_s": 5.206229762000021,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03553111099836315,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 6.080169300999842,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040406869002708845,
+     "update_s": 1.4964767239998764,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 55,
+     "decode_s": 3.5716211439998915,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024559976998716593,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 83,
+     "passes": 65,
+     "decode_s": 4.222396057999958,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028817634000006365,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 99,
+     "passes": 72,
+     "decode_s": 4.71760975899997,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03163306299802571,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 33,
+     "passes": 13,
+     "decode_s": 0.8778357890000734,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.006868654000300012,
+     "update_s": 1.3781884159998299,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 56,
+     "passes": 31,
+     "decode_s": 2.027378518000205,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013804557998810196,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 86,
+     "passes": 68,
+     "decode_s": 4.497951987999841,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029275156997755403,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.267763698000181,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034641224001461524,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 7.059837179000169,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.045164715001192235,
+     "update_s": 1.436205740999867,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 46,
+     "decode_s": 2.994870802999685,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020377610998366436,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 79,
+     "decode_s": 5.143352466000124,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03549781399715357,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 94,
+     "passes": 71,
+     "decode_s": 4.561099849999664,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030848251999941567,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 75,
+     "passes": 57,
+     "decode_s": 3.7281144949997724,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02456125799972142,
+     "update_s": 1.3984618829999818,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 78,
+     "passes": 59,
+     "decode_s": 3.814167471000019,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02510038599712061,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.0323560000001635,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039004530002330284,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 88,
+     "passes": 69,
+     "decode_s": 4.516844881999987,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03067340500001592,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 76,
+     "decode_s": 4.930095076999805,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0317906230020526,
+     "update_s": 1.3709673210000801,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.46590992099982,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041910963998361694,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.8222245249999105,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04471739799782881,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.871439972999724,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0398493569969105,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.20100047699998,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041733534000286454,
+     "update_s": 1.425382869999794,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.805747597999925,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037258597999880294,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 42,
+     "passes": 31,
+     "decode_s": 2.024044419999882,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.013989923999815801,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.1495854220002,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03986685399968337,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 38,
+     "passes": 29,
+     "decode_s": 1.8833416749998833,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01355704600109675,
+     "update_s": 1.3110767859998305,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.090788085999975,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039269738002531085,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.73308938900027,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.037570628001049045,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.070907845999955,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029014505998020468,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 24,
+     "passes": 19,
+     "decode_s": 1.2534500399997341,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.009629549000237603,
+     "update_s": 1.4085392540000612,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 16,
+     "passes": 9,
+     "decode_s": 0.5855912199999693,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.006023063000156981,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.265121485000236,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04122943199945439,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 39,
+     "passes": 30,
+     "decode_s": 1.9814046000001326,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01417560399931972,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 7.026193691000117,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043825273002312315,
+     "update_s": 1.3928418400000737,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 43,
+     "decode_s": 2.798888686000282,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018646451998847624,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.30728155099996,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040854651001609454,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 86,
+     "passes": 43,
+     "decode_s": 2.8670501550000154,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019904822999251337,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.335092516999794,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.035036040999784746,
+     "update_s": 1.4245279879996815,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 93,
+     "passes": 72,
+     "decode_s": 4.596842230999755,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.031202030999338604,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.272866621999583,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023437797999577015,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 54,
+     "decode_s": 3.4763776800000414,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023750939999899856,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 87,
+     "passes": 68,
+     "decode_s": 4.354210873999818,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02907029399921157,
+     "update_s": 1.4505237919997853,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.59565012100029,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02446822399770099,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 53,
+     "passes": 24,
+     "decode_s": 1.5265574690001813,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010832247999587707,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.108898002999922,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02724645099897316,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 47,
+     "passes": 29,
+     "decode_s": 1.861957000000075,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.012749672000154533,
+     "update_s": 1.4470684719999554,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.2763022750000346,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024121165999076766,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 25,
+     "decode_s": 1.6345375000000786,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01233043899810582,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.467452463999962,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03612946000066586,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.143169335000039,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040160207000099035,
+     "update_s": 1.4652740890001041,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 19,
+     "passes": 13,
+     "decode_s": 0.8550076810001883,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0074602710010367446,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 74,
+     "passes": 40,
+     "decode_s": 2.6129361440002867,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018340759000238904,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 111,
+     "passes": 84,
+     "decode_s": 5.438264747000176,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03591244900144375,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 89,
+     "passes": 74,
+     "decode_s": 4.8165598440000394,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03156372799912788,
+     "update_s": 1.4272140260000015,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 85,
+     "decode_s": 5.471674763999999,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.035565863001465914,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 42,
+     "decode_s": 2.700386578999769,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018978529999003513,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.847912379000263,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03784294600109206,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.970130342000175,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02635052900041046,
+     "update_s": 1.4493764889998602,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 85,
+     "passes": 66,
+     "decode_s": 4.314991700000064,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027146706997882575,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.770592853999915,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03807769800096139,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.507887637999829,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04135555199991359,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 25,
+     "decode_s": 1.6463435250002476,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01208919200098535,
+     "update_s": 1.418663074000051,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.334837031000006,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04145386199479617,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 18,
+     "passes": 12,
+     "decode_s": 0.7662973660003445,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007083616999807418,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.8699426610000955,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038433349997376354,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 56,
+     "passes": 38,
+     "decode_s": 2.417047531999742,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016949947001194232,
+     "update_s": 1.4490088839997952,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.459835704999932,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04300330200248936,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 87,
+     "passes": 67,
+     "decode_s": 4.416450432000147,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029597005000141507,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.709621411000171,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02591143300105614,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.55499256200028,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044112464003319474,
+     "update_s": 1.4372908959999222,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 120,
+     "passes": 89,
+     "decode_s": 5.6973489010001686,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038759427000513824,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 97,
+     "passes": 74,
+     "decode_s": 4.756844402999832,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03084222900270106,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 36,
+     "decode_s": 2.2809029320001173,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016331648999312165,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 5.899063472000307,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038986199997907534,
+     "update_s": 1.4348297470000944,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 54,
+     "passes": 40,
+     "decode_s": 2.5803159150000283,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018026529999133345,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6638216569999713,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.024701142998765135,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 48,
+     "passes": 26,
+     "decode_s": 1.7123729630002344,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.011811764999947627,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.99468859200033,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038300353003251075,
+     "update_s": 1.4746668230000068,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.106287479000002,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027504795999448106,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 83,
+     "passes": 65,
+     "decode_s": 4.201635330000045,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028608072000679385,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.900547323999945,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03867411699775403,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.482620054000108,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03978274199835141,
+     "update_s": 1.4618428549997589,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.194834180000271,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03978709400007574,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.033531202999711,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03886693399726937,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 4.216150093000124,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027874966000126733,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.614042172999689,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03540512200197554,
+     "update_s": 1.4442741240000032,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 62,
+     "passes": 51,
+     "decode_s": 3.2068659950000438,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020823606997964816,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 106,
+     "passes": 80,
+     "decode_s": 5.025189500000124,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03131954600166864,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.782675769999969,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03685408900037146,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.6233048209996923,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02519379199929972,
+     "update_s": 1.426331000999653,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 114,
+     "passes": 81,
+     "decode_s": 5.208213382999929,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03434765200063339,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.483559935999892,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.041785336000884854,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.744723793999583,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025385083999026392,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.726303438999821,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036895967001328245,
+     "update_s": 1.4259415840001566,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 70,
+     "decode_s": 4.4585609420000765,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030603257001530437,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 87,
+     "decode_s": 5.5371396609998556,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03533960400181968,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.8324923879999915,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03787728700081061,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 61,
+     "passes": 45,
+     "decode_s": 2.911785190000046,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019457577001503523,
+     "update_s": 1.434562718000052,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 99,
+     "decode_s": 6.396075557999666,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04206732700004068,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 61,
+     "passes": 32,
+     "decode_s": 2.0686252629998307,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01499074399816891,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 70,
+     "passes": 53,
+     "decode_s": 3.4430144660000224,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02383991300030175,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 59,
+     "passes": 46,
+     "decode_s": 2.9875685279998834,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021256700999856548,
+     "update_s": 1.4911311299997578,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 6.040082197000174,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039732939000714396,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 122,
+     "passes": 92,
+     "decode_s": 5.933389048999743,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.038412155998685193,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 47,
+     "passes": 34,
+     "decode_s": 2.1616156340001,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015067087997522322,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 114,
+     "passes": 81,
+     "decode_s": 5.218522567000036,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03277603600145085,
+     "update_s": 1.4783808940001109,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.596200098999816,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04166115300222373,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 92,
+     "passes": 51,
+     "decode_s": 3.3265249159999257,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02382974699821716,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 52,
+     "decode_s": 3.358054331999938,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022068837999995594,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.526457081999979,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023699546999068843,
+     "update_s": 1.4959016300003896,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.278295857000103,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0406323679990237,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 76,
+     "decode_s": 5.062587328000063,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03271106399870405,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 89,
+     "decode_s": 5.7267193799998495,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03734293599927696,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.730550881999989,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036030998002388515,
+     "update_s": 1.49493612499964,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.113186789999872,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03943388900006539,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 109,
+     "passes": 54,
+     "decode_s": 3.4542220010002893,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02466329300114012,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.56068711800026,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04343525299873363,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 82,
+     "passes": 63,
+     "decode_s": 3.9861541279997255,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025794761997531168,
+     "update_s": 1.495801431000018,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.027900752000278,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03983268600086376,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.563050983999801,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03649564400120653,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 5.9772912939997696,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03827285399893299,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.582995813999787,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03527504699923156,
+     "update_s": 1.5474761350001245,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 62,
+     "passes": 46,
+     "decode_s": 2.9363057560003654,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01959450699905574,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 73,
+     "decode_s": 4.685042375999728,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03136127200014016,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 32,
+     "decode_s": 2.1252322469999854,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016108583999539405,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 47,
+     "decode_s": 3.009038568000051,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01966947700111632,
+     "update_s": 1.56422630499992,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 6.217347118999896,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03937334200145415,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 81,
+     "decode_s": 5.312321575999704,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03493504399739322,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 61,
+     "passes": 45,
+     "decode_s": 2.9399998250000863,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019500553999478143,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 95,
+     "decode_s": 6.049204461000045,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03891624200150545,
+     "update_s": 1.5068030030001864,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.196885005999775,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028002417998777673,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.836425904999942,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04252381600053923,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 17,
+     "passes": 14,
+     "decode_s": 0.9526660540000194,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007172673999775725,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 92,
+     "passes": 75,
+     "decode_s": 4.82003445700002,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03278336700168438,
+     "update_s": 1.4590626139997767,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.444127550999838,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04078383600062807,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 119,
+     "passes": 85,
+     "decode_s": 5.474262922999969,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.036328651000530954,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.866298782000285,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0443381700010832,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.7678799410000465,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04380732600384363,
+     "update_s": 1.490691622000213,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 89,
+     "passes": 67,
+     "decode_s": 4.314520999000251,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02886547300113307,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.423597293999592,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03948760799676165,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.249952703999952,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04037886699916271,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 81,
+     "decode_s": 5.156385874999614,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03404545600187703,
+     "update_s": 1.508642955999676,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 41,
+     "decode_s": 2.5977685540001403,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.017254859999411565,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.508383496000079,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04257194800356956,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.658636036999724,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04351660299971627,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.9986299069996676,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.027402432000144472,
+     "update_s": 1.521518109000226,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.491750327000318,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02325383999686892,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 5,
+     "passes": 4,
+     "decode_s": 0.25820001200008846,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0041617920001044695,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.8670591660002174,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02599797500170098,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 36,
+     "decode_s": 2.283397280999907,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01591271300048902,
+     "update_s": 1.4704533580002135,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 49,
+     "decode_s": 3.178938657999879,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021246557997983473,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 32,
+     "passes": 19,
+     "decode_s": 1.2415676780001377,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.010248699999920063,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 6.051456685000176,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040078995997646416,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 22,
+     "passes": 16,
+     "decode_s": 1.043963993000034,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.007864892002544366,
+     "update_s": 1.4942349470002227,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.906263446999674,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03947906899747977,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 60,
+     "passes": 46,
+     "decode_s": 2.974959128000137,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020508705998963705,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 6.223406135999994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04076936599722103,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.62684804599985,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03646103699657033,
+     "update_s": 1.4584894869999516,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8385002019999774,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02508726300084163,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.7876139760001024,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025333444999887433,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.143237662000047,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028263906998290622,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.5393535789999078,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02462478700272186,
+     "update_s": 1.456215827000051,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.5189308169997275,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024637178998546005,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 4.038023219000024,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026787222000166366,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8968014160000166,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026886300000569463,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.7260200579999037,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025894752998283366,
+     "update_s": 1.4052586550001251,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.934637802999987,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027358577998711553,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8905160549998072,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026628574003098038,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.155742200000077,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028080085000965482,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.7136595700003454,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024646974000006594,
+     "update_s": 1.4390130040001168,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.1661928290000105,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029103086999839434,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 3.0242951330001233,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02215551199788024,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.506681598999876,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024698601000181952,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.540987716000018,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02437327799952982,
+     "update_s": 1.4461451279998982,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.3533998730003987,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.022936486997423344,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.204835226000341,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02211655900009646,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.4172736840000653,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02444641600095565,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.5446372860001247,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02443801700064796,
+     "update_s": 1.432793022000169,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.9641355660000954,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02699660700000095,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.401462393999736,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029151438000099006,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.8015973050000866,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025845807999758108,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.7643782889999784,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025930196997705934,
+     "update_s": 1.4150679279996439,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.232452084000215,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02946157700034746,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.7643781350002428,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026902417999735917,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 94,
+     "passes": 42,
+     "decode_s": 2.6526482049998776,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.018873302001338743,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 4.455706787000054,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029420585999105242,
+     "update_s": 1.4720783339998889,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.7432090909996987,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0262665779996496,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 18,
+     "decode_s": 1.1812521699998797,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.01062269200110677,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.094961031999901,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027647088999401603,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 59,
+     "decode_s": 3.757528337000167,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026577571000871103,
+     "update_s": 1.4696618170000875,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.4411252299996704,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02414598399946044,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 3.103243678999661,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.021551995998834172,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.603127423999922,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024956975999430142,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.5692246319999867,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024680887001522933,
+     "update_s": 1.4723477120001007,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 2.957716528999754,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.021096801001931453,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.6744844609997926,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0258805890007352,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.279423167999994,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023095838000699587,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 74,
+     "decode_s": 4.770177721999971,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.031302337000852276,
+     "update_s": 1.4781140920003963,
+     "replay_target_s": 0.0
+    }
+   ],
+   "probe_tau": [
+    2.3426791277258565,
+    2.339035769828927,
+    2.228148148148148,
+    2.3032159264931087
+   ],
+   "phases": [
+    {
+     "domain": "chat",
+     "tau": 2.2856470588235296,
+     "tau_first_10": 2.327272727272727,
+     "steady_tau": 2.1194444444444445,
+     "requests": 22
+    },
+    {
+     "domain": "german",
+     "tau": 1.424612613444796,
+     "tau_first_10": 1.1750805585392052,
+     "steady_tau": 1.4555618454571186,
+     "requests": 8
+    },
+    {
+     "domain": "chat",
+     "tau": 2.2012383900928794,
+     "tau_first_10": 2.1621621621621623,
+     "steady_tau": 2.2025495750708215,
+     "requests": 0
+    }
+   ],
+   "seconds": {
+    "decode": 3065.7614174899977,
+    "collect": 20.087146243954436,
+    "update": 247.32738932899886,
+    "replay_target": 0.0
+   },
+   "learning_overhead": 0.08067404981940536,
+   "tokens_per_s_decode": 23.329930239176335
+  }
+ ]
+}

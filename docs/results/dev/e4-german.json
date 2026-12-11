@@ -1,0 +1,5569 @@
+{
+ "environment": {
+  "device": "cuda",
+  "gpu": "NVIDIA L4",
+  "torch": "2.15.0+cu132",
+  "commit": "3067224"
+ },
+ "args": {
+  "target": "Qwen/Qwen3-0.6B",
+  "head": "runs/head-0.6b-chat-20k",
+  "replay": "data/chat-0.6b-20k.jsonl",
+  "phases": "['chat', 'german', 'chat']",
+  "n": "60",
+  "probe": "12",
+  "max_new": "128",
+  "shape": "tree",
+  "window": "8",
+  "replay_rate": "0.3",
+  "buffer": "32",
+  "lr": "5e-05",
+  "update_every": "4",
+  "updates": "4",
+  "batch": "4",
+  "loss": "kl",
+  "steps": "3",
+  "positions": "128",
+  "train_len": "640"
+ },
+ "shape": {
+  "depth": 5,
+  "k": 4,
+  "width": 8
+ },
+ "embedding_on_cpu": false,
+ "runs": [
+  {
+   "policy": "frozen",
+   "seed": 0,
+   "commit": "3067224",
+   "requests": [
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 3.8909143230002883,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.167076606000137,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.3273668500000895,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.1862995989999945,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 44,
+     "decode_s": 2.6443201030001546,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.668297052000071,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.174228544000016,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.8116965089998303,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.340056487000311,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 2.9596635610000703,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.3396160090001104,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.7761880729999575,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 8,
+     "decode_s": 0.482386377000239,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.483434580999983,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.335487946000285,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.284642365000309,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.2322159499999543,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.0930161799997222,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.2031772909999745,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.0788653800000247,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.4678173560000687,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 44,
+     "decode_s": 2.641902437999761,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.250030510000215,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 111,
+     "passes": 34,
+     "decode_s": 2.0314950800002407,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 3.8881413220001377,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 2.8734722260001035,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.277656479000143,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.6912490539998544,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.751961198999652,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 27,
+     "decode_s": 1.6112271590000091,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.7172490709999693,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.5023694870001236,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.3920822270001736,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.051689582000108,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 3.8786583510000128,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.0856443319999016,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.8239727919999495,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.7698317409999618,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.66372772800014,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 18,
+     "passes": 7,
+     "decode_s": 0.4258472469996377,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.3277625349996924,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.4430028159999893,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.7379858340000283,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.412287259000095,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.4877205259999755,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.6406584960000146,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.620908890999999,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.4868961329998456,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.310949551000249,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.580645585000184,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 3.8522323060001327,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.440583625999807,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.6112225649999345,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.8009484199997132,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.100024516999838,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.2779286790000697,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 2.9682218900002226,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 2.741660217000117,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 2.7587339060000886,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.3130216069998824,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 85,
+     "passes": 76,
+     "decode_s": 4.565790575999927,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.373779600000034,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.548994556999787,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.574303569999756,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.379074899999978,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.150333134999983,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 50,
+     "passes": 48,
+     "decode_s": 2.864717004999875,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 121,
+     "decode_s": 7.187897948000227,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 63,
+     "passes": 49,
+     "decode_s": 2.9389510750002046,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.320493064000402,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 27,
+     "passes": 24,
+     "decode_s": 1.4477411559996654,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.535951662000116,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 45,
+     "passes": 34,
+     "decode_s": 2.028591046999736,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 117,
+     "decode_s": 6.886267551999936,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 85,
+     "decode_s": 5.084056498000336,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 64,
+     "decode_s": 3.8422544949999065,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 56,
+     "passes": 50,
+     "decode_s": 2.995537624999997,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 95,
+     "decode_s": 5.674287834000097,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.495688989999962,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.5639153160000205,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 11,
+     "decode_s": 0.6599376610001855,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 113,
+     "decode_s": 6.7632562900002995,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 6.559866773000067,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 95,
+     "decode_s": 5.667293126000004,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 113,
+     "decode_s": 6.774801671000205,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 36,
+     "decode_s": 2.1601003359996866,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 49,
+     "passes": 23,
+     "decode_s": 1.3750413540001318,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 2.9815941269998802,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 97,
+     "decode_s": 5.711399249999886,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 117,
+     "decode_s": 6.903031370999997,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.283278426999914,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.346290795999721,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 115,
+     "decode_s": 6.842582200999914,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 88,
+     "decode_s": 5.295509948000017,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 112,
+     "decode_s": 6.740979115999835,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 6.595650420999846,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 87,
+     "decode_s": 5.235308864000217,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 82,
+     "passes": 68,
+     "decode_s": 4.105060202999994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 42,
+     "passes": 37,
+     "decode_s": 2.220993574000204,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 44,
+     "passes": 41,
+     "decode_s": 2.4421615599999313,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 113,
+     "decode_s": 6.798796650999975,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 97,
+     "decode_s": 5.840872019000017,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 48,
+     "decode_s": 2.9048462770001606,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.139035618999969,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 106,
+     "decode_s": 6.355694462999963,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 50,
+     "decode_s": 2.9886890600000697,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 74,
+     "decode_s": 4.424743142999887,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.550631315999908,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 5.988496542000121,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 86,
+     "decode_s": 5.187701880000077,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 54,
+     "passes": 44,
+     "decode_s": 2.660846832000061,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.380171197999971,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 114,
+     "decode_s": 6.89551347600036,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 111,
+     "decode_s": 6.708610477000093,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 48,
+     "decode_s": 2.9161563950001437,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 113,
+     "decode_s": 6.819731443999899,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 116,
+     "decode_s": 6.918900942999699,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.145611578000171,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 5.879360199000075,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 83,
+     "decode_s": 4.922360719000153,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.494788963999781,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 73,
+     "decode_s": 4.375574618999963,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.509931257000062,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.1368482210000366,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.63985998499993,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.5852315560000534,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 94,
+     "passes": 43,
+     "decode_s": 2.576521628000137,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.6050183209999886,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.5741106899999977,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 18,
+     "decode_s": 1.088362540000162,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.608799388999614,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 3.8353879680003047,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 2.9980683629996747,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 41,
+     "decode_s": 2.458209773999897,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.498878058000173,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.2583136570001443,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 45,
+     "decode_s": 2.6935073209997427,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.3797087849998206,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 2.952980819000004,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 3.913331216000188,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.4987650729999586,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.217863182000201,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.500314679999974,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.7832500880003863,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 2.927931211000214,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.0451768319999246,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 3.955818377000014,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.241637990000072,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 52,
+     "passes": 23,
+     "decode_s": 1.3922529200003737,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 2.9047096590002184,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.44961578199991,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.7087108650002847,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.670153646000017,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 40,
+     "decode_s": 2.4146210240000983,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 32,
+     "passes": 16,
+     "decode_s": 0.9672598160000234,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.5454884089999723,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.4814262849999977,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.693618850999883,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 2.8913657540001623,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 2.9986834350002027,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.382640410000022,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.8142495410002084,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.2333746929998597,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 36,
+     "decode_s": 2.1355886319997808,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.020623621000141,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 43,
+     "passes": 21,
+     "decode_s": 1.2594129059998522,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 2.9561119340000914,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.776401606000036,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 83,
+     "passes": 48,
+     "decode_s": 2.8881800460003433,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.119761741000275,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.4953742010002316,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.433850022000115,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 3.8218349479998324,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.5532528560001992,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.0516965849997177,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.7895397340003,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.334277338999982,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 2.9643656069997633,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 86,
+     "passes": 42,
+     "decode_s": 2.5318115829995804,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.3851043610002307,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    }
+   ],
+   "probe_tau": [
+    2.3426791277258565,
+    2.3426791277258565,
+    2.3426791277258565,
+    2.3426791277258565
+   ],
+   "phases": [
+    {
+     "domain": "chat",
+     "tau": 2.298628428927681,
+     "tau_first_10": 2.3104693140794224,
+     "steady_tau": 2.2980251346499103,
+     "requests": 0
+    },
+    {
+     "domain": "german",
+     "tau": 1.2604084838963079,
+     "tau_first_10": 1.171306209850107,
+     "steady_tau": 1.3110853163087637,
+     "requests": 5
+    },
+    {
+     "domain": "chat",
+     "tau": 2.2554399243140963,
+     "tau_first_10": 2.1192660550458715,
+     "steady_tau": 2.2202097235462346,
+     "requests": 0
+    }
+   ],
+   "seconds": {
+    "decode": 687.1574548070043,
+    "collect": 0.0,
+    "update": 0.0,
+    "replay_target": 0.0
+   },
+   "learning_overhead": 0.0,
+   "tokens_per_s_decode": 30.479186179945252
+  },
+  {
+   "policy": "recent",
+   "seed": 0,
+   "commit": "3067224",
+   "requests": [
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 3.981369676000213,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02745640199873378,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.27717070899962,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023826330002975737,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.409067399999913,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.030349696999564912,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.2460695260001557,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023269974997219833,
+     "update_s": 1.814521691000209,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 45,
+     "decode_s": 2.7773369920000732,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02013570400276876,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.8533745899999303,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02631202000020494,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.2077285840000513,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022111649002908962,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.111533736000183,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022314041999834444,
+     "update_s": 1.509982343000047,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.1382265590000316,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022321806001400546,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.094557554000403,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022264745000939,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.450145252999846,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024146893997112784,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 2.9896629969998685,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02155336600026203,
+     "update_s": 1.487925156000074,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 9,
+     "decode_s": 0.5694468629999392,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.00592197100058911,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4647519390000525,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024567401001149847,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.492023947999769,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02499246799879984,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.405225448999772,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023728796000796137,
+     "update_s": 1.5022112780002317,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.217813551999825,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022798398998020275,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.255431658999896,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022945592999349174,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.6735959059997185,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025090716002068802,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.2824339599997074,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023092334999546438,
+     "update_s": 1.499410117000025,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.7399058999999397,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026098618001014984,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.408787482000207,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024743037997268402,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.499422688999857,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025143033999029285,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 107,
+     "passes": 34,
+     "decode_s": 2.160824319999847,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.01649742499785134,
+     "update_s": 1.4860849940000662,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.280911323000055,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02872762899960435,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.747549034000258,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025622917999498895,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.6208389290000014,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025580143999832217,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.753266075999818,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026167299999087845,
+     "update_s": 1.4845080939999207,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.065574985000239,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028004062000491103,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 100,
+     "passes": 58,
+     "decode_s": 3.6093043939999916,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024832076000166126,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.8963531270001113,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026934115001949976,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.764923144000022,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025900360002651723,
+     "update_s": 1.471977496999898,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4355068380000375,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02396006799881434,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.27080710600012,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028652617000716418,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.088512528999672,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02763859400010915,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.4235194210000373,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023827220999010024,
+     "update_s": 1.4647360049998497,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.179117362999932,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02295230800018544,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.20819566199998,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.029625630999817076,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.741873589000079,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026682144998630974,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 18,
+     "passes": 7,
+     "decode_s": 0.4442235740002616,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.00439493800058699,
+     "update_s": 1.4615106890000789,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.8527778819998275,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02586558499979219,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.5234422560001804,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024272429998745793,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 4.2089269660000355,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02909365900040939,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.5984727780000867,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025258272999963083,
+     "update_s": 1.4598253310000473,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.2458996899999875,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02294093799764596,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.6466759129998536,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025310084997727245,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.6649867930000255,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02516724199813325,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.7651110970000445,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024802706999253132,
+     "update_s": 1.4676519720001124,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.6691632310003115,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025117426000178966,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.858526050999899,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026446358001066983,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.039228396999988,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028117527997892466,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.817278025000178,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02656516500064754,
+     "update_s": 1.4543899170002987,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.799836838000374,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026362498999333184,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 3.051654297999903,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02212605699969572,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.214762995000001,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022994853001819138,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.616681748999781,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0257139879990973,
+     "update_s": 1.479852485000265,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.443531219000306,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024131088001468015,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.3220428059998994,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02378881899994667,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.18118428400021,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023548608000510285,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.5965410290000364,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025436636002268642,
+     "update_s": 1.4502063939999061,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 85,
+     "passes": 76,
+     "decode_s": 4.810559908999949,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03333205100216219,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.584618904000308,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04302897000252415,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.77361345700001,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04457414100306778,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 112,
+     "decode_s": 7.064887628000179,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04572156799758886,
+     "update_s": 1.4361257870000372,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.680362735000017,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0431637859987859,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.672170596999877,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044235743000626826,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 50,
+     "passes": 48,
+     "decode_s": 3.1509414170000127,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022340205001000868,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 119,
+     "decode_s": 7.647849327000131,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.049749519002034504,
+     "update_s": 1.4791374659998837,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 59,
+     "passes": 50,
+     "decode_s": 3.1710140280001724,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.021833687001617363,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.841050720999647,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04435404300102164,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 27,
+     "passes": 24,
+     "decode_s": 1.517945891999716,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.011043075000543467,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.783121844999641,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04442848799953936,
+     "update_s": 1.4744015510000281,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 45,
+     "passes": 34,
+     "decode_s": 2.164764433000073,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015776671999901737,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.877717871000186,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04421893299877411,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 74,
+     "decode_s": 4.6653475389998675,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.030928174998280156,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 60,
+     "decode_s": 3.755031788999986,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025507143999220716,
+     "update_s": 1.4681929749999654,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 56,
+     "passes": 48,
+     "decode_s": 3.045025274999716,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020563764998314582,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 96,
+     "decode_s": 6.081238898000265,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03943657500167319,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 6.598409924999942,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042758642999615404,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.90156707999995,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04436808900209144,
+     "update_s": 1.4631501569997454,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 20,
+     "passes": 10,
+     "decode_s": 0.6423257719998219,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.00553416000047946,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.743320216000029,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.044952056998681655,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.728556140999899,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043529101999865816,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 92,
+     "decode_s": 5.866659257000265,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03892308599643002,
+     "update_s": 1.4235054289997606,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.987694849000036,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04596560800246152,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 36,
+     "decode_s": 2.2996956720003254,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015923550999559666,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 49,
+     "passes": 25,
+     "decode_s": 1.6007715189998635,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.012132055000620312,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.457141340000362,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02433902800157739,
+     "update_s": 1.4550302990001,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 97,
+     "decode_s": 6.163664564000101,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040345401000195125,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 116,
+     "decode_s": 7.340244935000101,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04690869999967617,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.218295169000157,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.040736769002251094,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.43160045400009,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04099038299682434,
+     "update_s": 1.4244733509999605,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.44999195399987,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04181349299960857,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 85,
+     "decode_s": 5.459675081000114,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03652264499942248,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.972947807999844,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0445696619985938,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 100,
+     "decode_s": 6.405123405999802,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04208465800002159,
+     "update_s": 1.4462187770000128,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 93,
+     "decode_s": 6.011490972000047,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03973660700285109,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 82,
+     "passes": 63,
+     "decode_s": 4.039947274000042,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026590714999656484,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 42,
+     "passes": 36,
+     "decode_s": 2.2985368029999336,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01582235999740078,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 44,
+     "passes": 39,
+     "decode_s": 2.5386699529999532,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.018263063998347207,
+     "update_s": 1.4087181499999133,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.485756451999805,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043030154001826304,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.787332585000058,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03878538800199749,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 43,
+     "decode_s": 2.779211495999789,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01987423900163776,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.889298808000149,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03918866099684237,
+     "update_s": 1.4297270150000259,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 115,
+     "passes": 97,
+     "decode_s": 6.245298560000265,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04124450299968885,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 44,
+     "decode_s": 2.83250408899994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01981112799830953,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 79,
+     "decode_s": 5.065767083999617,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03415709200044148,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.527680016999966,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04269987899806438,
+     "update_s": 1.4398395349999191,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 91,
+     "decode_s": 5.750494709999657,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03742979400021795,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 81,
+     "decode_s": 5.187204777999796,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.034248062000642676,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 74,
+     "passes": 57,
+     "decode_s": 3.6218012220001583,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02395436799952222,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.353043256000092,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.029878832001486444,
+     "update_s": 1.4434072460003335,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.581865034000202,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042923804999190907,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.46158904899994,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04233485999975528,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 44,
+     "decode_s": 2.8325425899997754,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019528239999090147,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.494945256999927,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04204304199993203,
+     "update_s": 1.4673941399996693,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.7952589050000824,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04347598099775496,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.796579880999616,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02629415599949425,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 94,
+     "decode_s": 6.003469545000371,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03926335700134587,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 79,
+     "decode_s": 5.223290721000012,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03360938799687574,
+     "update_s": 1.5084815049999634,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8253487060001135,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026955903997532005,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.561610686000222,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.031321055000717024,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.8062411509999947,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027018589000363136,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.73116118300004,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027070953001384623,
+     "update_s": 1.4543424079997749,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.9801972499999465,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02888011699951676,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 4.008626796000044,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028213234000759257,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 94,
+     "passes": 45,
+     "decode_s": 2.897258306999902,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02103159400076038,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.563389139999799,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03200779800226883,
+     "update_s": 1.464453360999869,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.8298269599999912,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0275797930016779,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 17,
+     "decode_s": 1.1129462429998966,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.010337547000290215,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.22320657299997,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02941424400160031,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 67,
+     "decode_s": 4.309309491000022,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029955209999570798,
+     "update_s": 1.5186158219999015,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.2997656459997415,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02397457300003225,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.233159182000236,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023830901000110316,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.7198362399999496,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026641356997970433,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6649291009998706,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026213990000087506,
+     "update_s": 1.5054679029999534,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.2745578770000066,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024516079999557405,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.339639394000187,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03027619199929177,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6540913779999755,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026852649999909772,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 76,
+     "decode_s": 4.940407660999881,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03425647800122533,
+     "update_s": 1.4971771089999493,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6625205939999432,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026705668998147303,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.5257182359996477,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02529149900055927,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.419413461000204,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.031034753999847453,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.686119770999994,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03353276399866445,
+     "update_s": 1.4969669600000088,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.2608263299998725,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023873340001046017,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.2482186219999676,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023928773000079673,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.579647450999801,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03167175500129815,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.210550823999711,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02930459000344854,
+     "update_s": 1.4870215639998605,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 52,
+     "passes": 23,
+     "decode_s": 1.505944381000063,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.011475088000224787,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.3181634740003574,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023863940999945044,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 4.005595975000233,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028278078997118428,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.166343426999902,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029253360000438988,
+     "update_s": 1.4881060890002118,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.534682366999732,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0257545320000645,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 42,
+     "decode_s": 2.739362364000044,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.020430503998795757,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 31,
+     "passes": 17,
+     "decode_s": 1.1146853640002519,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.00883917199962525,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.121064241000113,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028525858002922178,
+     "update_s": 1.5138674159998118,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.222862630000236,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03034714099703706,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.10860630299976,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028749530000823142,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.4666495689998555,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02514453500498348,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.4430399289994966,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024922639995565987,
+     "update_s": 1.4941328650002106,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.9145112870000958,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027165563997186837,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.3842707660005544,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02391645700299705,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.3647717229996488,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024617613003101724,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 37,
+     "decode_s": 2.3964828279995345,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.018004979003308108,
+     "update_s": 1.4511700009998094,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 4.00730042899977,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02850641099485074,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 43,
+     "passes": 21,
+     "decode_s": 1.4067949299997053,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.011501577000672114,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.7180895769997733,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.0263354939979763,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 67,
+     "decode_s": 4.377184050000324,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03192581500115921,
+     "update_s": 1.4776683050004067,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 83,
+     "passes": 49,
+     "decode_s": 3.2225887329996112,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023357460002443986,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.3889379679994818,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023841601002459356,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.6376179449998745,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025646889000199735,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.799037684000723,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026929729000585212,
+     "update_s": 1.5013257369992061,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.518157894999604,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.031254662005267164,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.230743150000308,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029935123002360342,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.6901637659993867,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02553779600202688,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.356732844999897,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03088042000308633,
+     "update_s": 1.4848323780006467,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6348853170002258,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02564847199846554,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 3.080152437999459,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02201272400270682,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 63,
+     "passes": 28,
+     "decode_s": 1.8036478980002357,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.013816187000884383,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.865931749000083,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02767296199726843,
+     "update_s": 1.4658888460007802,
+     "replay_target_s": 0.0
+    }
+   ],
+   "probe_tau": [
+    2.3426791277258565,
+    2.1892285298398835,
+    2.1765557163531115,
+    2.211764705882353
+   ],
+   "phases": [
+    {
+     "domain": "chat",
+     "tau": 2.2450030284675955,
+     "tau_first_10": 2.3146473779385173,
+     "steady_tau": 2.2555066079295156,
+     "requests": 0
+    },
+    {
+     "domain": "german",
+     "tau": 1.3078958078958078,
+     "tau_first_10": 1.1632870864461047,
+     "steady_tau": 1.394736842105263,
+     "requests": 8
+    },
+    {
+     "domain": "chat",
+     "tau": 2.143157894736842,
+     "tau_first_10": 2.047872340425532,
+     "steady_tau": 2.1511194029850746,
+     "requests": 0
+    }
+   ],
+   "seconds": {
+    "decode": 736.6251623379972,
+    "collect": 5.07084951701745,
+    "update": 66.56363411000075,
+    "replay_target": 0.0
+   },
+   "learning_overhead": 0.09036296547179083,
+   "tokens_per_s_decode": 28.462237067025203
+  },
+  {
+   "policy": "replay",
+   "seed": 0,
+   "commit": "3067224",
+   "requests": [
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.005394051000621,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028321462003077613,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.2888789479993648,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024323137000465067,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.443385322000722,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.03196875800313137,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.303196031999505,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023947418996613123,
+     "update_s": 1.5754350050001449,
+     "replay_target_s": 0.10480505499981518
+    },
+    {
+     "tokens": 128,
+     "passes": 40,
+     "decode_s": 2.5069676200000686,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.01905238299877965,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.8624786359996506,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.027117519000057655,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.373396488999788,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024185765996662667,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.13694243899954,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02288632899762888,
+     "update_s": 1.4925562610014822,
+     "replay_target_s": 0.3798480239984201
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.1292561499994918,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02308668999467045,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.128426033999858,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022750376999283617,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.7394568719992094,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02557294400230603,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 45,
+     "decode_s": 2.8326863800002684,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.021348281003156444,
+     "update_s": 1.4381133350007076,
+     "replay_target_s": 0.1571794689998569
+    },
+    {
+     "tokens": 20,
+     "passes": 8,
+     "decode_s": 0.5208484889999454,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.005836544000885624,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3773523520003437,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02426698799990845,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.114617879000434,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02299413599757827,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.60937767500036,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025792344003093604,
+     "update_s": 1.4424692490010784,
+     "replay_target_s": 0.32344040799853246
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.143241677000333,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02325986300365912,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.4019480470005874,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024457270998027525,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.6226288699999714,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02605358800610702,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.216419143999701,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02338708399929601,
+     "update_s": 1.4763825820009515,
+     "replay_target_s": 0.3146266599987939
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.705294845000026,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02613228000336676,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.30525637700066,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02398585799983266,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.3809364959997765,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024671509996551322,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 121,
+     "passes": 39,
+     "decode_s": 2.4609398760003387,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.01893737099999271,
+     "update_s": 1.5173959940002533,
+     "replay_target_s": 0.11426413400022284
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 4.171058733000791,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028925350000463368,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.6995082849998653,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02590609000162658,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.8343198410002515,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02722515600362385,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.7635155420002775,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0273306409972065,
+     "update_s": 1.4672622459993363,
+     "replay_target_s": 0.21821506900141685
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.285204716999942,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.029202589997112227,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 100,
+     "passes": 57,
+     "decode_s": 3.570819876999849,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02430128299693024,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.8710310269998445,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026143494001189538,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 3.944628324000405,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02720854800008965,
+     "update_s": 1.4950781880006616,
+     "replay_target_s": 0.2220163349993527
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.600156560999494,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025224418990546837,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.3132133360004445,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.029169637998165854,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.084261295000033,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028119758998400357,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.3090599160004786,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02348089100087236,
+     "update_s": 1.469506470001761,
+     "replay_target_s": 0.3254776669982675
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.987780921999729,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022236304997932166,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.090371999999661,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.027912348003155785,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4957961299996896,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025382660997820494,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 18,
+     "passes": 7,
+     "decode_s": 0.44483011700049246,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.004298289999496774,
+     "update_s": 1.4268065950000164,
+     "replay_target_s": 0.26781926100011333
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8307838029995764,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02653259799717489,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.6411491750004643,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025289062000410922,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.061349227999926,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.028341841001747525,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.465742639000382,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024426866005342163,
+     "update_s": 1.432066074999966,
+     "replay_target_s": 0.16618879700035905
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3393342099998335,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02342817000044306,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.692563756000709,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024990217999402375,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.8819523989996014,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026670035998904496,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.486335595000128,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.024474488003761508,
+     "update_s": 1.43018519799989,
+     "replay_target_s": 0.2591575970000122
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.695772715000203,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.025900051996359252,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.7579550110003765,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.026152588004151767,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.09781817700059,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.027945968994572468,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.4440837979991556,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02381383400006598,
+     "update_s": 1.4670951430007335,
+     "replay_target_s": 0.2646468749999258
+    },
+    {
+     "tokens": 128,
+     "passes": 64,
+     "decode_s": 4.044296727000074,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.027391097000872833,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 2.9571767259994886,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.021475464003742673,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.381688557000416,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.023103938002350333,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.674347876999491,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02495099600037065,
+     "update_s": 1.453928908999842,
+     "replay_target_s": 0.11323829800039675
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3496478759998354,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0226802779989157,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.3350082300003123,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022839815002043906,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.097043097999631,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.022169251998093387,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.304832884999996,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.02261891899706825,
+     "update_s": 1.4383258429998023,
+     "replay_target_s": 0.16372662499998114
+    },
+    {
+     "tokens": 111,
+     "passes": 95,
+     "decode_s": 5.972210615000222,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03925545300353406,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.645933660999617,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042735538000670203,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.8195575229992755,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04395566900166159,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.893822608999471,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043624191998787865,
+     "update_s": 1.3796802829992885,
+     "replay_target_s": 0.1522280410008534
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.63630234700031,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04271729400352342,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.579941261000386,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04330351199860161,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 50,
+     "passes": 48,
+     "decode_s": 3.097905608000474,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02188187600222591,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 121,
+     "decode_s": 7.717376430000513,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.05085786700419703,
+     "update_s": 1.4420027320002191,
+     "replay_target_s": 0.11028536600042571
+    },
+    {
+     "tokens": 63,
+     "passes": 49,
+     "decode_s": 3.155660326000543,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.022266194996518607,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 107,
+     "decode_s": 6.804851977999533,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04516044600313762,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 27,
+     "passes": 24,
+     "decode_s": 1.5398806340008377,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01132150600096793,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 7.0425359410000965,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04735051900297549,
+     "update_s": 1.4852014210000561,
+     "replay_target_s": 0.2287872349997997
+    },
+    {
+     "tokens": 45,
+     "passes": 34,
+     "decode_s": 2.1815041170002587,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016636862002087582,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 112,
+     "decode_s": 7.143972838999616,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04670057999646815,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 75,
+     "decode_s": 4.829980321000221,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03282206300445978,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 108,
+     "passes": 59,
+     "decode_s": 3.806120938999811,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026921927998046158,
+     "update_s": 1.4625654799992844,
+     "replay_target_s": 0.21649647200047184
+    },
+    {
+     "tokens": 56,
+     "passes": 47,
+     "decode_s": 2.9984748729993953,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.020631777001653973,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 110,
+     "passes": 96,
+     "decode_s": 6.145056739000211,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04106933500588639,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.854385857000125,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04494811999575177,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.966091549999874,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04644696299601492,
+     "update_s": 1.4875678670005072,
+     "replay_target_s": 0.16358070699970995
+    },
+    {
+     "tokens": 20,
+     "passes": 10,
+     "decode_s": 0.6411081569995076,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.005463391999910527,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 109,
+     "decode_s": 6.9242785659998844,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.046800769000583387,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.781866358000116,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04425505199924373,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 6.926109418000124,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.045920207002382085,
+     "update_s": 1.4791168029996697,
+     "replay_target_s": 0.27033573200060346
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 6.892956718999812,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.046371555999030534,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 65,
+     "passes": 34,
+     "decode_s": 2.185953401000006,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.015605457998390193,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 49,
+     "passes": 23,
+     "decode_s": 1.4952511270003015,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.011557069999071246,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 50,
+     "decode_s": 3.234790764000536,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.023845360999985132,
+     "update_s": 1.4576755530006267,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 98,
+     "decode_s": 6.344506313000238,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.042938776997289096,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 116,
+     "decode_s": 7.5242820309995295,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04947648500001378,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.309350372999688,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04139457299697824,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.855702187000134,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04505119499845023,
+     "update_s": 1.575247576000038,
+     "replay_target_s": 0.17420576700078527
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.5771914739998465,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04332907399475516,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 84,
+     "decode_s": 5.413554628999918,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.035537388001102954,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 127,
+     "passes": 110,
+     "decode_s": 7.128348219000145,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.045450949000041874,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 104,
+     "decode_s": 6.800376446999508,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04471982400355046,
+     "update_s": 1.428644315999918,
+     "replay_target_s": 0.38259220000054484
+    },
+    {
+     "tokens": 128,
+     "passes": 86,
+     "decode_s": 5.522461634000138,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03676695500053029,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 82,
+     "passes": 66,
+     "decode_s": 4.280479480999929,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.02851743600331247,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 42,
+     "passes": 33,
+     "decode_s": 2.1348612120000325,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.014600234002500656,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 44,
+     "passes": 36,
+     "decode_s": 2.3262091459992007,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.016700132000551093,
+     "update_s": 1.699997615999564,
+     "replay_target_s": 0.3279074629999741
+    },
+    {
+     "tokens": 128,
+     "passes": 106,
+     "decode_s": 6.845738906000406,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04465606699704949,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.972140566999769,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03895073999683518,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 58,
+     "passes": 43,
+     "decode_s": 2.7904470200001015,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019421160999627318,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 92,
+     "decode_s": 5.931587486999888,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03928079400338902,
+     "update_s": 1.465949871999328,
+     "replay_target_s": 0.17183160900003713
+    },
+    {
+     "tokens": 115,
+     "passes": 95,
+     "decode_s": 6.159293965999495,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.039879568001197185,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 55,
+     "passes": 45,
+     "decode_s": 2.893211538000287,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.019661019002342073,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 77,
+     "decode_s": 4.91737532299976,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03335276399684517,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.650339200999952,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04358319899984053,
+     "update_s": 1.4695161829995413,
+     "replay_target_s": 0.3264716519997819
+    },
+    {
+     "tokens": 128,
+     "passes": 90,
+     "decode_s": 5.895435694999833,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03865482399942266,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 80,
+     "decode_s": 5.173751335000816,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03424983700097073,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 74,
+     "passes": 59,
+     "decode_s": 3.8337261130000115,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.025728327002070728,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 4.020363820000057,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.028557808002915408,
+     "update_s": 1.4976698729997224,
+     "replay_target_s": 0.05212994300018181
+    },
+    {
+     "tokens": 128,
+     "passes": 110,
+     "decode_s": 7.123934881999958,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0464458940023178,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 6.579986394999651,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04336554199744569,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 57,
+     "passes": 44,
+     "decode_s": 2.8626362619997963,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.01998410600117495,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 101,
+     "decode_s": 6.561551558999781,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04354866999619844,
+     "update_s": 1.4530031360009161,
+     "replay_target_s": 0.05811139499928686
+    },
+    {
+     "tokens": 128,
+     "passes": 102,
+     "decode_s": 6.712472643000183,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.043420660997071536,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.674677058999805,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.026321634999476373,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 6.3528995059996305,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.04149997599506605,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 82,
+     "decode_s": 5.28117880300033,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.03602942900488415,
+     "update_s": 1.4418538739992073,
+     "replay_target_s": 0.2107039230004375
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.6613477359996978,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025640621996899426,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.638117527000759,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03119643299760355,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.824352321000333,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026879321002525103,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.716019196000161,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026619924003171036,
+     "update_s": 1.4412177700005486,
+     "replay_target_s": 0.058539245999782
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.118214201000228,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02860840200628445,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 58,
+     "decode_s": 3.7469785350003804,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026334929999393353,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 92,
+     "passes": 42,
+     "decode_s": 2.6911971769995944,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.01926059300058114,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.047300725999776,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028262680001716944,
+     "update_s": 1.4335739820007802,
+     "replay_target_s": 0.11406124799941608
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.8460091280003326,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027160248000654974,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 37,
+     "passes": 17,
+     "decode_s": 1.0920759899991026,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.00994095299847686,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.909887898999841,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02696755499982828,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 126,
+     "passes": 65,
+     "decode_s": 4.17934798799979,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029146553998543823,
+     "update_s": 1.4451835449999635,
+     "replay_target_s": 0.11459085299975413
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.4020689230001153,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023953478002113116,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 2.9826901429996724,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02200703400103521,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 61,
+     "decode_s": 3.9294565090003744,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028003016002003278,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.7889076999999816,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02670436799962772,
+     "update_s": 1.491634442000759,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 2.9886409920000006,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.022653228000308445,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.072924162000163,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028565686997353623,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 52,
+     "decode_s": 3.368539346000034,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.023755125999741722,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 72,
+     "decode_s": 4.703890744999626,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.032662400999470265,
+     "update_s": 1.4904471069994543,
+     "replay_target_s": 0.11284098700070899
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.7016395070004364,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026495754997085896,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.6205495929998506,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025039949004167283,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.438934913000594,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.030004420996192493,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 71,
+     "decode_s": 4.551423214999886,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03224360899821477,
+     "update_s": 1.5092758420005339,
+     "replay_target_s": 0.11475810299998557
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 3.0640085610002643,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02213090800523787,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 3.1137981700003365,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02253672799542983,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.396567995000623,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.030162070003825647,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.873699898000268,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02713803099868528,
+     "update_s": 1.499486077000256,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 52,
+     "passes": 22,
+     "decode_s": 1.442310391999854,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.011028524002540507,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 3.1729416319994925,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02295642500030226,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 56,
+     "decode_s": 3.612094075000641,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025734559997545148,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 62,
+     "decode_s": 3.999812075999216,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027973904999271326,
+     "update_s": 1.5208012369994321,
+     "replay_target_s": 0.21931535900057497
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.909741708999718,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027329447001648077,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 42,
+     "decode_s": 2.7278766300005373,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.020636062003177358,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 31,
+     "passes": 16,
+     "decode_s": 1.0370421070001612,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.008339822000380082,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.833790054999554,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.027128975000778155,
+     "update_s": 1.4409691649998422,
+     "replay_target_s": 0.27253952999944886
+    },
+    {
+     "tokens": 128,
+     "passes": 63,
+     "decode_s": 4.120078734000344,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029031013001258543,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 68,
+     "decode_s": 4.340529365000293,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02984210199883819,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.3149418299999525,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024150263003321015,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.42423233000045,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02491018900036579,
+     "update_s": 1.7391200780002691,
+     "replay_target_s": 0.10621854500004702
+    },
+    {
+     "tokens": 128,
+     "passes": 59,
+     "decode_s": 3.8285133549998136,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02679045499280619,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 3.055685280999569,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.022099142996921728,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 51,
+     "decode_s": 3.286531458999889,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02433458600353333,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 69,
+     "passes": 37,
+     "decode_s": 2.399107592999826,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.017707896000501933,
+     "update_s": 1.4960731820001456,
+     "replay_target_s": 0.22009855699980108
+    },
+    {
+     "tokens": 128,
+     "passes": 69,
+     "decode_s": 4.452049165999597,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.03041064999615628,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 43,
+     "passes": 21,
+     "decode_s": 1.3659022219999315,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.011333851000017603,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 53,
+     "decode_s": 3.4454891940004018,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024550137997721322,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.208996043999832,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.030837709991828888,
+     "update_s": 1.4954444270006206,
+     "replay_target_s": 0.056047960999421775
+    },
+    {
+     "tokens": 83,
+     "passes": 47,
+     "decode_s": 3.06397066000045,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.022239558997171116,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.626537801000268,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02553203200113785,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.701837259999593,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.026211598003101244,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 3.875761020000027,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02742610100085585,
+     "update_s": 1.4430776070003049,
+     "replay_target_s": 0.11362452699995629
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.20786520800084,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.028787128002477402,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 65,
+     "decode_s": 4.210271717999603,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029081415999826277,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 54,
+     "decode_s": 3.4905311690008602,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.024544972000512644,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 66,
+     "decode_s": 4.246154546999605,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.029764056001113204,
+     "update_s": 1.4066759589995854,
+     "replay_target_s": 0.2761968929999057
+    },
+    {
+     "tokens": 128,
+     "passes": 55,
+     "decode_s": 3.604403676000402,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.025572017999365926,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 47,
+     "decode_s": 3.072869195999374,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.022147427002892073,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 60,
+     "passes": 27,
+     "decode_s": 1.7468253920005736,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.013229394001427863,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 57,
+     "decode_s": 3.725191612999879,
+     "phase": 2,
+     "domain": "chat",
+     "collect_s": 0.02784092399997462,
+     "update_s": 1.4912860329995965,
+     "replay_target_s": 0.11458838900034607
+    }
+   ],
+   "probe_tau": [
+    2.3426791277258565,
+    2.2996941896024463,
+    2.2314540059347183,
+    2.27190332326284
+   ],
+   "phases": [
+    {
+     "domain": "chat",
+     "tau": 2.2650198231168037,
+     "tau_first_10": 2.3315118397085612,
+     "steady_tau": 2.259488084730803,
+     "requests": 0
+    },
+    {
+     "domain": "german",
+     "tau": 1.3061718434852763,
+     "tau_first_10": 1.1740041928721174,
+     "steady_tau": 1.3896341463414634,
+     "requests": 8
+    },
+    {
+     "domain": "chat",
+     "tau": 2.184355828220859,
+     "tau_first_10": 2.1001821493624773,
+     "steady_tau": 2.1788079470198674,
+     "requests": 0
+    }
+   ],
+   "seconds": {
+    "decode": 735.9961910140037,
+    "collect": 5.082676814010483,
+    "update": 66.5925661310066,
+    "replay_target": 8.133737976997509
+   },
+   "learning_overhead": 0.10153082994227386,
+   "tokens_per_s_decode": 28.565365224288204
+  }
+ ]
+}

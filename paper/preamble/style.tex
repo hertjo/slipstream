@@ -87,9 +87,6 @@
   \endgroup\vspace{0.6em}}
 \newenvironment{noteabstract}{\begingroup\small\leftskip1.4em\rightskip\leftskip\itshape}{\par\endgroup\vspace{0.4em}}
 
-% A result that is not in yet: says so in the thesis' pink, never a made-up number.
-\newcommand{\pending}[1]{{\color{pink}\footnotesize\spacedlowsmallcaps{pending}\enspace #1}}
-
 % A small drawing beside the text it explains, 5.3 cm wide (its natural size), `lines` lines tall.
 \usepackage{wrapfig}
 \setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
@@ -110,9 +107,3 @@
 \newcommand{\asidepair}[2]{%
   \par\smallskip\noindent\hfill$\vcenter{\hbox{\includegraphics[width=5.3cm]{figures/#1}}}$\hfill
   $\vcenter{\hbox{\includegraphics[width=5.3cm]{figures/#2}}}$\hfill\null\par\smallskip}
-
-% A figure slot: the PDF when it exists, a labelled frame of the right size until then.
-\newcommand{\figslot}[2]{%
-  \IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{%
-    \fcolorbox{lightblue}{white}{\parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-      \centering\footnotesize\color{lightgray}\spacedlowsmallcaps{figure}\quad\texttt{#1}}}}}

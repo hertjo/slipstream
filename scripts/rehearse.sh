@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rehearse the experiment script end to end at toy size, with a preemption in the middle.
 #
-#   scripts/rehearse.sh
+#   PROJECT=my-project scripts/rehearse.sh
 #
 # Runs scripts/experiments.sh with Qwen3-0.6B standing in for the target, deletes the VM after KILL_AFTER
 # minutes as a preemption would, checks that the runner reports the run as incomplete, then runs the same
@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 KILL_AFTER=${KILL_AFTER:-14}
 export TARGET=Qwen/Qwen3-0.6B DRAFT=Qwen/Qwen3-0.6B-Base TAG=rehearsal N_TRAIN=3000 N_EVAL=3 MAX_NEW=48
-export CHECKPOINT_MINUTES=1 MAX_HOURS=2 PROJECT=${PROJECT:-pocketsplat}
+export CHECKPOINT_MINUTES=1 MAX_HOURS=2 PROJECT=${PROJECT:?set PROJECT to your Google Cloud project id}
 # The job file is written on this machine, so the settings travel inside the command line.
 JOB="env TARGET=$TARGET DRAFT=$DRAFT TAG=$TAG N_TRAIN=$N_TRAIN N_EVAL=$N_EVAL MAX_NEW=$MAX_NEW CHECKPOINT_MINUTES=$CHECKPOINT_MINUTES bash scripts/experiments.sh"
 

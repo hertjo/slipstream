@@ -80,6 +80,7 @@ def main():
         reply["compare"]["speedup"] = None
 
     fixture = {
+        "note": "Recorded from a real run with demo/record_fixture.py (Qwen3-0.6B, head trained on chat).",
         "model": {k: config[k] for k in ("target", "device", "dtype", "heads", "draft_model")},
         "title": example["title"],
         "settings": settings,
