@@ -171,6 +171,53 @@ $\cost \approx 0.12$. At $\acc = 0.8$ the best chain has $\gamma = 5$, $\exof{\t
 practice acceptance falls the further a guess lies from the last verified token, so independence is optimistic,
 and the experiments report measured $\tau$ rather than \eqref{eq:tau}.
 
+\head{The budget of a round.} \Cref{prop:speedup} rests on a model of acceptance. The accounting underneath it
+needs none. Take one plain target pass as the unit of cost. A round then costs
+\begin{equation}\label{eq:budget}
+  R = v(N) + d\,\cost + o,
+\end{equation}
+where $v(N)$ is the verification pass over the $N$ nodes of the tree, relative to a pass over one token ($v = 1$
+in the memory-bound regime of \cref{sec:roofline}, more once arithmetic binds), $d$ is the number of draft
+passes, $\cost$ the cost of one of them (for a tree a draft pass scores a whole level of nodes and is still one
+read of the head), and $o$ whatever else the engine spends per round. Plain decoding yields one token per unit
+and a round yields $\tau$ for $R$, so
+\begin{equation}\label{eq:budgetspeed}
+  S = \tau / R, \qquad\text{and speculation pays exactly when } \tau > R.
+\end{equation}
+Here $\tau$ is whatever was measured. \Cref{eq:tau} is the special case $v = 1$, $d = \gamma$, $o = 0$ with the
+proposition's $\exof{\tau}$. For Qwen3-8B, five draft passes at $\cost = 0.12$ make a round cost $R = 1.6$:
+$\tau = 2.4$ then gives a speedup of $1.5$, $\tau = 3.2$ of $2$ and $\tau = 4.8$ of $3$. Doubling the speed takes
+$\tau = 2.72$ with three draft passes, $3.2$ with five and $3.92$ with eight, so every further pass has to
+earn its tokens.
+
+\par\smallskip\noindent
+\begin{minipage}[c]{\dimexpr\textwidth-5.7cm}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+device & drafting & $\tau$ & $S$ & $R = \tau/S$ \\
+\midrule
+L4, bf16 & chain, $d = 5$ & 1.75 & 1.20 & 1.46 \\
+L4, bf16 & tree, $d = 5$ & 2.35 & 1.41 & 1.67 \\
+M5, fp32 & tree, $d = 5$ & 2.39 & 0.58 & 4.16 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+Development runs with Qwen3-0.6B as the target and a head trained on chat, greedy. L4: 20 held-out chat
+prompts. M5 (Apple silicon): one prompt.
+\end{minipage}\hfill
+\begin{minipage}[c]{5.3cm}\includegraphics[width=5.3cm]{figures/budget}\end{minipage}
+\par\smallskip
+
+The table reads our development runs this way. Their target is the small Qwen3-0.6B, where a draft pass reads
+one block and the output layer, $177$\,M parameters against the target's $596$\,M, so $\cost$ by bytes is
+$0.30$, not $0.12$. On the L4 the five draft passes nevertheless cost only $R - 1 = 0.46$ and $0.67$. The reason
+is the unit: a plain pass takes $48$\,ms there, roughly ten times what reading $1.2$\,GB of weights takes, so the
+time goes to the engine's overhead in each of the 28 blocks, and a draft pass runs one. On the M5 laptop the same
+head with the same tree costs $R = 4.2$: verifying some forty nodes in fp32 is far from free there, $v \gg 1$.
+The two tree rows have the same $\tau$ and opposite verdicts. $\tau$ says how good the draft is; $R$ says what
+the machine charges for using it.
+
 % ------------------------------------------------------------------------------------------------------------
 \roomfor{8\baselineskip}
 \section{Trees: hedging the guess}\label{sec:trees}
