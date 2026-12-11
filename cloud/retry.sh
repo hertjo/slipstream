@@ -5,7 +5,7 @@
 #
 # cloud/run.sh exits 3 when its VM vanished and 1 when no zone had a GPU; both are worth another try,
 # since the job skips what it has finished. Any other exit code ends the loop: 0 is success, and a job
-# that fails by itself would fail again. The budget guard in cloud/run.sh still applies to every try.
+# that fails by itself would fail again, and 6 means the cloud API cannot be reached, which needs a person. The budget guard in cloud/run.sh still applies to every try.
 set -uo pipefail
 TRIES=${TRIES:-12}
 PREFIX=${PREFIX:-slip}

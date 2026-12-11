@@ -37,8 +37,10 @@ cleanup() {
       gcloud compute instances delete "$NAME" --zone "$ZONE" --project "$PROJECT" --quiet && break
       sleep 20
     done
-    # Close the ledger entry only once the VM is really gone; otherwise it is charged to its deadline.
-    gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" >/dev/null 2>&1 || $LEDGER end "$NAME"
+    # Close the ledger entry only once the API says the VM does not exist. Any other failure (expired
+    # login, network) proves nothing, and the entry stays open and is charged to the VM's deadline.
+    gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" 2>&1 | grep -q "was not found" \
+      && $LEDGER end "$NAME"
   fi
 }
 trap cleanup EXIT
@@ -110,7 +112,20 @@ i=0
 while true; do
   sleep 60
   i=$((i + 1))
-  status=$(gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" --format='value(status)' 2>/dev/null || echo GONE)
+  status=$(gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" --format='value(status)' 2>/tmp/$NAME-describe.err) \
+    || { grep -q "was not found" /tmp/$NAME-describe.err && status=GONE || status=UNREACHABLE; }
+  if [ "$status" = UNREACHABLE ]; then
+    # The API did not answer (an expired login, the network). The VM may well be running and the job with
+    # it, so this is not a preemption. After ten minutes of it, stop and say so.
+    unreachable=$((${unreachable:-0} + 1))
+    [ $unreachable -lt 10 ] && continue
+    echo "== UNREACHABLE: cannot ask the cloud API about $NAME in $ZONE (see below). The VM may still be running;"
+    echo "== it deletes itself $MAX_HOURS h after its start. Fix the access (gcloud auth login), then run the"
+    echo "== same command again once cloud/status.sh shows no instance."
+    cat /tmp/$NAME-describe.err
+    exit 6
+  fi
+  unreachable=0
   if [ "$status" != RUNNING ]; then
     echo "== INCOMPLETE: the VM is $status before the job finished. Results are partial."
     echo "== Run the same command again; finished steps are skipped."
