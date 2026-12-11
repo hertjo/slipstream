@@ -28,12 +28,18 @@ os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
 def divergence(target_logits: torch.Tensor, head_logits: torch.Tensor, loss: str) -> torch.Tensor:
     """Per-position loss between the target's p and the head's q, both from logits ([N, V])."""
-    logp = torch.log_softmax(target_logits.float(), -1)
-    logq = torch.log_softmax(head_logits.float(), -1)
+    with torch.no_grad():
+        logp = torch.log_softmax(target_logits.float(), -1)
+        p = logp.exp()
+    z = head_logits.float()
     if loss == "kl":                                   # forward KL(p || q): cross-entropy on soft labels
-        return (logp.exp() * (logp - logq)).sum(-1)
+        # KL = sum p (log p - log q), and with log q = z - logsumexp(z) and sum p = 1 this is
+        # logsumexp(z) - sum p z - H(p). The same number, but autograd keeps z and p instead of several
+        # vocabulary-sized intermediates, which is what decides whether an 8B target fits in training.
+        entropy = -(p * logp).sum(-1)
+        return torch.logsumexp(z, -1) - (p * z).sum(-1) - entropy
     if loss == "tv":                                   # total variation: what acceptance actually depends on
-        return 0.5 * (logp.exp() - logq.exp()).abs().sum(-1)
+        return 0.5 * (p - torch.softmax(z, -1)).abs().sum(-1)
     raise ValueError(loss)
 
 
@@ -153,9 +159,18 @@ def main(argv: list[str] | None = None):
         losses = []
         for k in range(a.accumulate):
             ids, start = sequence(update * a.accumulate + k)
-            loss, _ = train_step(head, target, torch.tensor([ids], device=dev), start, a.steps, a.loss, a.decay)
-            (loss / a.accumulate).backward()
-            losses.append(loss.item())                # a plain number, detached from the graph
+            try:
+                loss, _ = train_step(head, target, torch.tensor([ids], device=dev), start, a.steps, a.loss, a.decay)
+                (loss / a.accumulate).backward()
+                losses.append(loss.item())            # a plain number, detached from the graph
+            except torch.OutOfMemoryError:
+                # One sequence too long for the card must not end a run of hours (a resumed run would
+                # meet it again). It is skipped and counted, so the log shows how often this happened.
+                torch.cuda.empty_cache()
+                log["skipped_out_of_memory"] = log.get("skipped_out_of_memory", 0) + 1
+        if not losses:
+            opt.zero_grad(set_to_none=True)
+            continue
         torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)
         opt.step()
         opt.zero_grad(set_to_none=True)

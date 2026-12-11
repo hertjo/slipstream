@@ -4,5 +4,5 @@
 #   MAX_HOURS=1 cloud/run.sh bash scripts/timing_8b.sh
 set -euo pipefail
 OUT=docs/results/preflight
-python -m slipstream.bench.memory --target Qwen/Qwen3-8B --steps 5 --out $OUT/memory-8b-depth5.json
-python -m slipstream.bench.memory --target Qwen/Qwen3-8B --steps 1 --lengths 448 --out $OUT/memory-8b-depth1.json
+python -m slipstream.bench.memory --target Qwen/Qwen3-8B --steps 5 --loss kl --out $OUT/memory-8b-depth5-kl.json
+python -m slipstream.bench.memory --target Qwen/Qwen3-8B --steps 5 --loss tv --out $OUT/memory-8b-depth5-tv.json
