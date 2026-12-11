@@ -62,21 +62,26 @@ ssh() { gcloud compute ssh "$NAME" --zone "$ZONE" --project "$PROJECT" --quiet -
 # 2. Wait for SSH and the GPU driver.
 for i in $(seq 1 30); do ssh "nvidia-smi -L" 2>/dev/null && break; sleep 10; done
 
-# 3. Ship the code (tracked files only, so no data/, runs/ or .venv/), install, run.
+# 3. Ship the code (tracked files, so no .venv/), install, run.
 echo "== uploading code"
-# Finished runs go up too, so a rerun after a preemption skips them.
-(cd "$ROOT" && { git ls-files; [ -d runs ] && find runs -type f -not -path '*/model/*' -not -name '*.log'; } \
-  | tr '\n' '\0' | xargs -0 tar czf /tmp/$NAME.tgz)
+# Whatever earlier runs brought home goes up too (heads and checkpoints, data, result files), so a rerun
+# after a preemption finds its finished steps and continues.
+(cd "$ROOT" && { git ls-files; for d in runs data docs/results; do
+    [ -d $d ] && find $d -type f -not -name '*.log' -not -path 'runs/cloud-*'; done; } \
+  | sort -u | tr '\n' '\0' | xargs -0 tar czf /tmp/$NAME.tgz)
 gcloud compute scp /tmp/$NAME.tgz "$NAME":~/code.tgz --zone "$ZONE" --project "$PROJECT" --quiet
 ssh "mkdir -p slipstream && tar xzf code.tgz -C slipstream && curl -LsSf https://astral.sh/uv/install.sh | sh"
 echo "== running: $CMD"
 # nohup + log file: a dropped SSH connection doesn't kill the run; we poll the log until it finishes.
 # The job goes up as a script file, so there's no escaping inside escaping on the command line.
+# The VM gets a tarball without .git, so the commit travels as a variable and lands in every result file.
+COMMIT=$(git -C "$ROOT" rev-parse --short HEAD)
+[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] && COMMIT="$COMMIT-dirty"
 JOB_FILE=/tmp/$NAME-job.sh
 cat > "$JOB_FILE" <<JOB
 #!/bin/bash
 cd ~/slipstream
-export PATH=\$HOME/.local/bin:\$PATH HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+export PATH=\$HOME/.local/bin:\$PATH HF_HUB_DISABLE_IMPLICIT_TOKEN=1 SLIPSTREAM_COMMIT=$COMMIT
 uv sync -q && uv run $CMD
 echo EXIT=\$? >> ~/slipstream/run.log
 JOB
@@ -88,23 +93,37 @@ ssh "cd slipstream && : > run.log && (tmux new-session -d -s job 'bash job.sh >>
 pull() {
   # Bring the results home (adapters, logs, metrics; never the multi-GB full fine-tune weights).
   # Runs (head weights, logs), generated data and result json; the data is small enough to keep.
-  ssh "cd slipstream && mkdir -p runs data docs/results && tar czf ~/runs.tgz runs data docs/results run.log" || return 0
+  # Only files changed since the last pull travel: head checkpoints are large and most of them are old.
+  ssh "cd slipstream && mkdir -p runs data docs/results && touch ~/.pull-now && \\
+       { [ -f ~/.pulled ] || touch -d @0 ~/.pulled; } && \\
+       find runs data docs/results run.log -type f -newer ~/.pulled -print0 | tar czf ~/runs.tgz --null -T - && \\
+       mv ~/.pull-now ~/.pulled" || return 0
   gcloud compute scp "$NAME":~/runs.tgz /tmp/$NAME-runs.tgz --zone "$ZONE" --project "$PROJECT" --quiet || return 0
   mkdir -p "$ROOT/runs/cloud-logs"
   tar xzf /tmp/$NAME-runs.tgz -C "$ROOT" && mv "$ROOT/run.log" "$ROOT/runs/cloud-logs/$NAME.log"
 }
 
+# 4. Poll until the job writes its exit code. A VM that disappears first (preemption, its lifetime) is a
+# different outcome from a finished job, and is reported as one.
 i=0
 while true; do
   sleep 60
   i=$((i + 1))
   status=$(gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" --format='value(status)' 2>/dev/null || echo GONE)
-  [ "$status" = RUNNING ] || { echo "VM is $status (preempted?); rerun the same command to resume"; exit 1; }
+  if [ "$status" != RUNNING ]; then
+    echo "== INCOMPLETE: the VM is $status before the job finished. Results are partial."
+    echo "== Run the same command again; finished steps are skipped."
+    exit 3
+  fi
   ssh "tail -n 2 slipstream/run.log" || true                # a flaky SSH round is not a reason to stop
   ssh "grep -q '^EXIT=' slipstream/run.log" 2>/dev/null && break || true
-  [ $((i % 10)) = 0 ] && pull                               # every 10 min: a preemption loses at most one run
+  [ $((i % 10)) = 0 ] && pull                               # every 10 min: a preemption loses at most one step
 done
 
-echo "== downloading runs/"
+echo "== downloading results"
 pull
-grep '^EXIT=' "$ROOT/runs/cloud-logs/$NAME.log"
+LOG="$ROOT/runs/cloud-logs/$NAME.log"
+code=$(grep '^EXIT=' "$LOG" 2>/dev/null | tail -n 1 | cut -d= -f2 || true)
+[ -z "$code" ] && { echo "== INCOMPLETE: the job finished but its results could not be downloaded"; exit 4; }
+echo "== job finished with exit code $code"
+exit "$code"
