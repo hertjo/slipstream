@@ -3,7 +3,7 @@
 #
 #   TRIES=12 MAX_HOURS=6 cloud/retry.sh bash scripts/experiments.sh
 #
-# cloud/run.sh exits 3 when its VM vanished and 1 when no zone had a GPU; both are worth another try,
+# cloud/run.sh exits 3 when its VM vanished and 2 when no zone had a GPU; both are worth another try,
 # since the job skips what it has finished. Any other exit code ends the loop: 0 is success, and a job
 # that fails by itself would fail again, and 6 means the cloud API cannot be reached, which needs a person. The budget guard in cloud/run.sh still applies to every try.
 set -uo pipefail
@@ -18,7 +18,7 @@ for try in $(seq 1 "$TRIES"); do
   echo "== try $try ended with exit code $code   ($(date '+%m-%d %H:%M'))"
   case $code in
     0) exit 0 ;;
-    1|3) sleep 120 ;;            # no capacity, or preempted: wait a little and go again
+    2|3) sleep 120 ;;            # no capacity, or preempted: wait a little and go again
     *) exit $code ;;
   esac
 done

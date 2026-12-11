@@ -59,7 +59,7 @@ for z in $ZONES; do
     ZONE=$z; $LEDGER start "$NAME" "$MACHINE" "$ZONE" "$MAX_HOURS"; break
   fi
 done
-[ -z "$ZONE" ] && { echo "no spot ${GPU:-nvidia-l4} available in: $ZONES"; exit 1; }
+[ -z "$ZONE" ] && { echo "no spot ${GPU:-nvidia-l4} available in: $ZONES"; exit 2; }
 
 ssh() { gcloud compute ssh "$NAME" --zone "$ZONE" --project "$PROJECT" --quiet --command "$1"; }
 

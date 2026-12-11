@@ -18,7 +18,8 @@ pulls results every ten minutes and deletes the VM when the job ends. What it gu
 - **A lifetime.** Every VM gets `--max-run-duration` (`MAX_HOURS`) and deletes itself then, whatever
   happens to the machine that started it.
 - **One GPU at a time.** It refuses to start while another instance exists.
-- **An honest ending.** It exits with the job's own code, 3 if the VM vanished first (preempted), 4 if
+- **An honest ending.** It exits with the job's own code, 2 if no zone had a GPU, 3 if the VM vanished
+  first (preempted), 4 if
   results could not be downloaded, 6 if the cloud API stopped answering (for example an expired login; the
   VM may then still be running and is charged to its deadline).
 - **Provenance.** The commit travels with the job and is written into every result file.
