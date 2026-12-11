@@ -74,7 +74,8 @@ DRIVE
   echo "started on $NAME: $*"
   ;;
 status)
-  ssh "tail -n ${LINES_SHOWN:-12} ~/drive.log; cd slipstream && python3 cloud/ledger.py total | tail -n 4"
+  # The total includes what the laptop had spent when the job was started, as the job's own guard does.
+  ssh "tail -n ${LINES_SHOWN:-12} ~/drive.log; eval \$(grep '^export SPENT_ELSEWHERE' ~/drive.sh); cd slipstream && python3 cloud/ledger.py total | tail -n 4"
   ;;
 fetch)
   # Results, heads, data and logs come home; the controller's ledger lines are added to the local ledger.
