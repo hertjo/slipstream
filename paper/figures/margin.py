@@ -823,9 +823,40 @@ def fig_online():
     return ax.bottom
 
 
+# ================================================================ 12. the budget of a round
+def fig_budget():
+    """S = tau / R: one line per cost of a round, and where our development runs sit. Points are read from
+    docs/results/l4-0.6b.json (held-out chat, greedy) and demo/fixture.json (the Mac, one prompt)."""
+    root = os.path.join(HERE, "..", "..")
+    l4 = {r["name"].split(", ")[-1]: r for r in json.load(open(os.path.join(root, "docs/results/l4-0.6b.json")))
+          ["domains"]["chat, T=0"] if r["name"].startswith("head")}
+    mac = json.load(open(os.path.join(root, "demo/fixture.json")))["messages"][1]
+    points = [("L4, chain", l4["chain"]["tau"], l4["chain"]["speedup"], NAVY, True),
+              ("L4, tree", l4["tree"]["tau"], l4["tree"]["speedup"], NAVY, False),
+              ("M5, tree", mac["runs"][1]["stats"]["tau"], mac["compare"]["speedup"], MINT, False)]
+    x = 0.0                                                         # the key: one marker per run
+    for name, _, _, col, ring in points:
+        sx.circle(x + DOT + 0.3, 3, DOT + 0.3, fill=PAPER if ring else col, stroke=col, width=LINE)
+        x += 2 * DOT + 3.5 + label(name, x + 2 * DOT + 3.5, 5.2, SM, TXT) + 8
+    ax = Axes(20, 70, (1, 5), (0, 3.2), [1, 2, 3, 4, 5], [1, 2, 3],
+              xlabel=r"\textrm{tokens per pass } $\tau$", ylabel=r"\textrm{speedup } $S$", right=16)
+    ax.hline(1)
+    for R_, col in zip((1.2, 1.6, 2.4, 4.0), SERIES):
+        t_end = min(5.0, 3.2 * R_)
+        ax.curve([(1, 1 / R_), (t_end, t_end / R_)], col)
+        ink = sx.lerp_color(col, NAVY, 0.25)
+        if t_end < 5:                                               # the line leaves through the top
+            math_(rf"R = {R_:g}", ax.X(t_end), ax.y - 3, SM, ink, anchor="center")
+        else:
+            math_(rf"{R_:g}", ax.X(5) + 4, mid(ax.Y(5 / R_)), SM, ink)
+    for name, tau, sp, col, ring in points:
+        sx.circle(ax.X(tau), ax.Y(sp), DOT + 0.3, fill=PAPER if ring else col, stroke=col, width=LINE)
+    return ax.bottom
+
+
 FIGURES = {"system": fig_system, "roofline": fig_roofline, "timeline": fig_timeline, "accept": fig_accept,
            "chain": fig_chain, "speedup": fig_speedup, "treemask": fig_treemask, "rules": fig_rules,
-           "arch": fig_arch, "grads": fig_grads, "online": fig_online}
+           "arch": fig_arch, "grads": fig_grads, "online": fig_online, "budget": fig_budget}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
