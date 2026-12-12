@@ -116,8 +116,12 @@ and open the trace: every pass of the big model with the whole tree the helper g
 that was kept, and the spot where it guessed wrong.
 
 <p align="center">
-  <img src="docs/readme/trace.png" width="860" alt="The trace view: a strip of passes, the draft tree of one pass with the kept path and the wrong guess, and the totals">
+  <img src="docs/readme/app.gif" width="860" alt="The chat window: the comparison and the kept-guess marks are switched on, a coding question is answered by plain decoding and by the helper side by side with identical text, then the trace is opened and stepped through pass by pass">
 </p>
+
+That's a real run, with only the waiting sped up. Plain decoding is on the left and the helper on
+the right, the tinted words are the ones the helper wrote, and the trace shows every guess it made.
+The same clip, sharper: [`app.mp4`](docs/readme/app.mp4).
 
 ```sh
 uv run python -m demo.server --device mps --port 8756     # or cuda, or cpu
