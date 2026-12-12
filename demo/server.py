@@ -128,9 +128,10 @@ class Engine:
         has children, the draft guessed there and every guess was wrong.
         """
         tree = r.tree
-        texts = [self.tok.decode([t]) for t in tree.tokens.tolist()]
+        texts = [self.tok.decode([t]) for t in tree.ids]
+        depths = [0] if tree.depth is None else tree.depth.tolist()     # plain decoding: the root alone
         nodes = []
-        for i, (text, parent, depth) in enumerate(zip(texts, tree.parents, tree.depth.tolist())):
+        for i, (text, parent, depth) in enumerate(zip(texts, tree.parents, depths)):
             node = {"t": text, "p": parent, "d": depth}
             if tree.score is not None and parent >= 0:
                 node["q"] = round(math.exp(tree.score[i] - tree.score[parent]), 4)
