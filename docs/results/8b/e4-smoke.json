@@ -1,0 +1,236 @@
+{
+ "environment": {
+  "device": "cuda",
+  "gpu": "NVIDIA L4",
+  "torch": "2.15.0+cu132",
+  "commit": "a6d5c9d-dirty"
+ },
+ "args": {
+  "target": "Qwen/Qwen3-8B",
+  "head": "runs/head-8b-main",
+  "replay": "data/chat-8b.jsonl",
+  "phases": "['chat', 'german']",
+  "n": "60",
+  "lengths": "[8, 8]",
+  "probe": "12",
+  "max_new": "128",
+  "shape": "tree",
+  "window": "8",
+  "replay_rate": "0.3",
+  "buffer": "32",
+  "lr": "5e-05",
+  "update_every": "4",
+  "updates": "4",
+  "batch": "4",
+  "loss": "kl",
+  "steps": "5",
+  "positions": "128",
+  "train_len": "512",
+  "fail_on_skipped": "True"
+ },
+ "shape": {
+  "depth": 5,
+  "k": 4,
+  "width": 8
+ },
+ "embedding_on_cpu": true,
+ "runs": [
+  {
+   "policy": "recent",
+   "seed": 0,
+   "commit": "a6d5c9d-dirty",
+   "requests": [
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 6.045275396001671,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.04942036699867458,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 6.079191231998266,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.07985788701989804,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 60,
+     "decode_s": 7.944755164997332,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.10634614101581974,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 41,
+     "decode_s": 5.405485693001538,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.04792116000680835,
+     "update_s": 2.7913594960009505,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 43,
+     "decode_s": 5.669168477001222,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.0535376910083869,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 48,
+     "decode_s": 6.332177044998389,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.049273086984612746,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 49,
+     "decode_s": 6.460899013000017,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.04646657000557752,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 46,
+     "decode_s": 6.086219772001641,
+     "phase": 0,
+     "domain": "chat",
+     "collect_s": 0.058467690003453754,
+     "update_s": 2.6767270890013606,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 96,
+     "decode_s": 12.675686193000729,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.10150675101249362,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 98,
+     "decode_s": 12.863315852999222,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.07142587800262845,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 13.818134606997774,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.07870963000459597,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 108,
+     "decode_s": 14.170990432998224,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.0706909870095842,
+     "update_s": 0.5221703269999125,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 105,
+     "decode_s": 13.800997927002754,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.07721971700811991,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 13.596390843002155,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.08264262300144765,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 82,
+     "passes": 67,
+     "decode_s": 8.848806554000475,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.06988263600578648,
+     "update_s": 0.0,
+     "replay_target_s": 0.0
+    },
+    {
+     "tokens": 128,
+     "passes": 103,
+     "decode_s": 13.5846130500031,
+     "phase": 1,
+     "domain": "german",
+     "collect_s": 0.07556444599686074,
+     "update_s": 2.643208362002042,
+     "replay_target_s": 0.0
+    }
+   ],
+   "probe_tau": [
+    2.657439446366782,
+    2.657439446366782,
+    2.657439446366782
+   ],
+   "phases": [
+    {
+     "domain": "chat",
+     "tau": 2.7018469656992083,
+     "tau_first_10": 2.7018469656992083,
+     "steady_tau": 2.694736842105263,
+     "requests": 0
+    },
+    {
+     "domain": "german",
+     "tau": 1.245859872611465,
+     "tau_first_10": 1.245859872611465,
+     "steady_tau": 1.2352941176470589,
+     "requests": 0
+    }
+   ],
+   "seconds": {
+    "decode": 153.3821072530045,
+    "collect": 1.1189332610847487,
+    "update": 8.633465274004266,
+    "replay_target": 0.0
+   },
+   "updates_skipped_out_of_memory": 4,
+   "learning_overhead": 0.05628730383631595,
+   "tokens_per_s_decode": 13.052369900601846
+  }
+ ]
+}

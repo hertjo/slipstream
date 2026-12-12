@@ -111,6 +111,7 @@ class OnlineLearner:
         # Where the time goes: collecting labels during decoding, gradient steps, target passes for replay.
         self.seconds = {"collect": 0.0, "update": 0.0, "replay_target": 0.0}
         self.losses: list[float] = []
+        self.skipped_out_of_memory = 0                 # updates given up because they did not fit on the card
 
     @property
     def learning(self) -> bool:
@@ -253,8 +254,21 @@ class OnlineLearner:
         dev = self.head.fc.weight.device
         sync(dev)
         t0 = time.perf_counter()
-        replayed = 0.0
         self.head.train()
+        try:
+            self.gradient_steps()
+        except torch.OutOfMemoryError:
+            # Serving goes on with the head as it is; the count goes into the results, so a run in which
+            # learning silently did not happen cannot be mistaken for one in which it did not help.
+            self.skipped_out_of_memory += 1
+            torch.cuda.empty_cache()
+        self.opt.zero_grad(set_to_none=True)
+        self.head.eval()
+        sync(dev)
+        self.seconds["update"] += time.perf_counter() - t0 - self.replayed_in_update
+
+    def gradient_steps(self) -> None:
+        self.replayed_in_update = replayed = 0.0
         with torch.enable_grad():
             for _ in range(self.updates):
                 self.opt.zero_grad(set_to_none=True)
@@ -272,7 +286,4 @@ class OnlineLearner:
                     self.losses.append(loss.item())
                 torch.nn.utils.clip_grad_norm_(self.head.parameters(), 1.0)   # one odd request cannot move the head far
                 self.opt.step()
-        self.opt.zero_grad(set_to_none=True)
-        self.head.eval()
-        sync(dev)
-        self.seconds["update"] += time.perf_counter() - t0 - replayed
+                self.replayed_in_update = replayed

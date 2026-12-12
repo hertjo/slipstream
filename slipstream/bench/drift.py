@@ -104,6 +104,8 @@ def main():
     ap.add_argument("--steps", type=int, default=3, help="unroll depth of an update; use the head's training depth")
     ap.add_argument("--positions", type=int, default=128, help="rows per unroll step in an update's loss (0: all)")
     ap.add_argument("--train-len", type=int, default=640, help="longest sequence an update trains on, in tokens")
+    ap.add_argument("--fail-on-skipped", action="store_true",
+                    help="exit with an error if any update did not fit in memory (for a smoke run)")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
 
@@ -165,6 +167,7 @@ def main():
                       f"{phase['requests']})  chat probe {run['probe_tau'][-1]:.2f}", flush=True)
             decode = sum(r["decode_s"] for r in run["requests"])
             run["seconds"] = {"decode": decode, **learner.seconds}
+            run["updates_skipped_out_of_memory"] = learner.skipped_out_of_memory
             # Collecting happens inside decoding and is part of decode seconds; updates and replay are extra.
             run["learning_overhead"] = (learner.seconds["update"] + learner.seconds["replay_target"]) / decode
             run["tokens_per_s_decode"] = sum(r["tokens"] for r in run["requests"]) / decode
@@ -174,6 +177,8 @@ def main():
             results["runs"].append(run)
             a.out.parent.mkdir(parents=True, exist_ok=True)
             a.out.write_text(json.dumps(results, indent=1))
+            if a.fail_on_skipped and learner.skipped_out_of_memory:
+                raise SystemExit(f"{learner.skipped_out_of_memory} updates did not fit in memory")
 
 
 if __name__ == "__main__":

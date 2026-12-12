@@ -26,12 +26,17 @@ LEDGER="python3 $ROOT/cloud/ledger.py"
 
 # Two guards before anything is created. The project may run one GPU at a time, so a VM that is still
 # there is either another run or a leak; and the budget must cover this VM's whole lifetime.
-existing=$(gcloud compute instances list --project "$PROJECT" --format="value(name,zone.basename(),status)")
+# The controller (cloud/controller.sh) is no GPU and does not count.
+existing=$(gcloud compute instances list --project "$PROJECT" --filter="name != ${CONTROLLER:-slip-controller}" \
+  --format="value(name,zone.basename(),status)")
 [ -n "$existing" ] && { echo "refusing: an instance already exists in $PROJECT:"; echo "$existing"; exit 1; }
 $LEDGER check "$MACHINE" "$MAX_HOURS"
 
 cleanup() {
   # Runs on every exit (success, error, Ctrl-C): a forgotten GPU VM is the expensive failure mode.
+  # Nothing in here may change the exit code: cloud/retry.sh reads it to tell a preemption from a failure.
+  local code=$?
+  set +e
   if [ -n "$ZONE" ] && [ "${KEEP:-0}" != 1 ]; then
     echo "== deleting $NAME"
     for try in 1 2 3; do                                     # retry: one API timeout must not leave a GPU running
@@ -40,9 +45,11 @@ cleanup() {
     done
     # Close the ledger entry only once the API says the VM does not exist. Any other failure (expired
     # login, network) proves nothing, and the entry stays open and is charged to the VM's deadline.
-    gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" 2>&1 | grep -q "was not found" \
-      && $LEDGER end "$NAME"
+    local answer
+    answer=$(gcloud compute instances describe "$NAME" --zone "$ZONE" --project "$PROJECT" 2>&1)
+    case "$answer" in *"was not found"*) $LEDGER end "$NAME" ;; esac
   fi
+  exit $code
 }
 trap cleanup EXIT
 
@@ -58,7 +65,7 @@ for z in $ZONES; do
     ZONE=$z; $LEDGER start "$NAME" "$MACHINE" "$ZONE" "$MAX_HOURS"; break
   fi
 done
-[ -z "$ZONE" ] && { echo "no spot ${GPU:-nvidia-l4} available in: $ZONES"; exit 1; }
+[ -z "$ZONE" ] && { echo "no spot ${GPU:-nvidia-l4} available in: $ZONES"; exit 2; }
 
 ssh() { gcloud compute ssh "$NAME" --zone "$ZONE" --project "$PROJECT" --quiet --command "$1"; }
 
@@ -78,8 +85,11 @@ echo "== running: $CMD"
 # nohup + log file: a dropped SSH connection doesn't kill the run; we poll the log until it finishes.
 # The job goes up as a script file, so there's no escaping inside escaping on the command line.
 # The VM gets a tarball without .git, so the commit travels as a variable and lands in every result file.
-COMMIT=$(git -C "$ROOT" rev-parse --short HEAD)
-[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] && COMMIT="$COMMIT-dirty"
+COMMIT=${SLIPSTREAM_COMMIT:-}                # set by the controller, whose checkout is only a snapshot
+if [ -z "$COMMIT" ]; then
+  COMMIT=$(git -C "$ROOT" rev-parse --short HEAD)
+  [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] && COMMIT="$COMMIT-dirty"
+fi
 JOB_FILE=/tmp/$NAME-job.sh
 cat > "$JOB_FILE" <<JOB
 #!/bin/bash
