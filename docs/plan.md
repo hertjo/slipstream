@@ -4,6 +4,14 @@ Slipstream is a speculative decoding engine written from scratch in PyTorch, wit
 happens to a draft model when the traffic it was trained for changes, and can it keep up by learning from the
 verification work the server already does?
 
+## Status
+
+The engine, the draft head, the online learner, the chat window and the budget-guarded cloud runner are built
+and tested (46 tests, also on the GPU). Development-scale results on Qwen3-0.6B are in `docs/results/` and in
+the write-up: speed against plain decoding, the engine next to `transformers` and vLLM, and the drift
+experiment with and without replay. The Qwen3-8B runs are in progress on one L4; what was checked before them
+is in [preflight.md](preflight.md), and each step is logged in [results/8b/RUNLOG.md](results/8b/RUNLOG.md).
+
 ## The idea in one paragraph
 
 A large model `p` generates one token per forward pass, and at batch size 1 that pass is bound by memory
@@ -95,8 +103,9 @@ Datasets × temperature 0 and 1. Metrics: mean accepted length τ (tokens per ta
 - Tree budget and depth.
 - Loss: forward KL to `p`, against a loss on total variation, which is the quantity acceptance actually depends on.
 
-**E3. Batch size.** Speedup at batch sizes 1, 2, 4, 8, 16. Speculation buys back idle compute, so its gain
-shrinks as batching fills that compute. Showing where it crosses 1× is the honest result for a serving setting.
+**E3. Batch size (not run).** Speedup at batch sizes 1, 2, 4, 8, 16. Speculation buys back idle compute, so its
+gain shrinks as batching fills that compute. The decode loop serves one request at a time, so this was left
+out and is stated as a limitation.
 
 **E4. Drift.** The drift stream with:
 - the frozen head
@@ -148,29 +157,12 @@ between decode steps. Also: how many updates per request pay for themselves.
 
 ## Hardware and budget
 
-- **Mac (M5, 16 GB, MPS):**
-  - the engine and all of E0 on Qwen3-0.6B / 1.7B
-  - a tiny head trained end to end, to test the pipeline before any GPU time
-- **One H100 80 GB spot VM** in the existing Google Cloud project, A100 80 GB as fallback:
-  - target generation for the head data, about 1 h
-  - head training and its ablation variants, about 6 h
-  - E1–E5, about 8 h
-- **Budget:** about 20 GPU-hours, so roughly $60–120 at spot prices. The VM is deleted by the runner on every exit.
-
-## Schedule
-
-| Day | Work | Done when |
-|---|---|---|
-| 1 | Qwen3 forward, static KV cache, plain decode | Logits match HF; greedy text matches HF `generate` |
-| 2 | Chain speculative decoding with a draft model; greedy and sampling acceptance | Greedy exactness and the chi-squared test pass |
-| 3 | Trees: mask, positions, recursive rejection, path gather | Tree decoding passes the same tests |
-| 4 | Head, self-distilled data, offline training with training-time test | A head for Qwen3-0.6B trains on the Mac and raises τ above 1 |
-| 5–6 | Cloud: data for Qwen3-8B, head training, ablation heads | Heads saved with training curves |
-| 7 | Dynamic trees; CUDA graphs for draft and verify steps | Tree decoding faster than chain at batch size 1 |
-| 8 | E1–E3 | Tables and raw json in `docs/results/` |
-| 9–10 | Online adaptation; E4–E5 | Drift curves for the three policies |
-| 11 | Figures and README | Figures drawn with Splinx from the result files |
-| 12 | Write-up | 1–3 pages on Overleaf, the math above plus the results |
+- **Laptop (Apple silicon, MPS):** the engine, the correctness tests on Qwen3-0.6B / 1.7B, and a tiny head
+  trained end to end to test the pipeline before any GPU time.
+- **One spot L4 (24 GB)** in Google Cloud for everything measured: the 8B target fits (15.3 GB), and at that
+  size a pass on this card is bound by memory, which is the regime the method is for.
+- **Budget:** a hard cap enforced by the runner (`cloud/ledger.py`); every VM has a lifetime and is deleted on
+  every exit. The run order with hours is in [preflight.md](preflight.md).
 
 ## Risks
 
@@ -188,8 +180,8 @@ between decode steps. Also: how many updates per request pay for themselves.
 
 The checks behind this are in [preflight.md](preflight.md), with the run order and its hours.
 
-- **Hardware:** one spot L4 (24 GB), runs one after the other. The H100 figures above describe the original
-  plan; the roofline for the L4 is in the pre-flight (50.5 ms per pass, a cap of about 20 tokens per second).
+- **Hardware:** one spot L4 (24 GB), runs one after the other. The roofline for the L4 is in the pre-flight
+  (50.5 ms per pass, a cap of about 20 tokens per second).
 - **E2, kept:** training depth (main head unrolled 5 tokens deep, ablation head with depth 1), and the loss
   (total variation as a short fine-tune of the main head, against further KL updates of the same length).
 - **E2, dropped:** the head that reads only the last layer.

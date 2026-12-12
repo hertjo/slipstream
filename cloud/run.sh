@@ -4,12 +4,13 @@
 #   cloud/run.sh bash scripts/l4_dev.sh                    # a whole experiment script
 #   MACHINE=a2-ultragpu-1g GPU=nvidia-a100-80gb cloud/run.sh ...   # another GPU
 #
-# Settings (env vars): PROJECT (default pocketsplat), ZONES, MACHINE, NAME, DISK_GB, KEEP=1 to keep the VM,
+# Settings (env vars): PROJECT (required: your Google Cloud project id), ZONES, MACHINE, NAME, DISK_GB,
+# KEEP=1 to keep the VM,
 # MAX_HOURS (default 6): the VM deletes itself after that long, whatever happens here,
 # BUDGET_USD (default 400): no VM is created if its full lifetime could take the total past it (cloud/ledger.py).
 set -euo pipefail
 
-PROJECT=${PROJECT:-pocketsplat}
+PROJECT=${PROJECT:?set PROJECT to your Google Cloud project id}
 ZONES=${ZONES:-"us-central1-a us-central1-b us-central1-c us-east4-c us-west1-a"}   # spot capacity moves around
 MACHINE=${MACHINE:-g2-standard-8}            # 8 vCPU, 32 GB RAM, 1x L4 (24 GB)
 NAME=${NAME:-slip-$(date +%m%d-%H%M)}

@@ -66,6 +66,20 @@ def test_plain_rounds_are_single_target_tokens():
     assert all(len(r.tree) == 1 and r.path == [0] and r.tree.score is None for r in rounds)
 
 
+def test_the_app_can_trace_a_plain_round():
+    """A plain round is a tree of the root alone, which has no depth tensor; the chat window still draws it."""
+    from types import SimpleNamespace
+
+    from demo.server import Engine
+
+    rounds = []
+    generate(tiny(0), PROMPT, 3, max_len=32, on_round=rounds.append)
+    words = SimpleNamespace(decode=lambda ids: f"<{ids[0]}>")
+    trace = Engine.trace(SimpleNamespace(tok=words), rounds[0], draft_passes=0)
+    assert trace["nodes"] == [{"t": f"<{int(PROMPT[-1])}>", "p": -1, "d": 0}]
+    assert trace["path"] == [0] and trace["kept"] == 0 and trace["written"] == 1
+
+
 def test_returning_true_stops_generation():
     calls = []
 

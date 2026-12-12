@@ -22,7 +22,10 @@ target's next-token distribution at every drafted position, which is exactly the
 We derive the guarantees that make speculative decoding exact on chains and trees, characterise when it pays
 off, and train a draft head online on the by-products of verification, measuring what earlier online drafting
 left open: how a tree-drafting head recovers, what it forgets, and what learning costs on the serving GPU.
-\pending{one sentence of results.}
+On a development pair, Qwen3-0.6B on one L4, a tree-drafting head trained on chat decodes held-out chat and
+code $1.4$ times faster than plain decoding. When the traffic turns German it keeps $1.3$ tokens per pass where
+it kept $2.3$; online updates bring that to $1.5$ within 300 requests, and replaying the training data keeps
+most of what the updates otherwise forget.
 \end{noteabstract}
 
 % ------------------------------------------------------------------------------------------------------------
@@ -84,7 +87,8 @@ bandwidth $\bw$ and peak throughput $\peak$ a step therefore takes at least
 The two terms are the two things a step can wait for, memory and arithmetic. For small $N$ memory wins and the
 time does not depend on $N$ at all; arithmetic only takes over at the ridge point $N^\ast = \peak/\bw$. In
 numbers: Qwen3-8B~\cite{qwen3} on an H100 reads $15.1$\,GB per pass, so a pass takes at least $4.5$\,ms, plain
-decoding tops out at 221 tokens per second, and $N^\ast \approx 295$ (\cref{app:roofline}). Real kernels at
+decoding tops out at 221 tokens per second, and $N^\ast \approx 295$ (\cref{app:roofline}). On the L4 our
+runs use, a tenth of that bandwidth, the same pass takes at least $50.5$\,ms and we measure $65$\,ms. Real kernels at
 such skinny shapes reach neither peak, and the flat part ends earlier than the ideal ridge suggests. The
 conclusion survives: scoring a few dozen tokens costs about as much as scoring one. That idle capacity is what
 speculative decoding spends.
@@ -318,8 +322,7 @@ questions stay open, and they are what this note measures. The draft: a head tha
 and drafts trees, where earlier work adapts a separate model drafting chains. Forgetting: earlier work releases
 its buffer after each update and judges forgetting from one figure; here it is the other side of a trade-off
 with recovery (\cref{prop:tradeoff}), measured with and without replay. Cost: updates run on the serving GPU
-between decoding steps and are priced in tokens per second, not estimated in floating-point operations. We also
-train on total variation, the quantity acceptance depends on, which earlier online work did not compare.
+between requests and are timed against decoding, not estimated in floating-point operations.
 
 \besidetext{online}{When the target verifies a tree of $N$ nodes, it computes its features and its next-token distribution
 $\pt(\cdot \given h_v)$ at every node, at rejected nodes just as much as at accepted ones. That is exactly the
@@ -348,7 +351,7 @@ If $\theta_w$ minimises $\gL_w$, then $w \mapsto \gL_1(\theta_w)$ is nondecreasi
 The proof uses only the optimality of $\theta_w$ and $\theta_{w'}$, no convexity (\cref{app:proofs}). With
 \eqref{eq:pinsker}, a lower loss on a distribution guarantees higher acceptance there. Replay therefore buys
 acceptance on the old traffic, in case it returns, with acceptance on the traffic in front of us, and no choice
-of $\lambda$ improves both. How much each side costs is an empirical question; E4 measures it.
+of $\lambda$ improves both. How much each side costs is an empirical question; \cref{sec:experiments} measures it.
 
 % ------------------------------------------------------------------------------------------------------------
 \section{Experiments}\label{sec:experiments}
@@ -360,23 +363,84 @@ known $\pt$ and $\qd$ over six tokens, a chi-squared test on the joint law of tw
 ($3 \cdot 10^4$ samples) gives $p = 0.67$, $0.51$ and $0.15$ for chains, matching and recursive rejection, and
 rejects at $p < 10^{-6}$ a rule that resamples from $\pt$ instead of the residual.
 
-\head{Speed.} \pending{E1: $\tau$, tokens per second and speedup with 95\% intervals for plain decoding, a draft
-model and the head on chains, static and dynamic trees; MT-Bench, HumanEval, GSM8K, MedQA; temperatures 0 and 1;
-Qwen3-8B on one H100. E2 ablations, E3 speedup against batch size.}
+\head{Speed.} The numbers that follow are development runs: the target is Qwen3-0.6B, the head was trained on
+$20{,}000$ chat sequences written by the target, and everything ran on one L4 in bf16. The Qwen3-8B runs are in
+progress on the same card. \Cref{fig:results} (left) and the table give the head against plain decoding on 20
+held-out prompts per cell, with 95\% bootstrap intervals over prompts; plain decoding runs at 26 tokens per
+second.
 
-\head{Drift.} \pending{E4: $\tau$ per request over a stream moving from chat to code to medical questions, for a
-frozen head, online updates and online updates with replay, against a separate draft model distilled online
-as in~\cite{liu2024}; recovery time and forgetting. E5: the cost of updating on the serving GPU.}
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}\centering\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{chain, $d = 5$} & \multicolumn{2}{c}{tree, $d = 5$} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+prompts & $T$ & $\tau$ & $S$ & $\tau$ & $S$ \\
+\midrule
+chat & 0 & 1.76 & 1.11\; [1.03, 1.22] & 2.34 & 1.43\; [1.32, 1.55] \\
+chat & 1 & 1.50 & 0.96\; [0.91, 1.01] & 1.90 & 1.17\; [1.10, 1.24] \\
+code & 0 & 1.73 & 1.11\; [1.08, 1.15] & 2.29 & 1.41\; [1.36, 1.45] \\
+code & 1 & 1.64 & 1.05\; [1.02, 1.07] & 2.19 & 1.34\; [1.29, 1.40] \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+The tree beats the chain in every cell, sampling is harder than greedy decoding, and a head trained on chat
+loses almost nothing on code. A separate draft model of the target's own size kept $4.7$ tokens per pass in an
+earlier run of this benchmark and was slower than plain decoding ($0.74$), since each of its guesses costs a
+full pass. That earlier run, before the engine's per-pass overhead was reduced, is also the source of the L4
+rows in the table of round costs above. The baseline itself is honest only at scale. For one request our plain
+decoding runs at $26.9$, $25.7$ and $15.3$ tokens per second on Qwen3-0.6B, 1.7B and 8B, against $23.9$,
+$22.9$ and $15.1$ for the reference implementation and $173$, $68$ and $16.7$ for vLLM: on small targets a
+pass is dominated by overhead that a production engine removes, and at 8B all three are bound by the same
+memory read.
+
+\head{Drift.} A stream of held-out requests starts as chat, turns German for 600 requests, and returns to chat;
+the head does not know where the boundaries are. \Cref{fig:results} (right) follows three policies over it: a
+frozen head, a head updated from a buffer of its last 32 requests, and the same with replay at $\lambda = 0.3$.
+The table gives $\tau$ on the last 300 German requests, on the chat requests that follow, and on a fixed chat
+probe run with learning off at the end of the stream ($2.34$ before it).
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+policy & German, requests 300--600 & chat, after & chat probe, end \\
+\midrule
+frozen & 1.30 & 2.27 & 2.34 \\
+recent & 1.52 & 2.07 & 2.15 \\
+replay, $\lambda = 0.3$ & 1.51 & 2.17 & 2.26 \\
+recent, a fifth of the learning rate & 1.46 & 2.20 & 2.30 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+The shift costs the frozen head almost half of what it kept. Learning wins back about a sixth of the German
+level and reaches its plateau after 200 to 300 requests; a first run with 60 requests per phase ended before
+that and showed $1.26$ against $1.31$. The head pays for it on chat, and replay returns most of that at almost
+no cost on German, which is the trade of \cref{prop:tradeoff} read off a measurement. A smaller learning rate
+gains less and forgets less. On a second stream (chat, code, medical, chat; 60 requests per phase) code is no
+shift for this head ($2.30$ frozen) and medical a mild one ($1.84$ frozen, $1.89$ learning). Updates ran on the
+request path and took 8 to 11\% of decoding time. All of this is one seed.
 
 % Not a float: it must stay in this section, whatever the page breaks do.
 \par\medskip\noindent\begin{minipage}{\linewidth}
-  \begin{minipage}[t]{0.49\linewidth}\figslot{figures/e1.pdf}{3.6cm}\end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}\figslot{figures/drift.pdf}{3.6cm}\end{minipage}
-  \captionof{figure}{\pending{Left: speedup and tokens per pass by method and dataset. Right: acceptance over a drifting
-  stream for the three policies.}}\label{fig:results}
+  \begin{minipage}[c]{0.355\linewidth}\includegraphics[width=\linewidth]{figures/e1}\end{minipage}\hfill
+  \begin{minipage}[c]{0.62\linewidth}\includegraphics[width=\linewidth]{figures/drift}\end{minipage}
+  \captionof{figure}{Development runs, Qwen3-0.6B on an L4. Left: speedup of the head over plain decoding with
+  95\% intervals. Right: tokens per pass over a stream that turns German for 600 requests; lines are a
+  40-request window, points blocks of ten.}\label{fig:results}
 \end{minipage}\par\medskip
 
-\head{Limitations.} \pending{written with the results.}
+\head{Limitations.} Every number above is from a 0.6\,B target, where a draft pass is not cheap and the
+baseline is slow next to a production engine; none of it is yet evidence for a size where the pass is bound by
+memory. The drift results are one seed. The learner's labels are the target's 64 most likely tokens
+with the rest as one outcome, a lower bound on the divergence it should minimise. Updates were timed on the
+request path, not on a second stream beside it. The engine has no CUDA graphs, and it serves one request at a
+time: speedup against batch size, where speculation has less idle compute to spend, was not measured, and
+neither was a head without the fusion of three layers.
 
 % ------------------------------------------------------------------------------------------------------------
 \begingroup\footnotesize
@@ -435,6 +499,10 @@ The cache adds $2 \cdot 36 \cdot 8 \cdot 128$ values per token of context, $147{
 at context $L$ moves $15.1\,\mathrm{GB} + 0.147\,\mathrm{MB} \cdot L$, two percent more at $L = 2048$.
 Attention adds $4 \cdot 36 \cdot 4096 \cdot L$ FLOP per scored token, small next to $2P$ until $L$ reaches tens of
 thousands.
+
+The H100 is the datacentre reference. Our measurements ran on an L4, whose memory moves $300$\,GB/s: a pass then
+takes at least $50.5$\,ms, plain decoding is capped at $19.8$ tokens per second, and we measure $15.3$ tokens
+per second ($65$\,ms a pass) for Qwen3-8B in bf16.
 
 \section{The best chain length}\label{app:gamma}
 
