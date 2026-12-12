@@ -9,6 +9,14 @@ rate ($0.90 per hour, an upper bound for spot), and what went wrong. Times are l
 | 0b | GPU tests (46 passed) and dev drift on Qwen3-0.6B, both streams, 60 requests per phase | slip-dev-1211-0035 | 3067224 | 12-11 00:35 | 03:00 | 2.40 | 2.16 | Finished. Results in `docs/results/dev/`. See the note below. |
 | 0c | Long German phase (40, 600, 40 requests), Qwen3-0.6B, default learning rate: all three policies | slip-long-1211-0302 | 14330cd | 12-11 03:02 | 06:35 | 3.56 | 3.20 | Preempted after the three policies were done; `e4-german-long.json` is complete. |
 | 0d | The same at a fifth of the learning rate, recent and replay | slip-long-1211-0637 | 14330cd | 12-11 06:38 | unknown | 6.00 (charged) | 5.40 | The gcloud login expired at 08:02 while the VM ran. `recent` came back; `replay` did not. The runner took the failed API call for a vanished VM; it now tells the two apart (exit 6). The VM deletes itself at 12:38 at the latest and is charged to that deadline. The run stopped there until the login was renewed. |
+| 1a | The 8B sequence (`scripts/sequence_8b.sh`), started from the laptop | slip-8b-1211-1556 | 95429d6 | 12-11 15:56 | 16:07 | 0.18 | 0.17 | Stopped by hand at a step boundary to hand the run to the controller. |
+| 1b | The same, under the controller | slip-8b-1211-2108 | 95429d6 | 12-11 16:08 | 16:12 | 0.06 | 0.05 | Preempted after four minutes. A bug in the runner's cleanup turned "preempted" into "failed"; the loop ended and the controller powered itself off for 25 minutes. Fixed in a6d5c9d. |
+| 1c | Restarted on the controller: data generation | slip-8b-1211-2136 | a6d5c9d | 12-11 16:37 | 17:05 | 0.47 | 0.43 | Preempted. |
+| 1d | Data generation, resumed | slip-8b-1211-2207 | a6d5c9d | 12-11 17:07 | 18:35 | 1.46 | 1.31 | Preempted at 6,000 of 20,000 prompts written. |
+| 1e | Data generation finished (20,000 prompts, 735 tokens/s); main head (depth 5, 1,247 updates, 3.8 h); head without unrolling (1.7 h); total-variation and KL fine-tunes (312 updates, 1.0 h each); start of the speed table | slip-8b-1211-2337 | a6d5c9d | 12-11 18:38 | 12-12 06:39 | 12.01 | 10.81 | Seven zones were out of stock before this VM started. Preempted during the speed table; finished cells were kept. |
+| 1f | Speed table and ablation benchmarks finished (`e1.json`, `e2.json`); drift smoke test | slip-8b-1212-1141 | a6d5c9d | 12-12 06:42 | 11:54 | 5.22 | 4.69 | The smoke test failed as designed: 4 of 4 online updates did not fit in memory next to the 8B target, so the drift runs did not start. |
+| 1g | The same smoke test, retried by the loop | slip-8b-1212-1656 | a6d5c9d | 12-12 11:57 | 12:15 | 0.32 | 0.28 | Stopped by hand: it would have failed the same way. The loop was stopped until the memory problem is fixed. |
+
 ## Notes
 
 **Dev drift, 60 requests per phase (step 0b).** Kept tokens per target pass, tree drafting, greedy:
