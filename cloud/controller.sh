@@ -88,7 +88,8 @@ fetch)
   ssh "cd slipstream && tar czf ~/home.tgz $skip runs data docs/results 2>/dev/null; cp ~/drive.log ~/slipstream-drive.log"
   gcloud compute scp "$NAME":~/home.tgz /tmp/$NAME-home.tgz --zone "$ZONE" --project "$PROJECT" --quiet
   gcloud compute scp "$NAME":~/slipstream-drive.log "$ROOT/runs/cloud-logs/controller-drive.log" --zone "$ZONE" --project "$PROJECT" --quiet
-  mkdir -p /tmp/$NAME-home && tar xzf /tmp/$NAME-home.tgz -C /tmp/$NAME-home
+  # A fresh folder every time: files left from an earlier fetch would come back as if they were new.
+  rm -rf /tmp/$NAME-home && mkdir -p /tmp/$NAME-home && tar xzf /tmp/$NAME-home.tgz -C /tmp/$NAME-home
   $LEDGER merge /tmp/$NAME-home/runs/cloud-ledger.jsonl
   rm -f /tmp/$NAME-home/runs/cloud-ledger.jsonl
   (cd /tmp/$NAME-home && tar cf - .) | (cd "$ROOT" && tar xf -)
