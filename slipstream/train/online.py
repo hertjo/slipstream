@@ -16,6 +16,7 @@ time is reported on its own.
 """
 from __future__ import annotations
 
+import gc
 import json
 import random
 import time
@@ -112,6 +113,9 @@ class OnlineLearner:
         self.seconds = {"collect": 0.0, "update": 0.0, "replay_target": 0.0}
         self.losses: list[float] = []
         self.skipped_out_of_memory = 0                 # updates given up because they did not fit on the card
+        self.update_events = 0                         # calls of update() that had something to learn from
+        self.peak_update_gb = 0.0                      # most GPU memory in use during any update
+        self.longest_episode = 0                       # positions of the longest request kept, before cutting
 
     @property
     def learning(self) -> bool:
@@ -163,7 +167,10 @@ class OnlineLearner:
         if self.episode is None:
             return
         if len(self.episode.taps) > self.steps + 1:
-            self.buffer.append(self.episode)
+            # Kept on the CPU: next to a large target every megabyte on the card is needed for the update
+            # itself, and an episode is only read when an update draws it.
+            self.longest_episode = max(self.longest_episode, len(self.episode.taps))
+            self.buffer.append(self.episode.to("cpu"))
         self.episode = None
         self.requests += 1
         if self.requests % self.update_every == 0:
@@ -254,6 +261,14 @@ class OnlineLearner:
         dev = self.head.fc.weight.device
         sync(dev)
         t0 = time.perf_counter()
+        self.update_events += 1
+        on_gpu = dev.type == "cuda"
+        if on_gpu:
+            # Decoding leaves its freed blocks with the allocator in the sizes decoding needed. Handing them
+            # back first lets the update's larger tensors find room instead of failing on a fragmented card.
+            gc.collect()
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats()
         self.head.train()
         try:
             self.gradient_steps()
@@ -265,6 +280,8 @@ class OnlineLearner:
         self.opt.zero_grad(set_to_none=True)
         self.head.eval()
         sync(dev)
+        if on_gpu:
+            self.peak_update_gb = max(self.peak_update_gb, torch.cuda.max_memory_allocated() / 2**30)
         self.seconds["update"] += time.perf_counter() - t0 - self.replayed_in_update
 
     def gradient_steps(self) -> None:
@@ -278,7 +295,7 @@ class OnlineLearner:
                         ep = self.replay_episode()
                         replayed += self.seconds["replay_target"] - before
                     else:
-                        ep = self.rng.choice(self.buffer)
+                        ep = self.rng.choice(self.buffer).to(self.head.fc.weight.device)
                     loss = self.episode_loss(ep)
                     if loss is None:
                         continue

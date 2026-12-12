@@ -105,7 +105,7 @@ def main():
     ap.add_argument("--positions", type=int, default=128, help="rows per unroll step in an update's loss (0: all)")
     ap.add_argument("--train-len", type=int, default=640, help="longest sequence an update trains on, in tokens")
     ap.add_argument("--fail-on-skipped", action="store_true",
-                    help="exit with an error if any update did not fit in memory (for a smoke run)")
+                    help="stop with an error as soon as an update does not fit in memory")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
 
@@ -121,8 +121,15 @@ def main():
     # only fits with the embedding table on the CPU, and then every policy decodes that way, frozen included.
     embedding_on_cpu = dev.type == "cuda" and target.embedding_to_cpu()
 
+    # The most pending rows one round writes: the root and every node the tree may hold.
+    round_rows = 1 + shape["depth"] * max(shape["k"], shape["width"])
+
     def serve(head, ids, learner=None) -> dict:
-        res = generate(target, ids, a.max_new, 0.0, HeadDrafter(head, learner=learner, **shape), "match", eos)
+        # Caches sized for this request, not for the longest context the engine allows: next to a large
+        # target the difference is memory the learner's updates need.
+        rows = len(ids) + a.max_new + round_rows
+        drafter = HeadDrafter(head, learner=learner, max_len=rows, **shape)
+        res = generate(target, ids, a.max_new, 0.0, drafter, "match", eos, max_len=rows)
         return {"tokens": len(res.tokens), "passes": len(res.accepted), "decode_s": res.seconds}
 
     # What decides the numbers. The policies and seeds asked for may differ between a run and its rerun.
@@ -153,6 +160,11 @@ def main():
                     spent = dict(learner.seconds)
                     row = serve(head, ids, learner)
                     learner.end_request()                              # updates happen here, between requests
+                    if a.fail_on_skipped and learner.skipped_out_of_memory:
+                        # Stop before the pass is written: a pass in which some updates silently did not
+                        # happen must not be kept as a result and skipped on the next run.
+                        raise SystemExit(f"an update did not fit in memory (request {len(rows) + 1} of "
+                                         f"phase {index}, {policy}, seed {seed})")
                     row.update(phase=index, domain=domain,
                                **{k + "_s": learner.seconds[k] - spent[k] for k in spent})
                     rows.append(row)
@@ -168,6 +180,9 @@ def main():
             decode = sum(r["decode_s"] for r in run["requests"])
             run["seconds"] = {"decode": decode, **learner.seconds}
             run["updates_skipped_out_of_memory"] = learner.skipped_out_of_memory
+            run["update_events"] = learner.update_events
+            run["peak_update_gb"] = round(learner.peak_update_gb, 2)
+            run["longest_request_positions"] = learner.longest_episode
             # Collecting happens inside decoding and is part of decode seconds; updates and replay are extra.
             run["learning_overhead"] = (learner.seconds["update"] + learner.seconds["replay_target"]) / decode
             run["tokens_per_s_decode"] = sum(r["tokens"] for r in run["requests"]) / decode
@@ -177,8 +192,6 @@ def main():
             results["runs"].append(run)
             a.out.parent.mkdir(parents=True, exist_ok=True)
             a.out.write_text(json.dumps(results, indent=1))
-            if a.fail_on_skipped and learner.skipped_out_of_memory:
-                raise SystemExit(f"{learner.skipped_out_of_memory} updates did not fit in memory")
 
 
 if __name__ == "__main__":

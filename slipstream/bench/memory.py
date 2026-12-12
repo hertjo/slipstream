@@ -5,6 +5,11 @@
 Measures peak GPU memory for (1) loading the target, (2) tree decoding with an untrained head, and
 (3) one head training update at several sequence lengths, each with the settings the real runs use.
 A step that runs out of memory is recorded as such instead of ending the script.
+
+    python -m slipstream.bench.memory --target Qwen/Qwen3-8B --online --lengths 512 --out online-512.json
+
+With --online it measures what the drift experiment does instead: a head that serves long requests and
+is updated between them, with replay. One length per call, so that every length starts from a clean card.
 """
 from __future__ import annotations
 
@@ -21,6 +26,7 @@ from ..drafters import HeadDrafter
 from ..head import Head
 from ..model import Qwen3
 from ..train.offline import train_step
+from ..train.online import OnlineLearner
 
 os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 GB = 2**30
@@ -44,6 +50,9 @@ def main():
     ap.add_argument("--steps", type=int, default=5, help="training-time test depth")
     ap.add_argument("--loss", default="kl", choices=["kl", "tv"])
     ap.add_argument("--positions", type=int, default=128, help="anchors per step in the loss (0: all)")
+    ap.add_argument("--online", action="store_true", help="measure serving with updates between requests")
+    ap.add_argument("--prompt-tokens", type=int, default=560, help="--online: length of each served prompt")
+    ap.add_argument("--cycles", type=int, default=6, help="--online: requests served, each followed by an update")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     dev = "cuda"
@@ -61,6 +70,12 @@ def main():
     head.start_from_target()
     report["head_parameters"] = head.parameters_owned()
     report["embedding_on_cpu"] = target.embedding_to_cpu()
+    if a.online:
+        report.update(online(target, head, a))
+        print(json.dumps(report, indent=1))
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(report, indent=1))
+        return
     prompt = torch.randint(1000, 50000, (64,), device=dev)
 
     def decode():
@@ -94,6 +109,44 @@ def main():
     print(json.dumps(report, indent=1))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=1))
+
+
+def online(target: Qwen3, head: Head, a) -> dict:
+    """Serve long requests and update the head after each one, as the drift experiment does at its worst.
+
+    Every prompt is longer than the training window, so each kept request fills the window; replay is drawn
+    for half of the samples, so the target's replay passes are in the peak too. The update settings are the
+    drift experiment's (4 gradient steps of 4 sequences). An update that does not fit is counted, not hidden.
+    """
+    import tempfile
+    dev, length = "cuda", a.lengths[0]
+    shape = dict(depth=5, k=4, width=8)
+    rows = a.prompt_tokens + 128 + 1 + shape["depth"] * shape["width"]
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        for _ in range(8):                                 # replay sequences as long as the window allows
+            ids = torch.randint(1000, 50000, (64 + length,)).tolist()
+            f.write(json.dumps({"prompt": ids[:64], "response": ids[64:]}) + "\n")
+    learner = OnlineLearner(head, "replay", replay_rate=0.5, replay_path=Path(f.name), steps=a.steps, loss=a.loss,
+                            update_every=1, updates=4, batch=4, max_len=length, positions=a.positions or None)
+    torch.cuda.empty_cache()
+    torch.cuda.reset_peak_memory_stats()
+    decode_peak, decode_s = 0.0, 0.0
+    for _ in range(a.cycles):
+        prompt = torch.randint(1000, 50000, (a.prompt_tokens,), device=dev)
+        drafter = HeadDrafter(head, learner=learner, max_len=rows, **shape)
+        res = generate(target, prompt, 128, drafter=drafter, max_len=rows)       # no stop token: all 128
+        decode_s += res.seconds
+        decode_peak = max(decode_peak, torch.cuda.max_memory_allocated() / GB)
+        learner.end_request()                                                    # the update happens here
+    events = max(learner.update_events, 1)
+    return {"online": {"train_len": length, "steps": a.steps, "loss": a.loss, "positions": a.positions,
+                       "prompt_tokens": a.prompt_tokens, "cycles": a.cycles,
+                       "longest_request_positions": learner.longest_episode,
+                       "decode_peak_gb": round(decode_peak, 2), "update_peak_gb": round(learner.peak_update_gb, 2),
+                       "updates_out_of_memory": learner.skipped_out_of_memory, "update_events": learner.update_events,
+                       "seconds_per_update_event": round(learner.seconds["update"] / events, 2),
+                       "replay_target_seconds": round(learner.seconds["replay_target"], 2),
+                       "decode_seconds_per_request": round(decode_s / a.cycles, 2)}}
 
 
 if __name__ == "__main__":
