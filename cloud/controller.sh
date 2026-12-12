@@ -50,10 +50,11 @@ start)
   # checkout, and the budget below must include its spending.
   if ssh "test -d slipstream/runs"; then "$0" fetch; fi
   # Trained heads and generated data may exist only on the controller (a fetch leaves the weights there),
-  # so they are set aside and put back: the new snapshot wins wherever both have a file.
+  # so they are set aside and put back as hard links (no second copy on the disk): the new snapshot wins
+  # wherever both have a file.
   ssh "rm -rf kept && mkdir kept && { mv slipstream/runs slipstream/data kept/ 2>/dev/null; true; } \
        && rm -rf slipstream && mkdir slipstream && tar xzf code.tgz -C slipstream \
-       && { cp -rn kept/. slipstream/ 2>/dev/null; true; } && rm -rf kept && cd slipstream \
+       && { cp -rln kept/. slipstream/ 2>/dev/null; true; } && rm -rf kept && cd slipstream \
        && git init -q && git add -A . >/dev/null 2>&1 && git -c user.name=controller -c user.email=controller@localhost commit -qm snapshot"
   cat > /tmp/$NAME-drive.sh <<DRIVE
 #!/bin/bash

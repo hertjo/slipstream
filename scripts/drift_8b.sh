@@ -34,8 +34,9 @@ if sys.argv[2] == "online":
     ok = o["updates_out_of_memory"] == 0 and max(o["decode_peak_gb"], o["update_peak_gb"]) <= card - 1.0
 else:
     card = r["card_gb"]
-    ok = len(r["runs"]) == 2 and all(          # both policies finished: a failed pass is not writtenx["updates_skipped_out_of_memory"] == 0 and x["peak_update_gb"] <= card - 1.0
-                                 for x in r["runs"])
+    # Both policies must have finished: a pass that failed is not in the file.
+    ok = len(r["runs"]) == 2 and all(x["updates_skipped_out_of_memory"] == 0 and x["peak_update_gb"] <= card - 1.0
+                                     for x in r["runs"])
 sys.exit(0 if ok else 1)
 PY
 }
