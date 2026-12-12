@@ -116,6 +116,8 @@ class OnlineLearner:
         self.update_events = 0                         # calls of update() that had something to learn from
         self.peak_update_gb = 0.0                      # most GPU memory in use during any update
         self.longest_episode = 0                       # positions of the longest request kept, before cutting
+        self.base_update_gb = 0.0                      # most GPU memory already in use when an update began
+        self.out_of_memory_note = ""                   # where the first update that did not fit stood
 
     @property
     def learning(self) -> bool:
@@ -269,6 +271,8 @@ class OnlineLearner:
             gc.collect()
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
+            base = torch.cuda.memory_allocated() / 2**30
+            self.base_update_gb = max(self.base_update_gb, base)
         self.head.train()
         try:
             self.gradient_steps()
@@ -276,6 +280,11 @@ class OnlineLearner:
             # Serving goes on with the head as it is; the count goes into the results, so a run in which
             # learning silently did not happen cannot be mistaken for one in which it did not help.
             self.skipped_out_of_memory += 1
+            if not self.out_of_memory_note:
+                self.out_of_memory_note = (f"{base:.2f} GB in use before the update, "
+                                           f"{torch.cuda.max_memory_allocated() / 2**30:.2f} GB at its peak, "
+                                           f"episodes of {[len(e.taps) for e in self.buffer]} positions, "
+                                           f"{[len(e.siblings) for e in self.buffer]} rejected children")
             torch.cuda.empty_cache()
         self.opt.zero_grad(set_to_none=True)
         self.head.eval()

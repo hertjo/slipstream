@@ -135,7 +135,8 @@ def main():
     # What decides the numbers. The policies and seeds asked for may differ between a run and its rerun.
     args = {k: str(v) for k, v in vars(a).items() if k not in ("policies", "seeds", "out")}
     results = {"environment": environment(dev), "args": args, "shape": shape,
-               "embedding_on_cpu": embedding_on_cpu, "runs": resume(a.out, args)}
+               "embedding_on_cpu": embedding_on_cpu, "runs": resume(a.out, args),
+               "card_gb": round(torch.cuda.get_device_properties(0).total_memory / 2**30, 2) if dev.type == "cuda" else None}
     done = {(r["policy"], r["seed"]) for r in results["runs"]}
     for seed in a.seeds:
         stream, probe_set = build_stream(tok, a.phases, lengths, a.probe, seed, dev)
@@ -164,7 +165,7 @@ def main():
                         # Stop before the pass is written: a pass in which some updates silently did not
                         # happen must not be kept as a result and skipped on the next run.
                         raise SystemExit(f"an update did not fit in memory (request {len(rows) + 1} of "
-                                         f"phase {index}, {policy}, seed {seed})")
+                                         f"phase {index}, {policy}, seed {seed}): {learner.out_of_memory_note}")
                     row.update(phase=index, domain=domain,
                                **{k + "_s": learner.seconds[k] - spent[k] for k in spent})
                     rows.append(row)
@@ -182,6 +183,7 @@ def main():
             run["updates_skipped_out_of_memory"] = learner.skipped_out_of_memory
             run["update_events"] = learner.update_events
             run["peak_update_gb"] = round(learner.peak_update_gb, 2)
+            run["base_update_gb"] = round(learner.base_update_gb, 2)
             run["longest_request_positions"] = learner.longest_episode
             # Collecting happens inside decoding and is part of decode seconds; updates and replay are extra.
             run["learning_overhead"] = (learner.seconds["update"] + learner.seconds["replay_target"]) / decode

@@ -143,6 +143,7 @@ def online(target: Qwen3, head: Head, a) -> dict:
                        "prompt_tokens": a.prompt_tokens, "cycles": a.cycles,
                        "longest_request_positions": learner.longest_episode,
                        "decode_peak_gb": round(decode_peak, 2), "update_peak_gb": round(learner.peak_update_gb, 2),
+                       "update_base_gb": round(learner.base_update_gb, 2),
                        "updates_out_of_memory": learner.skipped_out_of_memory, "update_events": learner.update_events,
                        "seconds_per_update_event": round(learner.seconds["update"] / events, 2),
                        "replay_target_seconds": round(learner.seconds["replay_target"], 2),
