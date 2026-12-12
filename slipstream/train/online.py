@@ -92,6 +92,10 @@ class OnlineLearner:
         assert policy in POLICIES
         assert policy != "replay" or replay_path is not None, "replay needs the original training file"
         self.head, self.policy = head.float(), policy          # the head learns in fp32 whatever the target runs in
+        # The head borrows the target's output layer. Left trainable, that layer would get a gradient of its
+        # own in every update: never applied (the optimizer holds the head only), but a vocabulary-sized
+        # tensor, more than a gigabyte for a large target, and the backward pass needs room for it twice.
+        head.target.requires_grad_(False)
         self.top_k, self.steps, self.decay, self.loss = top_k, steps, decay, loss
         self.replay_rate, self.update_every, self.updates, self.batch = replay_rate, update_every, updates, batch
         self.max_len = max_len
