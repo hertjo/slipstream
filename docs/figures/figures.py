@@ -973,8 +973,9 @@ def fig_hero():
         whiten(os.path.join(tmp, "hero.gif"))
         for ext in ("gif", "mp4"):
             src = os.path.join(tmp, f"hero.{ext}")
-            subprocess.run(["cp", src, os.path.join(OUT, f"hero.{ext}")], check=True)
-            print(f"wrote docs/figures/hero.{ext} ({os.path.getsize(src) / 1e6:.2f} MB)")
+            # The README's hero is the poster (poster.py); this animation explains the steps further down.
+            subprocess.run(["cp", src, os.path.join(OUT, f"explainer.{ext}")], check=True)
+            print(f"wrote docs/figures/explainer.{ext} ({os.path.getsize(src) / 1e6:.2f} MB)")
 
 
 def whiten(path, fps=24):

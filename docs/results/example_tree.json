@@ -3085,7 +3085,9152 @@
    ],
    "bonus": " Earth",
    "bonus_token": 9237
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth",
+   "nodes": [
+    {
+     "token": 9237,
+     "text": " Earth",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": "'s",
+     "alpha": 0.8511,
+     "next": [
+      {
+       "text": "'s",
+       "p": 0.8299,
+       "q": 0.9544
+      },
+      {
+       "text": "’s",
+       "p": 0.1701,
+       "q": 0.0212
+      },
+      {
+       "text": " and",
+       "p": 0.0,
+       "q": 0.0134
+      },
+      {
+       "text": ".",
+       "p": 0.0,
+       "q": 0.0095
+      },
+      {
+       "text": ",",
+       "p": 0.0,
+       "q": 0.001
+      },
+      {
+       "text": "-s",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " as",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " surface",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " during",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "`s",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 594,
+     "text": "'s",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.9544,
+     "p": 0.8299,
+     "argmax": " atmosphere",
+     "alpha": 0.9939,
+     "next": [
+      {
+       "text": " atmosphere",
+       "p": 0.9782,
+       "q": 0.9842
+      },
+      {
+       "text": " surface",
+       "p": 0.0201,
+       "q": 0.0148
+      },
+      {
+       "text": " air",
+       "p": 0.0009,
+       "q": 0.0006
+      },
+      {
+       "text": " atmospheric",
+       "p": 0.0003,
+       "q": 0.0
+      },
+      {
+       "text": " upper",
+       "p": 0.0001,
+       "q": 0.0001
+      },
+      {
+       "text": " gases",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " water",
+       "p": 0.0001,
+       "q": 0.0
+      },
+      {
+       "text": " molecules",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " layers",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 748,
+     "text": "’s",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0212,
+     "p": 0.1701,
+     "argmax": " atmosphere",
+     "alpha": 0.9872,
+     "next": [
+      {
+       "text": " atmosphere",
+       "p": 0.9655,
+       "q": 0.9781
+      },
+      {
+       "text": " surface",
+       "p": 0.0322,
+       "q": 0.0203
+      },
+      {
+       "text": " air",
+       "p": 0.0011,
+       "q": 0.0009
+      },
+      {
+       "text": " atmospheric",
+       "p": 0.0005,
+       "q": 0.0001
+      },
+      {
+       "text": " upper",
+       "p": 0.0001,
+       "q": 0.0002
+      },
+      {
+       "text": " gases",
+       "p": 0.0001,
+       "q": 0.0001
+      },
+      {
+       "text": " water",
+       "p": 0.0001,
+       "q": 0.0
+      },
+      {
+       "text": " layers",
+       "p": 0.0001,
+       "q": 0.0001
+      },
+      {
+       "text": " molecules",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 323,
+     "text": " and",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0134,
+     "p": 0.0,
+     "argmax": " the",
+     "alpha": 0.8862,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.8649,
+       "q": 0.7778
+      },
+      {
+       "text": " its",
+       "p": 0.0213,
+       "q": 0.048
+      },
+      {
+       "text": " molecules",
+       "p": 0.0175,
+       "q": 0.0441
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.0429,
+       "q": 0.0355
+      },
+      {
+       "text": " air",
+       "p": 0.0164,
+       "q": 0.0292
+      },
+      {
+       "text": " water",
+       "p": 0.0153,
+       "q": 0.0028
+      },
+      {
+       "text": " atmospheric",
+       "p": 0.0129,
+       "q": 0.0077
+      },
+      {
+       "text": " space",
+       "p": 0.0001,
+       "q": 0.0089
+      },
+      {
+       "text": " other",
+       "p": 0.0001,
+       "q": 0.0066
+      },
+      {
+       "text": " our",
+       "p": 0.002,
+       "q": 0.0052
+      }
+     ]
+    },
+    {
+     "token": 16566,
+     "text": " atmosphere",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.9842,
+     "p": 0.9782,
+     "argmax": ".",
+     "alpha": 0.5682,
+     "next": [
+      {
+       "text": ".",
+       "p": 0.513,
+       "q": 0.8885
+      },
+      {
+       "text": ",",
+       "p": 0.4587,
+       "q": 0.0339
+      },
+      {
+       "text": " and",
+       "p": 0.02,
+       "q": 0.0446
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0,
+       "q": 0.0111
+      },
+      {
+       "text": ".\n",
+       "p": 0.0,
+       "q": 0.0092
+      },
+      {
+       "text": "—",
+       "p": 0.0054,
+       "q": 0.0001
+      },
+      {
+       "text": " when",
+       "p": 0.0,
+       "q": 0.0015
+      },
+      {
+       "text": ";",
+       "p": 0.0002,
+       "q": 0.0012
+      },
+      {
+       "text": " as",
+       "p": 0.0,
+       "q": 0.001
+      },
+      {
+       "text": " –",
+       "p": 0.0005,
+       "q": 0.0
+      },
+      {
+       "text": "—a",
+       "p": 0.0005,
+       "q": 0.0001
+      },
+      {
+       "text": "—the",
+       "p": 0.0004,
+       "q": 0.0001
+      },
+      {
+       "text": " —",
+       "p": 0.0003,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 16566,
+     "text": " atmosphere",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.9781,
+     "p": 0.9655,
+     "argmax": ".",
+     "alpha": 0.5598,
+     "next": [
+      {
+       "text": ".",
+       "p": 0.5056,
+       "q": 0.8908
+      },
+      {
+       "text": ",",
+       "p": 0.4659,
+       "q": 0.0335
+      },
+      {
+       "text": " and",
+       "p": 0.0194,
+       "q": 0.0421
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0,
+       "q": 0.0108
+      },
+      {
+       "text": ".\n",
+       "p": 0.0,
+       "q": 0.0094
+      },
+      {
+       "text": "—",
+       "p": 0.006,
+       "q": 0.0002
+      },
+      {
+       "text": " when",
+       "p": 0.0,
+       "q": 0.0015
+      },
+      {
+       "text": ";",
+       "p": 0.0002,
+       "q": 0.0012
+      },
+      {
+       "text": " as",
+       "p": 0.0,
+       "q": 0.0011
+      },
+      {
+       "text": " –",
+       "p": 0.0006,
+       "q": 0.0
+      },
+      {
+       "text": "—a",
+       "p": 0.0006,
+       "q": 0.0001
+      },
+      {
+       "text": " —",
+       "p": 0.0004,
+       "q": 0.0
+      },
+      {
+       "text": "—the",
+       "p": 0.0004,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 7329,
+     "text": " surface",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0148,
+     "p": 0.0201,
+     "argmax": " and",
+     "alpha": 0.8243,
+     "next": [
+      {
+       "text": " and",
+       "p": 0.7599,
+       "q": 0.6988
+      },
+      {
+       "text": ".",
+       "p": 0.0802,
+       "q": 0.2451
+      },
+      {
+       "text": ",",
+       "p": 0.1568,
+       "q": 0.0438
+      },
+      {
+       "text": " during",
+       "p": 0.0,
+       "q": 0.0026
+      },
+      {
+       "text": "—",
+       "p": 0.0012,
+       "q": 0.0002
+      },
+      {
+       "text": " when",
+       "p": 0.0001,
+       "q": 0.0011
+      },
+      {
+       "text": " molecules",
+       "p": 0.0001,
+       "q": 0.001
+      },
+      {
+       "text": ".\n",
+       "p": 0.0,
+       "q": 0.0009
+      },
+      {
+       "text": " particles",
+       "p": 0.0,
+       "q": 0.0008
+      },
+      {
+       "text": " in",
+       "p": 0.0003,
+       "q": 0.0008
+      },
+      {
+       "text": "—the",
+       "p": 0.0001,
+       "q": 0.0
+      },
+      {
+       "text": " to",
+       "p": 0.0001,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.7778,
+     "p": 0.8649,
+     "argmax": " atmosphere",
+     "alpha": 0.9362,
+     "next": [
+      {
+       "text": " atmosphere",
+       "p": 0.8747,
+       "q": 0.8587
+      },
+      {
+       "text": " molecules",
+       "p": 0.0952,
+       "q": 0.0596
+      },
+      {
+       "text": " air",
+       "p": 0.0086,
+       "q": 0.041
+      },
+      {
+       "text": " water",
+       "p": 0.0096,
+       "q": 0.0006
+      },
+      {
+       "text": " Sun",
+       "p": 0.0,
+       "q": 0.0089
+      },
+      {
+       "text": " gases",
+       "p": 0.0022,
+       "q": 0.0037
+      },
+      {
+       "text": " sun",
+       "p": 0.0,
+       "q": 0.0032
+      },
+      {
+       "text": " sky",
+       "p": 0.0001,
+       "q": 0.0031
+      },
+      {
+       "text": " surrounding",
+       "p": 0.0002,
+       "q": 0.0029
+      },
+      {
+       "text": " particles",
+       "p": 0.0004,
+       "q": 0.0023
+      },
+      {
+       "text": " atmospheric",
+       "p": 0.0013,
+       "q": 0.0003
+      },
+      {
+       "text": " way",
+       "p": 0.0008,
+       "q": 0.0005
+      }
+     ]
+    },
+    {
+     "token": 13,
+     "text": ".",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.8885,
+     "p": 0.513,
+     "argmax": " Short",
+     "alpha": null,
+     "next": [
+      {
+       "text": " Short",
+       "p": 0.3769,
+       "q": null
+      },
+      {
+       "text": " When",
+       "p": 0.2264,
+       "q": null
+      },
+      {
+       "text": " Blue",
+       "p": 0.1273,
+       "q": null
+      },
+      {
+       "text": " The",
+       "p": 0.0626,
+       "q": null
+      },
+      {
+       "text": " Light",
+       "p": 0.0532,
+       "q": null
+      },
+      {
+       "text": " Sun",
+       "p": 0.0316,
+       "q": null
+      },
+      {
+       "text": " As",
+       "p": 0.0198,
+       "q": null
+      },
+      {
+       "text": " Violet",
+       "p": 0.014,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 323,
+     "text": " and",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0446,
+     "p": 0.02,
+     "argmax": " the",
+     "alpha": null,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.7222,
+       "q": null
+      },
+      {
+       "text": " molecules",
+       "p": 0.131,
+       "q": null
+      },
+      {
+       "text": " water",
+       "p": 0.0803,
+       "q": null
+      },
+      {
+       "text": " air",
+       "p": 0.0107,
+       "q": null
+      },
+      {
+       "text": " its",
+       "p": 0.006,
+       "q": null
+      },
+      {
+       "text": " clouds",
+       "p": 0.0053,
+       "q": null
+      },
+      {
+       "text": " microscopic",
+       "p": 0.0043,
+       "q": null
+      },
+      {
+       "text": " absorbs",
+       "p": 0.004,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0339,
+     "p": 0.4587,
+     "argmax": " where",
+     "alpha": null,
+     "next": [
+      {
+       "text": " where",
+       "p": 0.7791,
+       "q": null
+      },
+      {
+       "text": " scattering",
+       "p": 0.0988,
+       "q": null
+      },
+      {
+       "text": " with",
+       "p": 0.0486,
+       "q": null
+      },
+      {
+       "text": " allowing",
+       "p": 0.0277,
+       "q": null
+      },
+      {
+       "text": " causing",
+       "p": 0.0175,
+       "q": null
+      },
+      {
+       "text": " which",
+       "p": 0.0086,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.0026,
+       "q": null
+      },
+      {
+       "text": " dispers",
+       "p": 0.0022,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 13,
+     "text": ".",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.8908,
+     "p": 0.5056,
+     "argmax": " Short",
+     "alpha": null,
+     "next": [
+      {
+       "text": " Short",
+       "p": 0.3923,
+       "q": null
+      },
+      {
+       "text": " When",
+       "p": 0.205,
+       "q": null
+      },
+      {
+       "text": " Blue",
+       "p": 0.1347,
+       "q": null
+      },
+      {
+       "text": " The",
+       "p": 0.0616,
+       "q": null
+      },
+      {
+       "text": " Light",
+       "p": 0.0508,
+       "q": null
+      },
+      {
+       "text": " Sun",
+       "p": 0.0336,
+       "q": null
+      },
+      {
+       "text": " As",
+       "p": 0.0184,
+       "q": null
+      },
+      {
+       "text": " Violet",
+       "p": 0.0162,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " Short",
+   "bonus_token": 10698
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short",
+   "nodes": [
+    {
+     "token": 10698,
+     "text": " Short",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " wavelengths",
+     "alpha": 0.0538,
+     "next": [
+      {
+       "text": " wavelengths",
+       "p": 0.8168,
+       "q": 0.0003
+      },
+      {
+       "text": "er",
+       "p": 0.0335,
+       "q": 0.1702
+      },
+      {
+       "text": " answer",
+       "p": 0.0,
+       "q": 0.1021
+      },
+      {
+       "text": " waves",
+       "p": 0.0626,
+       "q": 0.0012
+      },
+      {
+       "text": " Answer",
+       "p": 0.0,
+       "q": 0.0618
+      },
+      {
+       "text": " sentences",
+       "p": 0.0,
+       "q": 0.0571
+      },
+      {
+       "text": ":",
+       "p": 0.0,
+       "q": 0.0524
+      },
+      {
+       "text": "wave",
+       "p": 0.0024,
+       "q": 0.0446
+      },
+      {
+       "text": "en",
+       "p": 0.0,
+       "q": 0.0435
+      },
+      {
+       "text": " and",
+       "p": 0.0005,
+       "q": 0.0421
+      },
+      {
+       "text": " wavelength",
+       "p": 0.0248,
+       "q": 0.0004
+      },
+      {
+       "text": "-w",
+       "p": 0.0203,
+       "q": 0.0001
+      },
+      {
+       "text": ",",
+       "p": 0.005,
+       "q": 0.0117
+      },
+      {
+       "text": " light",
+       "p": 0.0065,
+       "q": 0.0001
+      },
+      {
+       "text": "-wave",
+       "p": 0.0065,
+       "q": 0.0012
+      }
+     ]
+    },
+    {
+     "token": 261,
+     "text": "er",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1702,
+     "p": 0.0335,
+     "argmax": " wavelengths",
+     "alpha": 0.8756,
+     "next": [
+      {
+       "text": " wavelengths",
+       "p": 0.7991,
+       "q": 0.7436
+      },
+      {
+       "text": "-w",
+       "p": 0.0778,
+       "q": 0.1589
+      },
+      {
+       "text": " wavelength",
+       "p": 0.1128,
+       "q": 0.0472
+      },
+      {
+       "text": " blue",
+       "p": 0.0007,
+       "q": 0.0132
+      },
+      {
+       "text": ",",
+       "p": 0.0001,
+       "q": 0.0069
+      },
+      {
+       "text": " waves",
+       "p": 0.0011,
+       "q": 0.0065
+      },
+      {
+       "text": " light",
+       "p": 0.0002,
+       "q": 0.0034
+      },
+      {
+       "text": " (",
+       "p": 0.0002,
+       "q": 0.0031
+      },
+      {
+       "text": "-t",
+       "p": 0.0023,
+       "q": 0.0005
+      },
+      {
+       "text": "-wave",
+       "p": 0.0012,
+       "q": 0.0018
+      },
+      {
+       "text": "-r",
+       "p": 0.0009,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 4226,
+     "text": " answer",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1021,
+     "p": 0.0,
+     "argmax": ":",
+     "alpha": 0.7966,
+     "next": [
+      {
+       "text": ":",
+       "p": 0.9862,
+       "q": 0.7841
+      },
+      {
+       "text": ":\n",
+       "p": 0.0004,
+       "q": 0.0852
+      },
+      {
+       "text": ":\n\n",
+       "p": 0.0016,
+       "q": 0.0518
+      },
+      {
+       "text": " is",
+       "p": 0.0011,
+       "q": 0.0082
+      },
+      {
+       "text": " ",
+       "p": 0.0001,
+       "q": 0.006
+      },
+      {
+       "text": " -",
+       "p": 0.0001,
+       "q": 0.0034
+      },
+      {
+       "text": "\n",
+       "p": 0.0,
+       "q": 0.0029
+      },
+      {
+       "text": " :",
+       "p": 0.0,
+       "q": 0.0027
+      },
+      {
+       "text": " (",
+       "p": 0.0014,
+       "q": 0.0026
+      },
+      {
+       "text": ".",
+       "p": 0.0016,
+       "q": 0.0025
+      },
+      {
+       "text": ",",
+       "p": 0.0004,
+       "q": 0.0019
+      },
+      {
+       "text": " in",
+       "p": 0.0006,
+       "q": 0.0005
+      }
+     ]
+    },
+    {
+     "token": 21806,
+     "text": " Answer",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0618,
+     "p": 0.0,
+     "argmax": ":",
+     "alpha": 0.5444,
+     "next": [
+      {
+       "text": ":",
+       "p": 0.9892,
+       "q": 0.5338
+      },
+      {
+       "text": ":\n",
+       "p": 0.0021,
+       "q": 0.2442
+      },
+      {
+       "text": ":\n\n",
+       "p": 0.0034,
+       "q": 0.1092
+      },
+      {
+       "text": " ",
+       "p": 0.0002,
+       "q": 0.0169
+      },
+      {
+       "text": "\n",
+       "p": 0.0,
+       "q": 0.013
+      },
+      {
+       "text": " Explanation",
+       "p": 0.0001,
+       "q": 0.0073
+      },
+      {
+       "text": "\n\n",
+       "p": 0.0,
+       "q": 0.0061
+      },
+      {
+       "text": " (",
+       "p": 0.0017,
+       "q": 0.0059
+      },
+      {
+       "text": ".",
+       "p": 0.0007,
+       "q": 0.002
+      },
+      {
+       "text": ":**",
+       "p": 0.0001,
+       "q": 0.0003
+      },
+      {
+       "text": " –",
+       "p": 0.0003,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 92859,
+     "text": " wavelengths",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.7436,
+     "p": 0.7991,
+     "argmax": " of",
+     "alpha": 0.8767,
+     "next": [
+      {
+       "text": " of",
+       "p": 0.9462,
+       "q": 0.8539
+      },
+      {
+       "text": ",",
+       "p": 0.0028,
+       "q": 0.0834
+      },
+      {
+       "text": " (",
+       "p": 0.0476,
+       "q": 0.0176
+      },
+      {
+       "text": " like",
+       "p": 0.0,
+       "q": 0.0413
+      },
+      {
+       "text": " in",
+       "p": 0.0032,
+       "q": 0.0022
+      },
+      {
+       "text": " such",
+       "p": 0.0,
+       "q": 0.0005
+      },
+      {
+       "text": " from",
+       "p": 0.0001,
+       "q": 0.0003
+      },
+      {
+       "text": "—",
+       "p": 0.0002,
+       "q": 0.0002
+      },
+      {
+       "text": " within",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 25,
+     "text": ":",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.7841,
+     "p": 0.9862,
+     "argmax": " The",
+     "alpha": 0.3685,
+     "next": [
+      {
+       "text": " The",
+       "p": 0.8639,
+       "q": 0.2764
+      },
+      {
+       "text": " the",
+       "p": 0.0035,
+       "q": 0.0657
+      },
+      {
+       "text": " because",
+       "p": 0.0024,
+       "q": 0.0424
+      },
+      {
+       "text": " Because",
+       "p": 0.0182,
+       "q": 0.0293
+      },
+      {
+       "text": " \"",
+       "p": 0.007,
+       "q": 0.0276
+      },
+      {
+       "text": " Blue",
+       "p": 0.0228,
+       "q": 0.0122
+      },
+      {
+       "text": " Light",
+       "p": 0.0207,
+       "q": 0.0078
+      },
+      {
+       "text": " light",
+       "p": 0.0003,
+       "q": 0.0177
+      },
+      {
+       "text": " blue",
+       "p": 0.0002,
+       "q": 0.0151
+      },
+      {
+       "text": " �",
+       "p": 0.0002,
+       "q": 0.015
+      },
+      {
+       "text": " It",
+       "p": 0.0144,
+       "q": 0.0059
+      },
+      {
+       "text": " When",
+       "p": 0.0084,
+       "q": 0.0027
+      },
+      {
+       "text": " **",
+       "p": 0.0072,
+       "q": 0.0083
+      }
+     ]
+    },
+    {
+     "token": 25,
+     "text": ":",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.5338,
+     "p": 0.9892,
+     "argmax": " The",
+     "alpha": 0.4367,
+     "next": [
+      {
+       "text": " The",
+       "p": 0.9474,
+       "q": 0.3847
+      },
+      {
+       "text": " \"",
+       "p": 0.0038,
+       "q": 0.05
+      },
+      {
+       "text": " Because",
+       "p": 0.0117,
+       "q": 0.0442
+      },
+      {
+       "text": "\t\n",
+       "p": 0.0,
+       "q": 0.0229
+      },
+      {
+       "text": " �",
+       "p": 0.0001,
+       "q": 0.0218
+      },
+      {
+       "text": " \n",
+       "p": 0.0,
+       "q": 0.0187
+      },
+      {
+       "text": "  \n",
+       "p": 0.0014,
+       "q": 0.0179
+      },
+      {
+       "text": " In",
+       "p": 0.0011,
+       "q": 0.0145
+      },
+      {
+       "text": " Blue",
+       "p": 0.0082,
+       "q": 0.0137
+      },
+      {
+       "text": " When",
+       "p": 0.003,
+       "q": 0.0093
+      },
+      {
+       "text": " Light",
+       "p": 0.0067,
+       "q": 0.0083
+      },
+      {
+       "text": " **",
+       "p": 0.0026,
+       "q": 0.0065
+      },
+      {
+       "text": " It",
+       "p": 0.002,
+       "q": 0.0058
+      }
+     ]
+    },
+    {
+     "token": 2630,
+     "text": "-w",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.1589,
+     "p": 0.0778,
+     "argmax": "avelength",
+     "alpha": 0.9987,
+     "next": [
+      {
+       "text": "avelength",
+       "p": 0.9969,
+       "q": 0.9978
+      },
+      {
+       "text": "aved",
+       "p": 0.002,
+       "q": 0.0017
+      },
+      {
+       "text": "aves",
+       "p": 0.001,
+       "q": 0.0001
+      },
+      {
+       "text": "inded",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": "avel",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": "ire",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "ave",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "av",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "aven",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 315,
+     "text": " of",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.8539,
+     "p": 0.9462,
+     "argmax": " light",
+     "alpha": null,
+     "next": [
+      {
+       "text": " light",
+       "p": 0.9232,
+       "q": null
+      },
+      {
+       "text": " sunlight",
+       "p": 0.0445,
+       "q": null
+      },
+      {
+       "text": " visible",
+       "p": 0.0305,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.0004,
+       "q": null
+      },
+      {
+       "text": " electromagnetic",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": "光",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " green",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " color",
+       "p": 0.0001,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 34861,
+     "text": "avelength",
+     "parent": 7,
+     "depth": 3,
+     "q": 0.9978,
+     "p": 0.9969,
+     "argmax": " light",
+     "alpha": null,
+     "next": [
+      {
+       "text": " light",
+       "p": 0.9244,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.0563,
+       "q": null
+      },
+      {
+       "text": " sunlight",
+       "p": 0.0061,
+       "q": null
+      },
+      {
+       "text": " visible",
+       "p": 0.0045,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.0032,
+       "q": null
+      },
+      {
+       "text": " ultr",
+       "p": 0.001,
+       "q": null
+      },
+      {
+       "text": " violet",
+       "p": 0.0009,
+       "q": null
+      },
+      {
+       "text": " green",
+       "p": 0.0005,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 576,
+     "text": " The",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.2764,
+     "p": 0.8639,
+     "argmax": " sky",
+     "alpha": null,
+     "next": [
+      {
+       "text": " sky",
+       "p": 0.5357,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.2876,
+       "q": null
+      },
+      {
+       "text": " Earth",
+       "p": 0.0768,
+       "q": null
+      },
+      {
+       "text": " color",
+       "p": 0.0356,
+       "q": null
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.0248,
+       "q": null
+      },
+      {
+       "text": " sun",
+       "p": 0.0126,
+       "q": null
+      },
+      {
+       "text": " air",
+       "p": 0.0049,
+       "q": null
+      },
+      {
+       "text": " light",
+       "p": 0.0048,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 576,
+     "text": " The",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.3847,
+     "p": 0.9474,
+     "argmax": " sky",
+     "alpha": null,
+     "next": [
+      {
+       "text": " sky",
+       "p": 0.6928,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.1916,
+       "q": null
+      },
+      {
+       "text": " Earth",
+       "p": 0.0606,
+       "q": null
+      },
+      {
+       "text": " color",
+       "p": 0.0165,
+       "q": null
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.0131,
+       "q": null
+      },
+      {
+       "text": " sun",
+       "p": 0.0075,
+       "q": null
+      },
+      {
+       "text": " air",
+       "p": 0.0033,
+       "q": null
+      },
+      {
+       "text": " light",
+       "p": 0.0031,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0
+   ],
+   "bonus": " wavelengths",
+   "bonus_token": 92859
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths",
+   "nodes": [
+    {
+     "token": 92859,
+     "text": " wavelengths",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " of",
+     "alpha": 0.8196,
+     "next": [
+      {
+       "text": " of",
+       "p": 0.9498,
+       "q": 0.7797
+      },
+      {
+       "text": ",",
+       "p": 0.0024,
+       "q": 0.1182
+      },
+      {
+       "text": " like",
+       "p": 0.0001,
+       "q": 0.0563
+      },
+      {
+       "text": " (",
+       "p": 0.0456,
+       "q": 0.0353
+      },
+      {
+       "text": " from",
+       "p": 0.0005,
+       "q": 0.0028
+      },
+      {
+       "text": " in",
+       "p": 0.0012,
+       "q": 0.0023
+      },
+      {
+       "text": " are",
+       "p": 0.0,
+       "q": 0.0007
+      },
+      {
+       "text": " such",
+       "p": 0.0,
+       "q": 0.0007
+      },
+      {
+       "text": "—",
+       "p": 0.0002,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 315,
+     "text": " of",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.7797,
+     "p": 0.9498,
+     "argmax": " light",
+     "alpha": 0.9678,
+     "next": [
+      {
+       "text": " light",
+       "p": 0.7966,
+       "q": 0.7979
+      },
+      {
+       "text": " sunlight",
+       "p": 0.1112,
+       "q": 0.0976
+      },
+      {
+       "text": " visible",
+       "p": 0.0865,
+       "q": 0.0694
+      },
+      {
+       "text": " blue",
+       "p": 0.0019,
+       "q": 0.0228
+      },
+      {
+       "text": " the",
+       "p": 0.0001,
+       "q": 0.0041
+      },
+      {
+       "text": " color",
+       "p": 0.0003,
+       "q": 0.0029
+      },
+      {
+       "text": " red",
+       "p": 0.0001,
+       "q": 0.0019
+      },
+      {
+       "text": " white",
+       "p": 0.0001,
+       "q": 0.0009
+      },
+      {
+       "text": " green",
+       "p": 0.0008,
+       "q": 0.0005
+      },
+      {
+       "text": " electromagnetic",
+       "p": 0.0005,
+       "q": 0.0001
+      },
+      {
+       "text": " violet",
+       "p": 0.0004,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1182,
+     "p": 0.0024,
+     "argmax": " like",
+     "alpha": 0.8673,
+     "next": [
+      {
+       "text": " like",
+       "p": 0.6508,
+       "q": 0.7737
+      },
+      {
+       "text": " such",
+       "p": 0.26,
+       "q": 0.1846
+      },
+      {
+       "text": " which",
+       "p": 0.0554,
+       "q": 0.014
+      },
+      {
+       "text": " or",
+       "p": 0.009,
+       "q": 0.0108
+      },
+      {
+       "text": " particularly",
+       "p": 0.0093,
+       "q": 0.0043
+      },
+      {
+       "text": " including",
+       "p": 0.001,
+       "q": 0.0074
+      },
+      {
+       "text": " specifically",
+       "p": 0.0057,
+       "q": 0.0003
+      },
+      {
+       "text": " especially",
+       "p": 0.0024,
+       "q": 0.0012
+      },
+      {
+       "text": " corresponding",
+       "p": 0.0014,
+       "q": 0.0002
+      },
+      {
+       "text": " similar",
+       "p": 0.0001,
+       "q": 0.001
+      }
+     ]
+    },
+    {
+     "token": 1075,
+     "text": " like",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0563,
+     "p": 0.0001,
+     "argmax": " blue",
+     "alpha": 0.8682,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.8559,
+       "q": 0.9829
+      },
+      {
+       "text": " violet",
+       "p": 0.1015,
+       "q": 0.0045
+      },
+      {
+       "text": " green",
+       "p": 0.0302,
+       "q": 0.0004
+      },
+      {
+       "text": " red",
+       "p": 0.0043,
+       "q": 0.008
+      },
+      {
+       "text": " the",
+       "p": 0.0027,
+       "q": 0.0017
+      },
+      {
+       "text": " visible",
+       "p": 0.0017,
+       "q": 0.0002
+      },
+      {
+       "text": " those",
+       "p": 0.0001,
+       "q": 0.001
+      },
+      {
+       "text": " light",
+       "p": 0.001,
+       "q": 0.0007
+      },
+      {
+       "text": " ultr",
+       "p": 0.0007,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 3100,
+     "text": " light",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.7979,
+     "p": 0.7966,
+     "argmax": ",",
+     "alpha": 0.7166,
+     "next": [
+      {
+       "text": ",",
+       "p": 0.6173,
+       "q": 0.8822
+      },
+      {
+       "text": " (",
+       "p": 0.3431,
+       "q": 0.097
+      },
+      {
+       "text": "—",
+       "p": 0.0366,
+       "q": 0.0005
+      },
+      {
+       "text": " are",
+       "p": 0.0011,
+       "q": 0.0103
+      },
+      {
+       "text": " scatter",
+       "p": 0.0,
+       "q": 0.002
+      },
+      {
+       "text": " that",
+       "p": 0.0001,
+       "q": 0.0016
+      },
+      {
+       "text": " from",
+       "p": 0.0,
+       "q": 0.0016
+      },
+      {
+       "text": " like",
+       "p": 0.0,
+       "q": 0.0013
+      },
+      {
+       "text": " travel",
+       "p": 0.0001,
+       "q": 0.0008
+      },
+      {
+       "text": " –",
+       "p": 0.0005,
+       "q": 0.0
+      },
+      {
+       "text": " —",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": "—the",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": " -",
+       "p": 0.0001,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 1075,
+     "text": " like",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.7737,
+     "p": 0.6508,
+     "argmax": " blue",
+     "alpha": 0.8713,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.8516,
+       "q": 0.9651
+      },
+      {
+       "text": " violet",
+       "p": 0.0622,
+       "q": 0.0029
+      },
+      {
+       "text": " green",
+       "p": 0.0601,
+       "q": 0.0005
+      },
+      {
+       "text": " the",
+       "p": 0.0151,
+       "q": 0.0101
+      },
+      {
+       "text": " those",
+       "p": 0.0008,
+       "q": 0.013
+      },
+      {
+       "text": " red",
+       "p": 0.0039,
+       "q": 0.0066
+      },
+      {
+       "text": " visible",
+       "p": 0.0016,
+       "q": 0.0003
+      },
+      {
+       "text": " light",
+       "p": 0.0011,
+       "q": 0.0007
+      },
+      {
+       "text": " ultr",
+       "p": 0.0009,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 39020,
+     "text": " sunlight",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0976,
+     "p": 0.1112,
+     "argmax": ",",
+     "alpha": 0.7368,
+     "next": [
+      {
+       "text": ",",
+       "p": 0.5556,
+       "q": 0.8092
+      },
+      {
+       "text": " (",
+       "p": 0.3853,
+       "q": 0.1489
+      },
+      {
+       "text": " are",
+       "p": 0.0388,
+       "q": 0.0277
+      },
+      {
+       "text": "—",
+       "p": 0.0097,
+       "q": 0.0005
+      },
+      {
+       "text": " scatter",
+       "p": 0.0003,
+       "q": 0.0038
+      },
+      {
+       "text": " penetrate",
+       "p": 0.003,
+       "q": 0.0005
+      },
+      {
+       "text": " that",
+       "p": 0.0004,
+       "q": 0.0029
+      },
+      {
+       "text": " pass",
+       "p": 0.001,
+       "q": 0.0001
+      },
+      {
+       "text": " –",
+       "p": 0.0009,
+       "q": 0.0
+      },
+      {
+       "text": " bend",
+       "p": 0.0008,
+       "q": 0.0007
+      },
+      {
+       "text": " have",
+       "p": 0.0002,
+       "q": 0.0007
+      },
+      {
+       "text": " tend",
+       "p": 0.0001,
+       "q": 0.0007
+      }
+     ]
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.9829,
+     "p": 0.8559,
+     "argmax": " light",
+     "alpha": 0.6024,
+     "next": [
+      {
+       "text": " light",
+       "p": 0.9534,
+       "q": 0.5613
+      },
+      {
+       "text": " and",
+       "p": 0.0138,
+       "q": 0.2938
+      },
+      {
+       "text": " are",
+       "p": 0.0028,
+       "q": 0.0297
+      },
+      {
+       "text": " have",
+       "p": 0.001,
+       "q": 0.0242
+      },
+      {
+       "text": " tend",
+       "p": 0.0003,
+       "q": 0.0202
+      },
+      {
+       "text": " photons",
+       "p": 0.0103,
+       "q": 0.0091
+      },
+      {
+       "text": ",",
+       "p": 0.0003,
+       "q": 0.009
+      },
+      {
+       "text": " wavelengths",
+       "p": 0.0056,
+       "q": 0.0081
+      },
+      {
+       "text": " color",
+       "p": 0.0039,
+       "q": 0.0015
+      },
+      {
+       "text": " (",
+       "p": 0.0017,
+       "q": 0.0019
+      },
+      {
+       "text": " violet",
+       "p": 0.0014,
+       "q": 0.0004
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.8822,
+     "p": 0.6173,
+     "argmax": " such",
+     "alpha": null,
+     "next": [
+      {
+       "text": " such",
+       "p": 0.5216,
+       "q": null
+      },
+      {
+       "text": " like",
+       "p": 0.4063,
+       "q": null
+      },
+      {
+       "text": " which",
+       "p": 0.0634,
+       "q": null
+      },
+      {
+       "text": " particularly",
+       "p": 0.0023,
+       "q": null
+      },
+      {
+       "text": " specifically",
+       "p": 0.002,
+       "q": null
+      },
+      {
+       "text": " or",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " especially",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " including",
+       "p": 0.0006,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.9651,
+     "p": 0.8516,
+     "argmax": " light",
+     "alpha": null,
+     "next": [
+      {
+       "text": " light",
+       "p": 0.9492,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.0395,
+       "q": null
+      },
+      {
+       "text": " photons",
+       "p": 0.0025,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.002,
+       "q": null
+      },
+      {
+       "text": " color",
+       "p": 0.0019,
+       "q": null
+      },
+      {
+       "text": "光",
+       "p": 0.0013,
+       "q": null
+      },
+      {
+       "text": " hues",
+       "p": 0.0005,
+       "q": null
+      },
+      {
+       "text": " wavelengths",
+       "p": 0.0005,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.8092,
+     "p": 0.5556,
+     "argmax": " which",
+     "alpha": null,
+     "next": [
+      {
+       "text": " which",
+       "p": 0.5916,
+       "q": null
+      },
+      {
+       "text": " such",
+       "p": 0.2434,
+       "q": null
+      },
+      {
+       "text": " like",
+       "p": 0.1439,
+       "q": null
+      },
+      {
+       "text": " particularly",
+       "p": 0.0054,
+       "q": null
+      },
+      {
+       "text": " or",
+       "p": 0.0038,
+       "q": null
+      },
+      {
+       "text": " specifically",
+       "p": 0.0032,
+       "q": null
+      },
+      {
+       "text": " especially",
+       "p": 0.0015,
+       "q": null
+      },
+      {
+       "text": " corresponding",
+       "p": 0.0013,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 320,
+     "text": " (",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.097,
+     "p": 0.3431,
+     "argmax": "like",
+     "alpha": null,
+     "next": [
+      {
+       "text": "like",
+       "p": 0.555,
+       "q": null
+      },
+      {
+       "text": "blue",
+       "p": 0.169,
+       "q": null
+      },
+      {
+       "text": "around",
+       "p": 0.072,
+       "q": null
+      },
+      {
+       "text": "green",
+       "p": 0.04,
+       "q": null
+      },
+      {
+       "text": "such",
+       "p": 0.0393,
+       "q": null
+      },
+      {
+       "text": "v",
+       "p": 0.033,
+       "q": null
+      },
+      {
+       "text": "colors",
+       "p": 0.0205,
+       "q": null
+      },
+      {
+       "text": "in",
+       "p": 0.0111,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " such",
+   "bonus_token": 1741
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such",
+   "nodes": [
+    {
+     "token": 1741,
+     "text": " such",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " as",
+     "alpha": 0.9997,
+     "next": [
+      {
+       "text": " as",
+       "p": 1.0,
+       "q": 0.9997
+      },
+      {
+       "text": " As",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " a",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " \n",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "as",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " а",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "作为",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " wavelengths",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " ",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "  \n",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 438,
+     "text": " as",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.9997,
+     "p": 1.0,
+     "argmax": " blue",
+     "alpha": 0.8862,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.8689,
+       "q": 0.9653
+      },
+      {
+       "text": " violet",
+       "p": 0.071,
+       "q": 0.0027
+      },
+      {
+       "text": " the",
+       "p": 0.0239,
+       "q": 0.0045
+      },
+      {
+       "text": " those",
+       "p": 0.0045,
+       "q": 0.0215
+      },
+      {
+       "text": " green",
+       "p": 0.0198,
+       "q": 0.0003
+      },
+      {
+       "text": " red",
+       "p": 0.0047,
+       "q": 0.0043
+      },
+      {
+       "text": " visible",
+       "p": 0.0012,
+       "q": 0.0001
+      },
+      {
+       "text": " ultr",
+       "p": 0.0009,
+       "q": 0.0
+      },
+      {
+       "text": " color",
+       "p": 0.0003,
+       "q": 0.0002
+      },
+      {
+       "text": " blues",
+       "p": 0.0002,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 2303,
+     "text": "  \n",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0,
+     "p": 0.0,
+     "argmax": "as",
+     "alpha": 0.3962,
+     "next": [
+      {
+       "text": "as",
+       "p": 0.9108,
+       "q": 0.3524
+      },
+      {
+       "text": " as",
+       "p": 0.0363,
+       "q": 0.0741
+      },
+      {
+       "text": "**",
+       "p": 0.0467,
+       "q": 0.0026
+      },
+      {
+       "text": "作为",
+       "p": 0.0,
+       "q": 0.014
+      },
+      {
+       "text": "\tas",
+       "p": 0.0002,
+       "q": 0.0134
+      },
+      {
+       "text": "短",
+       "p": 0.0,
+       "q": 0.0124
+      },
+      {
+       "text": "为什么",
+       "p": 0.0,
+       "q": 0.007
+      },
+      {
+       "text": "е",
+       "p": 0.0,
+       "q": 0.0061
+      },
+      {
+       "text": "为",
+       "p": 0.0,
+       "q": 0.0044
+      },
+      {
+       "text": "*",
+       "p": 0.0008,
+       "q": 0.0007
+      },
+      {
+       "text": "the",
+       "p": 0.0004,
+       "q": 0.0006
+      },
+      {
+       "text": " **",
+       "p": 0.0003,
+       "q": 0.0005
+      },
+      {
+       "text": "blue",
+       "p": 0.0004,
+       "q": 0.0001
+      },
+      {
+       "text": "green",
+       "p": 0.0002,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 715,
+     "text": " \n",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0,
+     "p": 0.0,
+     "argmax": "as",
+     "alpha": 0.8178,
+     "next": [
+      {
+       "text": "as",
+       "p": 0.9633,
+       "q": 0.7864
+      },
+      {
+       "text": " as",
+       "p": 0.0271,
+       "q": 0.0321
+      },
+      {
+       "text": "\tas",
+       "p": 0.0004,
+       "q": 0.017
+      },
+      {
+       "text": "作为",
+       "p": 0.0,
+       "q": 0.009
+      },
+      {
+       "text": "**",
+       "p": 0.0044,
+       "q": 0.0005
+      },
+      {
+       "text": "е",
+       "p": 0.0,
+       "q": 0.0024
+      },
+      {
+       "text": "\t",
+       "p": 0.0,
+       "q": 0.0024
+      },
+      {
+       "text": "为什么",
+       "p": 0.0,
+       "q": 0.0018
+      },
+      {
+       "text": "为",
+       "p": 0.0,
+       "q": 0.0016
+      },
+      {
+       "text": "blue",
+       "p": 0.0005,
+       "q": 0.0
+      },
+      {
+       "text": "and",
+       "p": 0.0002,
+       "q": 0.0004
+      },
+      {
+       "text": "the",
+       "p": 0.0003,
+       "q": 0.0004
+      },
+      {
+       "text": "green",
+       "p": 0.0002,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.9653,
+     "p": 0.8689,
+     "argmax": ",",
+     "alpha": 0.8473,
+     "next": [
+      {
+       "text": ",",
+       "p": 0.6067,
+       "q": 0.59
+      },
+      {
+       "text": " and",
+       "p": 0.1356,
+       "q": 0.2878
+      },
+      {
+       "text": " light",
+       "p": 0.1362,
+       "q": 0.1086
+      },
+      {
+       "text": " photons",
+       "p": 0.0505,
+       "q": 0.001
+      },
+      {
+       "text": " wavelengths",
+       "p": 0.0326,
+       "q": 0.0039
+      },
+      {
+       "text": " hues",
+       "p": 0.0104,
+       "q": 0.0005
+      },
+      {
+       "text": " color",
+       "p": 0.004,
+       "q": 0.002
+      },
+      {
+       "text": " in",
+       "p": 0.0028,
+       "q": 0.0005
+      },
+      {
+       "text": " colors",
+       "p": 0.0009,
+       "q": 0.0006
+      },
+      {
+       "text": "-v",
+       "p": 0.0007,
+       "q": 0.0008
+      }
+     ]
+    },
+    {
+     "token": 1846,
+     "text": " those",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0215,
+     "p": 0.0045,
+     "argmax": " in",
+     "alpha": 0.6986,
+     "next": [
+      {
+       "text": " in",
+       "p": 0.8632,
+       "q": 0.5618
+      },
+      {
+       "text": " from",
+       "p": 0.1236,
+       "q": 0.1885
+      },
+      {
+       "text": " of",
+       "p": 0.0073,
+       "q": 0.1705
+      },
+      {
+       "text": " that",
+       "p": 0.0,
+       "q": 0.0233
+      },
+      {
+       "text": " we",
+       "p": 0.0002,
+       "q": 0.015
+      },
+      {
+       "text": " corresponding",
+       "p": 0.001,
+       "q": 0.0088
+      },
+      {
+       "text": " with",
+       "p": 0.003,
+       "q": 0.0049
+      },
+      {
+       "text": " scattered",
+       "p": 0.0,
+       "q": 0.004
+      },
+      {
+       "text": " visible",
+       "p": 0.0003,
+       "q": 0.0036
+      },
+      {
+       "text": " related",
+       "p": 0.0002,
+       "q": 0.0004
+      }
+     ]
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0045,
+     "p": 0.0239,
+     "argmax": " blue",
+     "alpha": 0.9211,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.9355,
+       "q": 0.8873
+      },
+      {
+       "text": " color",
+       "p": 0.0201,
+       "q": 0.0485
+      },
+      {
+       "text": " blues",
+       "p": 0.001,
+       "q": 0.0222
+      },
+      {
+       "text": " green",
+       "p": 0.0187,
+       "q": 0.0013
+      },
+      {
+       "text": " colors",
+       "p": 0.0033,
+       "q": 0.0134
+      },
+      {
+       "text": " red",
+       "p": 0.003,
+       "q": 0.0108
+      },
+      {
+       "text": " violet",
+       "p": 0.0079,
+       "q": 0.0014
+      },
+      {
+       "text": " shorter",
+       "p": 0.0,
+       "q": 0.0034
+      },
+      {
+       "text": " orange",
+       "p": 0.0027,
+       "q": 0.0004
+      },
+      {
+       "text": " visible",
+       "p": 0.0019,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 300,
+     "text": "as",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.7864,
+     "p": 0.9633,
+     "argmax": " blue",
+     "alpha": 0.8976,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.8694,
+       "q": 0.9537
+      },
+      {
+       "text": " violet",
+       "p": 0.0563,
+       "q": 0.005
+      },
+      {
+       "text": " the",
+       "p": 0.03,
+       "q": 0.0098
+      },
+      {
+       "text": " green",
+       "p": 0.0252,
+       "q": 0.0005
+      },
+      {
+       "text": " those",
+       "p": 0.002,
+       "q": 0.0191
+      },
+      {
+       "text": " red",
+       "p": 0.0093,
+       "q": 0.0096
+      },
+      {
+       "text": " visible",
+       "p": 0.0017,
+       "q": 0.0002
+      },
+      {
+       "text": " yellow",
+       "p": 0.0011,
+       "q": 0.0001
+      },
+      {
+       "text": " color",
+       "p": 0.0003,
+       "q": 0.0002
+      },
+      {
+       "text": " that",
+       "p": 0.0,
+       "q": 0.0003
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.59,
+     "p": 0.6067,
+     "argmax": " are",
+     "alpha": null,
+     "next": [
+      {
+       "text": " are",
+       "p": 0.9829,
+       "q": null
+      },
+      {
+       "text": " scatter",
+       "p": 0.0049,
+       "q": null
+      },
+      {
+       "text": " bend",
+       "p": 0.0023,
+       "q": null
+      },
+      {
+       "text": " have",
+       "p": 0.001,
+       "q": null
+      },
+      {
+       "text": " travel",
+       "p": 0.001,
+       "q": null
+      },
+      {
+       "text": " make",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " reach",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " interact",
+       "p": 0.0008,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 323,
+     "text": " and",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.2878,
+     "p": 0.1356,
+     "argmax": " violet",
+     "alpha": null,
+     "next": [
+      {
+       "text": " violet",
+       "p": 0.991,
+       "q": null
+      },
+      {
+       "text": " green",
+       "p": 0.003,
+       "q": null
+      },
+      {
+       "text": " red",
+       "p": 0.002,
+       "q": null
+      },
+      {
+       "text": " yellow",
+       "p": 0.0009,
+       "q": null
+      },
+      {
+       "text": " ultr",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " ind",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": "紫色",
+       "p": 0.0005,
+       "q": null
+      },
+      {
+       "text": " purple",
+       "p": 0.0004,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 3100,
+     "text": " light",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.1086,
+     "p": 0.1362,
+     "argmax": ",",
+     "alpha": null,
+     "next": [
+      {
+       "text": ",",
+       "p": 0.9996,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " from",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " with",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " waves",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " rays",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 304,
+     "text": " in",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.5618,
+     "p": 0.8632,
+     "argmax": " the",
+     "alpha": null,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.9969,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.0018,
+       "q": null
+      },
+      {
+       "text": " green",
+       "p": 0.0006,
+       "q": null
+      },
+      {
+       "text": " visible",
+       "p": 0.0003,
+       "q": null
+      },
+      {
+       "text": " red",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " violet",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " colors",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " hues",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " are",
+   "bonus_token": 525
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are",
+   "nodes": [
+    {
+     "token": 525,
+     "text": " are",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " scattered",
+     "alpha": 0.9764,
+     "next": [
+      {
+       "text": " scattered",
+       "p": 0.9635,
+       "q": 0.9863
+      },
+      {
+       "text": " refr",
+       "p": 0.0148,
+       "q": 0.004
+      },
+      {
+       "text": " bent",
+       "p": 0.0068,
+       "q": 0.001
+      },
+      {
+       "text": " absorbed",
+       "p": 0.0057,
+       "q": 0.0041
+      },
+      {
+       "text": " more",
+       "p": 0.0036,
+       "q": 0.0026
+      },
+      {
+       "text": " longer",
+       "p": 0.0019,
+       "q": 0.0
+      },
+      {
+       "text": " stretched",
+       "p": 0.0007,
+       "q": 0.0001
+      },
+      {
+       "text": " shorter",
+       "p": 0.0006,
+       "q": 0.0001
+      },
+      {
+       "text": " dispersed",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": " sc",
+       "p": 0.0002,
+       "q": 0.0002
+      },
+      {
+       "text": " slightly",
+       "p": 0.0001,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 36967,
+     "text": " scattered",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.9863,
+     "p": 0.9635,
+     "argmax": " more",
+     "alpha": 0.9275,
+     "next": [
+      {
+       "text": " more",
+       "p": 0.9741,
+       "q": 0.9032
+      },
+      {
+       "text": " in",
+       "p": 0.0109,
+       "q": 0.0391
+      },
+      {
+       "text": " much",
+       "p": 0.0016,
+       "q": 0.0173
+      },
+      {
+       "text": " by",
+       "p": 0.0107,
+       "q": 0.0097
+      },
+      {
+       "text": " and",
+       "p": 0.0002,
+       "q": 0.0106
+      },
+      {
+       "text": " or",
+       "p": 0.0,
+       "q": 0.0095
+      },
+      {
+       "text": " (",
+       "p": 0.0,
+       "q": 0.0017
+      },
+      {
+       "text": " the",
+       "p": 0.0,
+       "q": 0.0008
+      },
+      {
+       "text": " differently",
+       "p": 0.0004,
+       "q": 0.0007
+      },
+      {
+       "text": " into",
+       "p": 0.0003,
+       "q": 0.0004
+      },
+      {
+       "text": " efficiently",
+       "p": 0.0003,
+       "q": 0.0
+      },
+      {
+       "text": " back",
+       "p": 0.0003,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 41001,
+     "text": " absorbed",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0041,
+     "p": 0.0057,
+     "argmax": " less",
+     "alpha": 0.6236,
+     "next": [
+      {
+       "text": " less",
+       "p": 0.5995,
+       "q": 0.2306
+      },
+      {
+       "text": " more",
+       "p": 0.2531,
+       "q": 0.469
+      },
+      {
+       "text": " by",
+       "p": 0.0415,
+       "q": 0.134
+      },
+      {
+       "text": " and",
+       "p": 0.049,
+       "q": 0.0727
+      },
+      {
+       "text": " or",
+       "p": 0.0414,
+       "q": 0.0661
+      },
+      {
+       "text": " differently",
+       "p": 0.0006,
+       "q": 0.0067
+      },
+      {
+       "text": ",",
+       "p": 0.0052,
+       "q": 0.0023
+      },
+      {
+       "text": " earlier",
+       "p": 0.0002,
+       "q": 0.0026
+      },
+      {
+       "text": " most",
+       "p": 0.0024,
+       "q": 0.0003
+      },
+      {
+       "text": " much",
+       "p": 0.0022,
+       "q": 0.0013
+      }
+     ]
+    },
+    {
+     "token": 19353,
+     "text": " refr",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.004,
+     "p": 0.0148,
+     "argmax": "acted",
+     "alpha": 0.9997,
+     "next": [
+      {
+       "text": "acted",
+       "p": 0.9993,
+       "q": 0.9995
+      },
+      {
+       "text": "act",
+       "p": 0.0006,
+       "q": 0.0003
+      },
+      {
+       "text": "active",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": "amed",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " acted",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "acting",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "actively",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "anged",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "angible",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "acts",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 803,
+     "text": " more",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.9032,
+     "p": 0.9741,
+     "argmax": " efficiently",
+     "alpha": 0.3434,
+     "next": [
+      {
+       "text": " efficiently",
+       "p": 0.8861,
+       "q": 0.2364
+      },
+      {
+       "text": " than",
+       "p": 0.0339,
+       "q": 0.2314
+      },
+      {
+       "text": " easily",
+       "p": 0.0016,
+       "q": 0.2065
+      },
+      {
+       "text": " by",
+       "p": 0.0215,
+       "q": 0.1877
+      },
+      {
+       "text": " effectively",
+       "p": 0.0386,
+       "q": 0.0827
+      },
+      {
+       "text": " readily",
+       "p": 0.0008,
+       "q": 0.0101
+      },
+      {
+       "text": " widely",
+       "p": 0.0002,
+       "q": 0.0096
+      },
+      {
+       "text": " in",
+       "p": 0.0096,
+       "q": 0.0051
+      },
+      {
+       "text": " intensely",
+       "p": 0.0029,
+       "q": 0.0012
+      }
+     ]
+    },
+    {
+     "token": 304,
+     "text": " in",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0391,
+     "p": 0.0109,
+     "argmax": " the",
+     "alpha": 0.1108,
+     "next": [
+      {
+       "text": " all",
+       "p": 0.0814,
+       "q": 0.965
+      },
+      {
+       "text": " the",
+       "p": 0.8813,
+       "q": 0.0159
+      },
+      {
+       "text": " much",
+       "p": 0.015,
+       "q": 0.0008
+      },
+      {
+       "text": " different",
+       "p": 0.0072,
+       "q": 0.0085
+      },
+      {
+       "text": " a",
+       "p": 0.0083,
+       "q": 0.002
+      },
+      {
+       "text": " various",
+       "p": 0.0006,
+       "q": 0.0019
+      },
+      {
+       "text": " many",
+       "p": 0.001,
+       "q": 0.0018
+      },
+      {
+       "text": " such",
+       "p": 0.0013,
+       "q": 0.0
+      },
+      {
+       "text": " more",
+       "p": 0.0001,
+       "q": 0.0006
+      }
+     ]
+    },
+    {
+     "token": 1753,
+     "text": " much",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0173,
+     "p": 0.0016,
+     "argmax": " more",
+     "alpha": 0.9979,
+     "next": [
+      {
+       "text": " more",
+       "p": 0.9997,
+       "q": 0.9977
+      },
+      {
+       "text": " stronger",
+       "p": 0.0001,
+       "q": 0.0011
+      },
+      {
+       "text": " differently",
+       "p": 0.0,
+       "q": 0.0004
+      },
+      {
+       "text": " less",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": " better",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " higher",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " longer",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " dens",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " faster",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " brighter",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "more",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " like",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 22167,
+     "text": "acted",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.9995,
+     "p": 0.9993,
+     "argmax": " more",
+     "alpha": 0.6494,
+     "next": [
+      {
+       "text": " more",
+       "p": 0.9287,
+       "q": 0.5853
+      },
+      {
+       "text": " (",
+       "p": 0.0067,
+       "q": 0.2314
+      },
+      {
+       "text": " and",
+       "p": 0.0413,
+       "q": 0.0633
+      },
+      {
+       "text": " or",
+       "p": 0.0013,
+       "q": 0.063
+      },
+      {
+       "text": " less",
+       "p": 0.001,
+       "q": 0.0216
+      },
+      {
+       "text": " slightly",
+       "p": 0.0008,
+       "q": 0.0106
+      },
+      {
+       "text": " by",
+       "p": 0.0093,
+       "q": 0.0058
+      },
+      {
+       "text": " through",
+       "p": 0.0038,
+       "q": 0.0008
+      },
+      {
+       "text": ",",
+       "p": 0.0005,
+       "q": 0.0028
+      },
+      {
+       "text": " differently",
+       "p": 0.0012,
+       "q": 0.0014
+      },
+      {
+       "text": " in",
+       "p": 0.0011,
+       "q": 0.0009
+      }
+     ]
+    },
+    {
+     "token": 29720,
+     "text": " efficiently",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.2364,
+     "p": 0.8861,
+     "argmax": " by",
+     "alpha": null,
+     "next": [
+      {
+       "text": " by",
+       "p": 0.6051,
+       "q": null
+      },
+      {
+       "text": " than",
+       "p": 0.3031,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.0849,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.002,
+       "q": null
+      },
+      {
+       "text": " from",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " into",
+       "p": 0.0005,
+       "q": null
+      },
+      {
+       "text": " through",
+       "p": 0.0004,
+       "q": null
+      },
+      {
+       "text": " within",
+       "p": 0.0004,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 1091,
+     "text": " than",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.2314,
+     "p": 0.0339,
+     "argmax": " red",
+     "alpha": null,
+     "next": [
+      {
+       "text": " red",
+       "p": 0.446,
+       "q": null
+      },
+      {
+       "text": " other",
+       "p": 0.3943,
+       "q": null
+      },
+      {
+       "text": " longer",
+       "p": 0.1141,
+       "q": null
+      },
+      {
+       "text": " shorter",
+       "p": 0.0197,
+       "q": null
+      },
+      {
+       "text": " green",
+       "p": 0.0054,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0051,
+       "q": null
+      },
+      {
+       "text": " long",
+       "p": 0.0039,
+       "q": null
+      },
+      {
+       "text": " others",
+       "p": 0.0034,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 6707,
+     "text": " easily",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.2065,
+     "p": 0.0016,
+     "argmax": " by",
+     "alpha": null,
+     "next": [
+      {
+       "text": " by",
+       "p": 0.6095,
+       "q": null
+      },
+      {
+       "text": " than",
+       "p": 0.3236,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.0548,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.0061,
+       "q": null
+      },
+      {
+       "text": " into",
+       "p": 0.0021,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.0008,
+       "q": null
+      },
+      {
+       "text": " from",
+       "p": 0.0007,
+       "q": null
+      },
+      {
+       "text": " through",
+       "p": 0.0005,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 678,
+     "text": " all",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.965,
+     "p": 0.0814,
+     "argmax": " directions",
+     "alpha": null,
+     "next": [
+      {
+       "text": " directions",
+       "p": 0.9995,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0004,
+       "q": null
+      },
+      {
+       "text": " possible",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " parts",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " spaces",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " direction",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " angles",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " of",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " by",
+   "bonus_token": 553
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by",
+   "nodes": [
+    {
+     "token": 553,
+     "text": " by",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " the",
+     "alpha": 0.8689,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.9605,
+       "q": 0.831
+      },
+      {
+       "text": " molecules",
+       "p": 0.0194,
+       "q": 0.0829
+      },
+      {
+       "text": " particles",
+       "p": 0.0017,
+       "q": 0.0167
+      },
+      {
+       "text": " air",
+       "p": 0.0032,
+       "q": 0.015
+      },
+      {
+       "text": " gases",
+       "p": 0.0023,
+       "q": 0.0145
+      },
+      {
+       "text": " nitrogen",
+       "p": 0.0031,
+       "q": 0.0108
+      },
+      {
+       "text": " tiny",
+       "p": 0.0001,
+       "q": 0.0058
+      },
+      {
+       "text": " gas",
+       "p": 0.0001,
+       "q": 0.0052
+      },
+      {
+       "text": " atmospheric",
+       "p": 0.0028,
+       "q": 0.0028
+      },
+      {
+       "text": " water",
+       "p": 0.0019,
+       "q": 0.0007
+      }
+     ]
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.831,
+     "p": 0.9605,
+     "argmax": " atmosphere",
+     "alpha": 0.6381,
+     "next": [
+      {
+       "text": " molecules",
+       "p": 0.3107,
+       "q": 0.5388
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.381,
+       "q": 0.0863
+      },
+      {
+       "text": " gases",
+       "p": 0.125,
+       "q": 0.1342
+      },
+      {
+       "text": " air",
+       "p": 0.0572,
+       "q": 0.1308
+      },
+      {
+       "text": " nitrogen",
+       "p": 0.0288,
+       "q": 0.0121
+      },
+      {
+       "text": " tiny",
+       "p": 0.0013,
+       "q": 0.0239
+      },
+      {
+       "text": " ozone",
+       "p": 0.0231,
+       "q": 0.0032
+      },
+      {
+       "text": " oxygen",
+       "p": 0.0218,
+       "q": 0.0044
+      },
+      {
+       "text": " gas",
+       "p": 0.0135,
+       "q": 0.0204
+      },
+      {
+       "text": " particles",
+       "p": 0.0069,
+       "q": 0.0174
+      },
+      {
+       "text": " atoms",
+       "p": 0.0113,
+       "q": 0.0172
+      }
+     ]
+    },
+    {
+     "token": 34615,
+     "text": " molecules",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0829,
+     "p": 0.0194,
+     "argmax": " in",
+     "alpha": 0.7697,
+     "next": [
+      {
+       "text": " in",
+       "p": 0.6983,
+       "q": 0.4738
+      },
+      {
+       "text": " and",
+       "p": 0.284,
+       "q": 0.4277
+      },
+      {
+       "text": " like",
+       "p": 0.0062,
+       "q": 0.0832
+      },
+      {
+       "text": ",",
+       "p": 0.0098,
+       "q": 0.0042
+      },
+      {
+       "text": " of",
+       "p": 0.0006,
+       "q": 0.0067
+      },
+      {
+       "text": " present",
+       "p": 0.0001,
+       "q": 0.0014
+      },
+      {
+       "text": " (",
+       "p": 0.0007,
+       "q": 0.0012
+      },
+      {
+       "text": " or",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": " than",
+       "p": 0.0001,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 18730,
+     "text": " particles",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0167,
+     "p": 0.0017,
+     "argmax": " in",
+     "alpha": 0.639,
+     "next": [
+      {
+       "text": " in",
+       "p": 0.9075,
+       "q": 0.5464
+      },
+      {
+       "text": " like",
+       "p": 0.0451,
+       "q": 0.307
+      },
+      {
+       "text": " and",
+       "p": 0.0435,
+       "q": 0.1228
+      },
+      {
+       "text": " of",
+       "p": 0.0009,
+       "q": 0.0081
+      },
+      {
+       "text": " suspended",
+       "p": 0.0,
+       "q": 0.0048
+      },
+      {
+       "text": " or",
+       "p": 0.0005,
+       "q": 0.0047
+      },
+      {
+       "text": " (",
+       "p": 0.0014,
+       "q": 0.0016
+      },
+      {
+       "text": ",",
+       "p": 0.0008,
+       "q": 0.001
+      },
+      {
+       "text": " such",
+       "p": 0.0002,
+       "q": 0.0005
+      }
+     ]
+    },
+    {
+     "token": 34615,
+     "text": " molecules",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.5388,
+     "p": 0.3107,
+     "argmax": " in",
+     "alpha": 0.7297,
+     "next": [
+      {
+       "text": " in",
+       "p": 0.7173,
+       "q": 0.447
+      },
+      {
+       "text": " and",
+       "p": 0.2774,
+       "q": 0.5231
+      },
+      {
+       "text": " of",
+       "p": 0.0027,
+       "q": 0.0218
+      },
+      {
+       "text": " present",
+       "p": 0.0004,
+       "q": 0.0031
+      },
+      {
+       "text": ",",
+       "p": 0.0017,
+       "q": 0.0022
+      },
+      {
+       "text": " (",
+       "p": 0.0004,
+       "q": 0.0013
+      },
+      {
+       "text": " like",
+       "p": 0.0,
+       "q": 0.0005
+      },
+      {
+       "text": " that",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " suspended",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " above",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 44512,
+     "text": " gases",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.1342,
+     "p": 0.125,
+     "argmax": " in",
+     "alpha": 0.6106,
+     "next": [
+      {
+       "text": " and",
+       "p": 0.447,
+       "q": 0.8057
+      },
+      {
+       "text": " in",
+       "p": 0.5506,
+       "q": 0.1613
+      },
+      {
+       "text": ",",
+       "p": 0.0008,
+       "q": 0.0185
+      },
+      {
+       "text": " like",
+       "p": 0.0003,
+       "q": 0.0087
+      },
+      {
+       "text": " present",
+       "p": 0.0002,
+       "q": 0.002
+      },
+      {
+       "text": " (",
+       "p": 0.0007,
+       "q": 0.0012
+      },
+      {
+       "text": " of",
+       "p": 0.0,
+       "q": 0.0004
+      },
+      {
+       "text": " that",
+       "p": 0.0001,
+       "q": 0.0003
+      },
+      {
+       "text": " above",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": " molecules",
+       "p": 0.0001,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 3720,
+     "text": " air",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.1308,
+     "p": 0.0572,
+     "argmax": " molecules",
+     "alpha": 0.8452,
+     "next": [
+      {
+       "text": " molecules",
+       "p": 0.7966,
+       "q": 0.9357
+      },
+      {
+       "text": ",",
+       "p": 0.0991,
+       "q": 0.0181
+      },
+      {
+       "text": " than",
+       "p": 0.0543,
+       "q": 0.0048
+      },
+      {
+       "text": " particles",
+       "p": 0.0137,
+       "q": 0.0206
+      },
+      {
+       "text": " and",
+       "p": 0.0136,
+       "q": 0.0061
+      },
+      {
+       "text": " compared",
+       "p": 0.0118,
+       "q": 0.0017
+      },
+      {
+       "text": " in",
+       "p": 0.0045,
+       "q": 0.0016
+      },
+      {
+       "text": " before",
+       "p": 0.0024,
+       "q": 0.0002
+      },
+      {
+       "text": ".",
+       "p": 0.0004,
+       "q": 0.0024
+      },
+      {
+       "text": "'s",
+       "p": 0.0004,
+       "q": 0.002
+      },
+      {
+       "text": " when",
+       "p": 0.0004,
+       "q": 0.0017
+      }
+     ]
+    },
+    {
+     "token": 304,
+     "text": " in",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.4738,
+     "p": 0.6983,
+     "argmax": " the",
+     "alpha": 0.9957,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.9996,
+       "q": 0.9953
+      },
+      {
+       "text": " air",
+       "p": 0.0002,
+       "q": 0.002
+      },
+      {
+       "text": " Earth",
+       "p": 0.0001,
+       "q": 0.0014
+      },
+      {
+       "text": " our",
+       "p": 0.0,
+       "q": 0.0008
+      },
+      {
+       "text": " this",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " and",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " water",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " a",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " clouds",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " that",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 323,
+     "text": " and",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.5231,
+     "p": 0.2774,
+     "argmax": " particles",
+     "alpha": null,
+     "next": [
+      {
+       "text": " particles",
+       "p": 0.6679,
+       "q": null
+      },
+      {
+       "text": " atoms",
+       "p": 0.14,
+       "q": null
+      },
+      {
+       "text": " gases",
+       "p": 0.0562,
+       "q": null
+      },
+      {
+       "text": " aeros",
+       "p": 0.0418,
+       "q": null
+      },
+      {
+       "text": " small",
+       "p": 0.0199,
+       "q": null
+      },
+      {
+       "text": " oxygen",
+       "p": 0.0187,
+       "q": null
+      },
+      {
+       "text": " tiny",
+       "p": 0.0127,
+       "q": null
+      },
+      {
+       "text": " water",
+       "p": 0.0096,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 304,
+     "text": " in",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.447,
+     "p": 0.7173,
+     "argmax": " the",
+     "alpha": null,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.9987,
+       "q": null
+      },
+      {
+       "text": " air",
+       "p": 0.001,
+       "q": null
+      },
+      {
+       "text": " Earth",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " this",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " nitrogen",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " water",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " our",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " it",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 34615,
+     "text": " molecules",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.9357,
+     "p": 0.7966,
+     "argmax": ",",
+     "alpha": null,
+     "next": [
+      {
+       "text": ",",
+       "p": 0.5902,
+       "q": null
+      },
+      {
+       "text": " than",
+       "p": 0.1774,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.1132,
+       "q": null
+      },
+      {
+       "text": " compared",
+       "p": 0.0622,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.0342,
+       "q": null
+      },
+      {
+       "text": " before",
+       "p": 0.0128,
+       "q": null
+      },
+      {
+       "text": ".",
+       "p": 0.0045,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.0017,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 323,
+     "text": " and",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.8057,
+     "p": 0.447,
+     "argmax": " particles",
+     "alpha": null,
+     "next": [
+      {
+       "text": " particles",
+       "p": 0.4729,
+       "q": null
+      },
+      {
+       "text": " molecules",
+       "p": 0.4669,
+       "q": null
+      },
+      {
+       "text": " small",
+       "p": 0.0174,
+       "q": null
+      },
+      {
+       "text": " water",
+       "p": 0.0169,
+       "q": null
+      },
+      {
+       "text": " tiny",
+       "p": 0.0068,
+       "q": null
+      },
+      {
+       "text": " dust",
+       "p": 0.0036,
+       "q": null
+      },
+      {
+       "text": " moisture",
+       "p": 0.0036,
+       "q": null
+      },
+      {
+       "text": " aeros",
+       "p": 0.0036,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1
+   ],
+   "bonus": " atmosphere",
+   "bonus_token": 16566
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere",
+   "nodes": [
+    {
+     "token": 16566,
+     "text": " atmosphere",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " than",
+     "alpha": 0.8622,
+     "next": [
+      {
+       "text": " than",
+       "p": 0.6226,
+       "q": 0.6046
+      },
+      {
+       "text": ",",
+       "p": 0.2277,
+       "q": 0.1108
+      },
+      {
+       "text": " compared",
+       "p": 0.1161,
+       "q": 0.156
+      },
+      {
+       "text": "'s",
+       "p": 0.0179,
+       "q": 0.038
+      },
+      {
+       "text": ".",
+       "p": 0.0018,
+       "q": 0.0304
+      },
+      {
+       "text": " due",
+       "p": 0.0,
+       "q": 0.0146
+      },
+      {
+       "text": " particles",
+       "p": 0.0006,
+       "q": 0.0109
+      },
+      {
+       "text": " molecules",
+       "p": 0.002,
+       "q": 0.0062
+      },
+      {
+       "text": " before",
+       "p": 0.0043,
+       "q": 0.0025
+      },
+      {
+       "text": " in",
+       "p": 0.0022,
+       "q": 0.004
+      }
+     ]
+    },
+    {
+     "token": 1091,
+     "text": " than",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.6046,
+     "p": 0.6226,
+     "argmax": " longer",
+     "alpha": 0.6259,
+     "next": [
+      {
+       "text": " longer",
+       "p": 0.5779,
+       "q": 0.9506
+      },
+      {
+       "text": " other",
+       "p": 0.2973,
+       "q": 0.0207
+      },
+      {
+       "text": " red",
+       "p": 0.0742,
+       "q": 0.0021
+      },
+      {
+       "text": " shorter",
+       "p": 0.0391,
+       "q": 0.0197
+      },
+      {
+       "text": " long",
+       "p": 0.0034,
+       "q": 0.0035
+      },
+      {
+       "text": " others",
+       "p": 0.0022,
+       "q": 0.0004
+      },
+      {
+       "text": " green",
+       "p": 0.0017,
+       "q": 0.0
+      },
+      {
+       "text": " visible",
+       "p": 0.0009,
+       "q": 0.0
+      },
+      {
+       "text": " the",
+       "p": 0.0006,
+       "q": 0.0008
+      },
+      {
+       "text": " do",
+       "p": 0.0,
+       "q": 0.0005
+      }
+     ]
+    },
+    {
+     "token": 7707,
+     "text": " compared",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.156,
+     "p": 0.1161,
+     "argmax": " to",
+     "alpha": 1.0,
+     "next": [
+      {
+       "text": " to",
+       "p": 0.9999,
+       "q": 1.0
+      },
+      {
+       "text": " with",
+       "p": 0.0001,
+       "q": 0.0
+      },
+      {
+       "text": " than",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " and",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "\n",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "_to",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " \n",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " in",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " ",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "to",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " the",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1108,
+     "p": 0.2277,
+     "argmax": " making",
+     "alpha": 0.7757,
+     "next": [
+      {
+       "text": " making",
+       "p": 0.8161,
+       "q": 0.6136
+      },
+      {
+       "text": " causing",
+       "p": 0.0307,
+       "q": 0.1081
+      },
+      {
+       "text": " giving",
+       "p": 0.0346,
+       "q": 0.0525
+      },
+      {
+       "text": " creating",
+       "p": 0.0151,
+       "q": 0.0447
+      },
+      {
+       "text": " allowing",
+       "p": 0.0441,
+       "q": 0.0359
+      },
+      {
+       "text": " while",
+       "p": 0.0144,
+       "q": 0.0373
+      },
+      {
+       "text": " which",
+       "p": 0.0077,
+       "q": 0.0369
+      },
+      {
+       "text": " leaving",
+       "p": 0.0146,
+       "q": 0.0071
+      },
+      {
+       "text": " resulting",
+       "p": 0.0126,
+       "q": 0.0081
+      },
+      {
+       "text": " leading",
+       "p": 0.0012,
+       "q": 0.0086
+      }
+     ]
+    },
+    {
+     "token": 5021,
+     "text": " longer",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.9506,
+     "p": 0.5779,
+     "argmax": " wavelengths",
+     "alpha": 0.9672,
+     "next": [
+      {
+       "text": " wavelengths",
+       "p": 0.9583,
+       "q": 0.991
+      },
+      {
+       "text": " ones",
+       "p": 0.0211,
+       "q": 0.0002
+      },
+      {
+       "text": "-w",
+       "p": 0.0057,
+       "q": 0.0049
+      },
+      {
+       "text": " waves",
+       "p": 0.0047,
+       "q": 0.0025
+      },
+      {
+       "text": " wavelength",
+       "p": 0.0045,
+       "q": 0.0008
+      },
+      {
+       "text": " red",
+       "p": 0.0026,
+       "q": 0.0
+      },
+      {
+       "text": ",",
+       "p": 0.001,
+       "q": 0.0004
+      },
+      {
+       "text": " infrared",
+       "p": 0.0005,
+       "q": 0.0
+      },
+      {
+       "text": " (",
+       "p": 0.0001,
+       "q": 0.0
+      },
+      {
+       "text": " wave",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 311,
+     "text": " to",
+     "parent": 2,
+     "depth": 2,
+     "q": 1.0,
+     "p": 0.9999,
+     "argmax": " longer",
+     "alpha": 0.5869,
+     "next": [
+      {
+       "text": " longer",
+       "p": 0.5518,
+       "q": 0.9638
+      },
+      {
+       "text": " other",
+       "p": 0.2627,
+       "q": 0.0064
+      },
+      {
+       "text": " red",
+       "p": 0.1174,
+       "q": 0.0033
+      },
+      {
+       "text": " shorter",
+       "p": 0.0594,
+       "q": 0.0226
+      },
+      {
+       "text": " long",
+       "p": 0.0015,
+       "q": 0.0021
+      },
+      {
+       "text": " green",
+       "p": 0.002,
+       "q": 0.0001
+      },
+      {
+       "text": " visible",
+       "p": 0.0012,
+       "q": 0.0
+      },
+      {
+       "text": " others",
+       "p": 0.001,
+       "q": 0.0
+      },
+      {
+       "text": " the",
+       "p": 0.0007,
+       "q": 0.0006
+      },
+      {
+       "text": " larger",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": " short",
+       "p": 0.0001,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 3259,
+     "text": " making",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.6136,
+     "p": 0.8161,
+     "argmax": " the",
+     "alpha": 0.6292,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.797,
+       "q": 0.4262
+      },
+      {
+       "text": " them",
+       "p": 0.1471,
+       "q": 0.2
+      },
+      {
+       "text": " blue",
+       "p": 0.0017,
+       "q": 0.1382
+      },
+      {
+       "text": " it",
+       "p": 0.0422,
+       "q": 0.1249
+      },
+      {
+       "text": " these",
+       "p": 0.0013,
+       "q": 0.0353
+      },
+      {
+       "text": " those",
+       "p": 0.006,
+       "q": 0.0331
+      },
+      {
+       "text": " clouds",
+       "p": 0.0003,
+       "q": 0.0086
+      },
+      {
+       "text": " us",
+       "p": 0.0005,
+       "q": 0.0057
+      },
+      {
+       "text": " our",
+       "p": 0.0012,
+       "q": 0.0054
+      },
+      {
+       "text": " that",
+       "p": 0.001,
+       "q": 0.0026
+      }
+     ]
+    },
+    {
+     "token": 1008,
+     "text": " other",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0207,
+     "p": 0.2973,
+     "argmax": " colors",
+     "alpha": 0.7856,
+     "next": [
+      {
+       "text": " colors",
+       "p": 0.8951,
+       "q": 0.6964
+      },
+      {
+       "text": " wavelengths",
+       "p": 0.0778,
+       "q": 0.2702
+      },
+      {
+       "text": " longer",
+       "p": 0.0056,
+       "q": 0.0144
+      },
+      {
+       "text": " visible",
+       "p": 0.0137,
+       "q": 0.0024
+      },
+      {
+       "text": " shorter",
+       "p": 0.0001,
+       "q": 0.0098
+      },
+      {
+       "text": " light",
+       "p": 0.0014,
+       "q": 0.0023
+      },
+      {
+       "text": " color",
+       "p": 0.0016,
+       "q": 0.0006
+      },
+      {
+       "text": " pig",
+       "p": 0.0012,
+       "q": 0.0
+      },
+      {
+       "text": " long",
+       "p": 0.0009,
+       "q": 0.0003
+      },
+      {
+       "text": " types",
+       "p": 0.0,
+       "q": 0.0007
+      },
+      {
+       "text": " short",
+       "p": 0.0,
+       "q": 0.0006
+      }
+     ]
+    },
+    {
+     "token": 92859,
+     "text": " wavelengths",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.991,
+     "p": 0.9583,
+     "argmax": " like",
+     "alpha": null,
+     "next": [
+      {
+       "text": " like",
+       "p": 0.8521,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.1016,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.0408,
+       "q": null
+      },
+      {
+       "text": ".",
+       "p": 0.0032,
+       "q": null
+      },
+      {
+       "text": " of",
+       "p": 0.0019,
+       "q": null
+      },
+      {
+       "text": " such",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": "—",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " from",
+       "p": 0.0001,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 5021,
+     "text": " longer",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.9638,
+     "p": 0.5518,
+     "argmax": " wavelengths",
+     "alpha": null,
+     "next": [
+      {
+       "text": " wavelengths",
+       "p": 0.9778,
+       "q": null
+      },
+      {
+       "text": " wavelength",
+       "p": 0.0074,
+       "q": null
+      },
+      {
+       "text": "-w",
+       "p": 0.0043,
+       "q": null
+      },
+      {
+       "text": " waves",
+       "p": 0.0038,
+       "q": null
+      },
+      {
+       "text": " ones",
+       "p": 0.0027,
+       "q": null
+      },
+      {
+       "text": " red",
+       "p": 0.0017,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.0007,
+       "q": null
+      },
+      {
+       "text": " infrared",
+       "p": 0.0005,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.4262,
+     "p": 0.797,
+     "argmax": " sky",
+     "alpha": null,
+     "next": [
+      {
+       "text": " sky",
+       "p": 0.9891,
+       "q": null
+      },
+      {
+       "text": " color",
+       "p": 0.0092,
+       "q": null
+      },
+      {
+       "text": " colors",
+       "p": 0.0006,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.0005,
+       "q": null
+      },
+      {
+       "text": " skies",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " overall",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": "天空",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " air",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 1105,
+     "text": " them",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.2,
+     "p": 0.1471,
+     "argmax": " appear",
+     "alpha": null,
+     "next": [
+      {
+       "text": " appear",
+       "p": 0.9274,
+       "q": null
+      },
+      {
+       "text": " visible",
+       "p": 0.0462,
+       "q": null
+      },
+      {
+       "text": " seem",
+       "p": 0.0179,
+       "q": null
+      },
+      {
+       "text": " scattered",
+       "p": 0.0014,
+       "q": null
+      },
+      {
+       "text": " more",
+       "p": 0.0009,
+       "q": null
+      },
+      {
+       "text": " feel",
+       "p": 0.0009,
+       "q": null
+      },
+      {
+       "text": " brighter",
+       "p": 0.0005,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0005,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " like",
+   "bonus_token": 1075
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere than longer wavelengths like",
+   "nodes": [
+    {
+     "token": 1075,
+     "text": " like",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " red",
+     "alpha": 0.997,
+     "next": [
+      {
+       "text": " red",
+       "p": 0.9939,
+       "q": 0.9921
+      },
+      {
+       "text": " yellow",
+       "p": 0.0007,
+       "q": 0.0036
+      },
+      {
+       "text": " green",
+       "p": 0.0022,
+       "q": 0.0021
+      },
+      {
+       "text": " orange",
+       "p": 0.002,
+       "q": 0.0017
+      },
+      {
+       "text": " violet",
+       "p": 0.0008,
+       "q": 0.0001
+      },
+      {
+       "text": " redd",
+       "p": 0.0001,
+       "q": 0.0
+      },
+      {
+       "text": " infrared",
+       "p": 0.0001,
+       "q": 0.0001
+      },
+      {
+       "text": " Red",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " those",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " visible",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 2518,
+     "text": " red",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.9921,
+     "p": 0.9939,
+     "argmax": " or",
+     "alpha": 0.4804,
+     "next": [
+      {
+       "text": ".",
+       "p": 0.1081,
+       "q": 0.6062
+      },
+      {
+       "text": " or",
+       "p": 0.5203,
+       "q": 0.1077
+      },
+      {
+       "text": ",",
+       "p": 0.2834,
+       "q": 0.1765
+      },
+      {
+       "text": " and",
+       "p": 0.0873,
+       "q": 0.0915
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0001,
+       "q": 0.0059
+      },
+      {
+       "text": " due",
+       "p": 0.0001,
+       "q": 0.0025
+      },
+      {
+       "text": ".\n",
+       "p": 0.0,
+       "q": 0.0022
+      },
+      {
+       "text": " light",
+       "p": 0.0001,
+       "q": 0.0014
+      },
+      {
+       "text": " (",
+       "p": 0.0001,
+       "q": 0.001
+      },
+      {
+       "text": "s",
+       "p": 0.0001,
+       "q": 0.0009
+      }
+     ]
+    },
+    {
+     "token": 13753,
+     "text": " yellow",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0036,
+     "p": 0.0007,
+     "argmax": " or",
+     "alpha": 0.5849,
+     "next": [
+      {
+       "text": " or",
+       "p": 0.9096,
+       "q": 0.4944
+      },
+      {
+       "text": " and",
+       "p": 0.0709,
+       "q": 0.3632
+      },
+      {
+       "text": ".",
+       "p": 0.003,
+       "q": 0.0923
+      },
+      {
+       "text": ",",
+       "p": 0.0136,
+       "q": 0.0409
+      },
+      {
+       "text": "-green",
+       "p": 0.0015,
+       "q": 0.0036
+      },
+      {
+       "text": "-orange",
+       "p": 0.001,
+       "q": 0.002
+      },
+      {
+       "text": " light",
+       "p": 0.0001,
+       "q": 0.001
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0,
+       "q": 0.0007
+      },
+      {
+       "text": "/red",
+       "p": 0.0,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 6176,
+     "text": " green",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0021,
+     "p": 0.0022,
+     "argmax": " or",
+     "alpha": 0.4989,
+     "next": [
+      {
+       "text": " or",
+       "p": 0.8931,
+       "q": 0.392
+      },
+      {
+       "text": " and",
+       "p": 0.0932,
+       "q": 0.5458
+      },
+      {
+       "text": ".",
+       "p": 0.0036,
+       "q": 0.0337
+      },
+      {
+       "text": ",",
+       "p": 0.0095,
+       "q": 0.0262
+      },
+      {
+       "text": " light",
+       "p": 0.0003,
+       "q": 0.0005
+      },
+      {
+       "text": " (",
+       "p": 0.0,
+       "q": 0.0004
+      },
+      {
+       "text": "-yellow",
+       "p": 0.0001,
+       "q": 0.0004
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": "-orange",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 13,
+     "text": ".",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.6062,
+     "p": 0.1081,
+     "argmax": " This",
+     "alpha": 0.712,
+     "next": [
+      {
+       "text": " This",
+       "p": 0.9877,
+       "q": 0.7063
+      },
+      {
+       "text": " When",
+       "p": 0.0003,
+       "q": 0.0741
+      },
+      {
+       "text": " As",
+       "p": 0.0024,
+       "q": 0.0613
+      },
+      {
+       "text": " So",
+       "p": 0.0001,
+       "q": 0.0263
+      },
+      {
+       "text": " Additionally",
+       "p": 0.0,
+       "q": 0.0146
+      },
+      {
+       "text": " \n\n",
+       "p": 0.0001,
+       "q": 0.0107
+      },
+      {
+       "text": " Therefore",
+       "p": 0.0002,
+       "q": 0.0095
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0,
+       "q": 0.0068
+      },
+      {
+       "text": "<|im_end|>",
+       "p": 0.0059,
+       "q": 0.0
+      },
+      {
+       "text": " In",
+       "p": 0.0003,
+       "q": 0.0052
+      },
+      {
+       "text": " Thus",
+       "p": 0.0006,
+       "q": 0.003
+      },
+      {
+       "text": " These",
+       "p": 0.0004,
+       "q": 0.0017
+      },
+      {
+       "text": " �",
+       "p": 0.0007,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 11,
+     "text": ",",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.1765,
+     "p": 0.2834,
+     "argmax": " making",
+     "alpha": 0.3187,
+     "next": [
+      {
+       "text": " making",
+       "p": 0.7556,
+       "q": 0.0861
+      },
+      {
+       "text": " yellow",
+       "p": 0.0,
+       "q": 0.1623
+      },
+      {
+       "text": " causing",
+       "p": 0.0306,
+       "q": 0.162
+      },
+      {
+       "text": " which",
+       "p": 0.0235,
+       "q": 0.107
+      },
+      {
+       "text": " resulting",
+       "p": 0.0704,
+       "q": 0.1069
+      },
+      {
+       "text": " green",
+       "p": 0.0,
+       "q": 0.093
+      },
+      {
+       "text": " creating",
+       "p": 0.0739,
+       "q": 0.0637
+      },
+      {
+       "text": " orange",
+       "p": 0.0,
+       "q": 0.0638
+      },
+      {
+       "text": " giving",
+       "p": 0.0308,
+       "q": 0.0552
+      },
+      {
+       "text": " leaving",
+       "p": 0.0029,
+       "q": 0.0107
+      },
+      {
+       "text": " allowing",
+       "p": 0.0058,
+       "q": 0.0047
+      }
+     ]
+    },
+    {
+     "token": 476,
+     "text": " or",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.1077,
+     "p": 0.5203,
+     "argmax": " orange",
+     "alpha": 0.677,
+     "next": [
+      {
+       "text": " orange",
+       "p": 0.6889,
+       "q": 0.4489
+      },
+      {
+       "text": " yellow",
+       "p": 0.1322,
+       "q": 0.3385
+      },
+      {
+       "text": " green",
+       "p": 0.0757,
+       "q": 0.1466
+      },
+      {
+       "text": " violet",
+       "p": 0.0818,
+       "q": 0.0094
+      },
+      {
+       "text": " infrared",
+       "p": 0.0026,
+       "q": 0.0449
+      },
+      {
+       "text": " red",
+       "p": 0.0146,
+       "q": 0.0057
+      },
+      {
+       "text": " purple",
+       "p": 0.0014,
+       "q": 0.0016
+      },
+      {
+       "text": " blue",
+       "p": 0.0,
+       "q": 0.0009
+      },
+      {
+       "text": " brown",
+       "p": 0.0008,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 476,
+     "text": " or",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.4944,
+     "p": 0.9096,
+     "argmax": " red",
+     "alpha": 0.9462,
+     "next": [
+      {
+       "text": " red",
+       "p": 0.8969,
+       "q": 0.8448
+      },
+      {
+       "text": " orange",
+       "p": 0.0943,
+       "q": 0.1195
+      },
+      {
+       "text": " green",
+       "p": 0.0066,
+       "q": 0.0342
+      },
+      {
+       "text": " violet",
+       "p": 0.0018,
+       "q": 0.0003
+      },
+      {
+       "text": " purple",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": " infrared",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": " white",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": " redd",
+       "p": 0.0001,
+       "q": 0.0001
+      },
+      {
+       "text": " pink",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " brown",
+       "p": 0.0,
+       "q": 0.0001
+      },
+      {
+       "text": " ind",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " Red",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 1096,
+     "text": " This",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.7063,
+     "p": 0.9877,
+     "argmax": " scattering",
+     "alpha": null,
+     "next": [
+      {
+       "text": " scattering",
+       "p": 0.8767,
+       "q": null
+      },
+      {
+       "text": " scattered",
+       "p": 0.0639,
+       "q": null
+      },
+      {
+       "text": " causes",
+       "p": 0.0236,
+       "q": null
+      },
+      {
+       "text": " phenomenon",
+       "p": 0.0099,
+       "q": null
+      },
+      {
+       "text": " makes",
+       "p": 0.0052,
+       "q": null
+      },
+      {
+       "text": " allows",
+       "p": 0.0041,
+       "q": null
+      },
+      {
+       "text": " selective",
+       "p": 0.003,
+       "q": null
+      },
+      {
+       "text": " process",
+       "p": 0.0014,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 18575,
+     "text": " orange",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.4489,
+     "p": 0.6889,
+     "argmax": ",",
+     "alpha": null,
+     "next": [
+      {
+       "text": ",",
+       "p": 0.6108,
+       "q": null
+      },
+      {
+       "text": ".",
+       "p": 0.3815,
+       "q": null
+      },
+      {
+       "text": " light",
+       "p": 0.0049,
+       "q": null
+      },
+      {
+       "text": " rays",
+       "p": 0.0004,
+       "q": null
+      },
+      {
+       "text": " colors",
+       "p": 0.0003,
+       "q": null
+      },
+      {
+       "text": "—",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " due",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0002,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 3197,
+     "text": " When",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0741,
+     "p": 0.0003,
+     "argmax": " these",
+     "alpha": null,
+     "next": [
+      {
+       "text": " these",
+       "p": 0.4279,
+       "q": null
+      },
+      {
+       "text": " sunlight",
+       "p": 0.378,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.108,
+       "q": null
+      },
+      {
+       "text": " this",
+       "p": 0.0278,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0237,
+       "q": null
+      },
+      {
+       "text": " light",
+       "p": 0.0114,
+       "q": null
+      },
+      {
+       "text": " visible",
+       "p": 0.01,
+       "q": null
+      },
+      {
+       "text": " those",
+       "p": 0.0025,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 1634,
+     "text": " As",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0613,
+     "p": 0.0024,
+     "argmax": " a",
+     "alpha": null,
+     "next": [
+      {
+       "text": " a",
+       "p": 0.7017,
+       "q": null
+      },
+      {
+       "text": " these",
+       "p": 0.2332,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.0266,
+       "q": null
+      },
+      {
+       "text": " this",
+       "p": 0.0192,
+       "q": null
+      },
+      {
+       "text": " those",
+       "p": 0.0057,
+       "q": null
+      },
+      {
+       "text": " sunlight",
+       "p": 0.0053,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0039,
+       "q": null
+      },
+      {
+       "text": " air",
+       "p": 0.0008,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    6,
+    9
+   ],
+   "bonus": ",",
+   "bonus_token": 11
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere than longer wavelengths like red or orange,",
+   "nodes": [
+    {
+     "token": 11,
+     "text": ",",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " making",
+     "alpha": 0.4778,
+     "next": [
+      {
+       "text": " making",
+       "p": 0.7779,
+       "q": 0.3153
+      },
+      {
+       "text": " which",
+       "p": 0.0295,
+       "q": 0.2826
+      },
+      {
+       "text": " giving",
+       "p": 0.0234,
+       "q": 0.1042
+      },
+      {
+       "text": " resulting",
+       "p": 0.0804,
+       "q": 0.0245
+      },
+      {
+       "text": " creating",
+       "p": 0.0416,
+       "q": 0.0773
+      },
+      {
+       "text": " causing",
+       "p": 0.0181,
+       "q": 0.0704
+      },
+      {
+       "text": " leading",
+       "p": 0.0025,
+       "q": 0.0321
+      },
+      {
+       "text": " a",
+       "p": 0.0,
+       "q": 0.0259
+      },
+      {
+       "text": " allowing",
+       "p": 0.0165,
+       "q": 0.0131
+      },
+      {
+       "text": " leaving",
+       "p": 0.0042,
+       "q": 0.0054
+      }
+     ]
+    },
+    {
+     "token": 3259,
+     "text": " making",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.3153,
+     "p": 0.7779,
+     "argmax": " the",
+     "alpha": 0.6312,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.9704,
+       "q": 0.6016
+      },
+      {
+       "text": " blue",
+       "p": 0.0117,
+       "q": 0.2509
+      },
+      {
+       "text": " them",
+       "p": 0.0111,
+       "q": 0.0421
+      },
+      {
+       "text": " it",
+       "p": 0.0051,
+       "q": 0.0263
+      },
+      {
+       "text": " these",
+       "p": 0.0001,
+       "q": 0.0222
+      },
+      {
+       "text": " those",
+       "p": 0.0003,
+       "q": 0.0121
+      },
+      {
+       "text": " clouds",
+       "p": 0.0002,
+       "q": 0.0084
+      },
+      {
+       "text": " our",
+       "p": 0.0004,
+       "q": 0.0079
+      },
+      {
+       "text": " things",
+       "p": 0.0002,
+       "q": 0.0013
+      }
+     ]
+    },
+    {
+     "token": 892,
+     "text": " which",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.2826,
+     "p": 0.0295,
+     "argmax": " are",
+     "alpha": 0.6118,
+     "next": [
+      {
+       "text": " scatter",
+       "p": 0.2895,
+       "q": 0.5805
+      },
+      {
+       "text": " are",
+       "p": 0.2947,
+       "q": 0.1607
+      },
+      {
+       "text": " makes",
+       "p": 0.0463,
+       "q": 0.0215
+      },
+      {
+       "text": " make",
+       "p": 0.042,
+       "q": 0.0036
+      },
+      {
+       "text": " means",
+       "p": 0.0416,
+       "q": 0.0024
+      },
+      {
+       "text": " result",
+       "p": 0.0342,
+       "q": 0.0006
+      },
+      {
+       "text": " reach",
+       "p": 0.0303,
+       "q": 0.0012
+      },
+      {
+       "text": " travel",
+       "p": 0.0235,
+       "q": 0.0169
+      },
+      {
+       "text": " sc",
+       "p": 0.0024,
+       "q": 0.0229
+      },
+      {
+       "text": " pass",
+       "p": 0.0006,
+       "q": 0.0218
+      },
+      {
+       "text": " then",
+       "p": 0.0194,
+       "q": 0.0186
+      },
+      {
+       "text": " is",
+       "p": 0.0086,
+       "q": 0.0141
+      }
+     ]
+    },
+    {
+     "token": 7086,
+     "text": " giving",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1042,
+     "p": 0.0234,
+     "argmax": " the",
+     "alpha": 0.6789,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.972,
+       "q": 0.6513
+      },
+      {
+       "text": " us",
+       "p": 0.01,
+       "q": 0.2443
+      },
+      {
+       "text": " our",
+       "p": 0.0147,
+       "q": 0.0667
+      },
+      {
+       "text": " it",
+       "p": 0.0006,
+       "q": 0.0073
+      },
+      {
+       "text": " blue",
+       "p": 0.0001,
+       "q": 0.0067
+      },
+      {
+       "text": " what",
+       "p": 0.0001,
+       "q": 0.0035
+      },
+      {
+       "text": " objects",
+       "p": 0.0,
+       "q": 0.0028
+      },
+      {
+       "text": " everything",
+       "p": 0.0,
+       "q": 0.0021
+      },
+      {
+       "text": " a",
+       "p": 0.0018,
+       "q": 0.0014
+      },
+      {
+       "text": " visible",
+       "p": 0.0001,
+       "q": 0.0005
+      },
+      {
+       "text": " off",
+       "p": 0.0001,
+       "q": 0.0003
+      }
+     ]
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.6016,
+     "p": 0.9704,
+     "argmax": " sky",
+     "alpha": 0.9254,
+     "next": [
+      {
+       "text": " sky",
+       "p": 0.9883,
+       "q": 0.9218
+      },
+      {
+       "text": " blue",
+       "p": 0.0018,
+       "q": 0.0741
+      },
+      {
+       "text": " color",
+       "p": 0.0067,
+       "q": 0.0005
+      },
+      {
+       "text": " overall",
+       "p": 0.0014,
+       "q": 0.0005
+      },
+      {
+       "text": " colors",
+       "p": 0.0007,
+       "q": 0.0001
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.0,
+       "q": 0.0006
+      },
+      {
+       "text": " air",
+       "p": 0.0001,
+       "q": 0.0004
+      },
+      {
+       "text": " skies",
+       "p": 0.0002,
+       "q": 0.0004
+      },
+      {
+       "text": " sun",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": "天空",
+       "p": 0.0002,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 44477,
+     "text": " scatter",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.5805,
+     "p": 0.2895,
+     "argmax": " less",
+     "alpha": 0.915,
+     "next": [
+      {
+       "text": " less",
+       "p": 0.9871,
+       "q": 0.9033
+      },
+      {
+       "text": " more",
+       "p": 0.002,
+       "q": 0.0199
+      },
+      {
+       "text": " much",
+       "p": 0.0003,
+       "q": 0.0196
+      },
+      {
+       "text": " very",
+       "p": 0.0,
+       "q": 0.0104
+      },
+      {
+       "text": " to",
+       "p": 0.0,
+       "q": 0.0092
+      },
+      {
+       "text": " even",
+       "p": 0.0015,
+       "q": 0.0056
+      },
+      {
+       "text": " at",
+       "p": 0.0011,
+       "q": 0.0054
+      },
+      {
+       "text": " slightly",
+       "p": 0.0003,
+       "q": 0.0039
+      },
+      {
+       "text": " fewer",
+       "p": 0.0024,
+       "q": 0.0023
+      },
+      {
+       "text": " least",
+       "p": 0.0013,
+       "q": 0.0015
+      },
+      {
+       "text": " equally",
+       "p": 0.0013,
+       "q": 0.0007
+      },
+      {
+       "text": " evenly",
+       "p": 0.0005,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.2509,
+     "p": 0.0117,
+     "argmax": " appear",
+     "alpha": 0.1804,
+     "next": [
+      {
+       "text": " light",
+       "p": 0.1159,
+       "q": 0.7953
+      },
+      {
+       "text": " appear",
+       "p": 0.6833,
+       "q": 0.0321
+      },
+      {
+       "text": " sky",
+       "p": 0.0003,
+       "q": 0.1127
+      },
+      {
+       "text": " the",
+       "p": 0.0713,
+       "q": 0.0071
+      },
+      {
+       "text": " visible",
+       "p": 0.0525,
+       "q": 0.0144
+      },
+      {
+       "text": " seem",
+       "p": 0.0448,
+       "q": 0.0007
+      },
+      {
+       "text": " hues",
+       "p": 0.0142,
+       "q": 0.0019
+      },
+      {
+       "text": " air",
+       "p": 0.0,
+       "q": 0.006
+      },
+      {
+       "text": " skies",
+       "p": 0.0,
+       "q": 0.0059
+      },
+      {
+       "text": " more",
+       "p": 0.0008,
+       "q": 0.0051
+      },
+      {
+       "text": " color",
+       "p": 0.002,
+       "q": 0.0008
+      },
+      {
+       "text": " a",
+       "p": 0.0015,
+       "q": 0.0003
+      }
+     ]
+    },
+    {
+     "token": 279,
+     "text": " the",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.6513,
+     "p": 0.972,
+     "argmax": " sky",
+     "alpha": 0.9749,
+     "next": [
+      {
+       "text": " sky",
+       "p": 0.9861,
+       "q": 0.9652
+      },
+      {
+       "text": " blue",
+       "p": 0.0017,
+       "q": 0.0196
+      },
+      {
+       "text": " sensation",
+       "p": 0.0018,
+       "q": 0.0027
+      },
+      {
+       "text": " color",
+       "p": 0.0022,
+       "q": 0.0009
+      },
+      {
+       "text": " atmosphere",
+       "p": 0.0001,
+       "q": 0.0021
+      },
+      {
+       "text": " appearance",
+       "p": 0.0017,
+       "q": 0.0017
+      },
+      {
+       "text": " air",
+       "p": 0.0002,
+       "q": 0.0011
+      },
+      {
+       "text": " illusion",
+       "p": 0.0011,
+       "q": 0.0003
+      },
+      {
+       "text": " Earth",
+       "p": 0.0002,
+       "q": 0.0008
+      },
+      {
+       "text": " overall",
+       "p": 0.0006,
+       "q": 0.0005
+      },
+      {
+       "text": " visible",
+       "p": 0.0005,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 12884,
+     "text": " sky",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.9218,
+     "p": 0.9883,
+     "argmax": " appear",
+     "alpha": null,
+     "next": [
+      {
+       "text": " appear",
+       "p": 0.9203,
+       "q": null
+      },
+      {
+       "text": " look",
+       "p": 0.0539,
+       "q": null
+      },
+      {
+       "text": " seem",
+       "p": 0.0221,
+       "q": null
+      },
+      {
+       "text": " feel",
+       "p": 0.0007,
+       "q": null
+      },
+      {
+       "text": " appears",
+       "p": 0.0007,
+       "q": null
+      },
+      {
+       "text": " predominantly",
+       "p": 0.0006,
+       "q": null
+      },
+      {
+       "text": " blue",
+       "p": 0.0003,
+       "q": null
+      },
+      {
+       "text": " a",
+       "p": 0.0002,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 2686,
+     "text": " less",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.9033,
+     "p": 0.9871,
+     "argmax": ".",
+     "alpha": null,
+     "next": [
+      {
+       "text": ".",
+       "p": 0.9315,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.0581,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.0036,
+       "q": null
+      },
+      {
+       "text": " efficiently",
+       "p": 0.0016,
+       "q": null
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0014,
+       "q": null
+      },
+      {
+       "text": " effectively",
+       "p": 0.0006,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.0006,
+       "q": null
+      },
+      {
+       "text": " than",
+       "p": 0.0005,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 12884,
+     "text": " sky",
+     "parent": 7,
+     "depth": 3,
+     "q": 0.9652,
+     "p": 0.9861,
+     "argmax": " its",
+     "alpha": null,
+     "next": [
+      {
+       "text": " its",
+       "p": 0.9917,
+       "q": null
+      },
+      {
+       "text": " a",
+       "p": 0.0078,
+       "q": null
+      },
+      {
+       "text": " our",
+       "p": 0.0005,
+       "q": null
+      },
+      {
+       "text": " that",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " appear",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " what",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " an",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 3100,
+     "text": " light",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.7953,
+     "p": 0.1159,
+     "argmax": " appear",
+     "alpha": null,
+     "next": [
+      {
+       "text": " appear",
+       "p": 0.6331,
+       "q": null
+      },
+      {
+       "text": " seem",
+       "p": 0.1972,
+       "q": null
+      },
+      {
+       "text": " dominate",
+       "p": 0.0842,
+       "q": null
+      },
+      {
+       "text": " more",
+       "p": 0.0234,
+       "q": null
+      },
+      {
+       "text": " dominant",
+       "p": 0.0163,
+       "q": null
+      },
+      {
+       "text": " visible",
+       "p": 0.0163,
+       "q": null
+      },
+      {
+       "text": " predominantly",
+       "p": 0.0069,
+       "q": null
+      },
+      {
+       "text": " prevail",
+       "p": 0.0044,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "bonus": " appear",
+   "bonus_token": 4994
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere than longer wavelengths like red or orange, making the sky appear",
+   "nodes": [
+    {
+     "token": 4994,
+     "text": " appear",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": " predominantly",
+     "alpha": 0.7135,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.3265,
+       "q": 0.5985
+      },
+      {
+       "text": " predominantly",
+       "p": 0.4419,
+       "q": 0.3516
+      },
+      {
+       "text": " violet",
+       "p": 0.0544,
+       "q": 0.0008
+      },
+      {
+       "text": " mostly",
+       "p": 0.0476,
+       "q": 0.0128
+      },
+      {
+       "text": " as",
+       "p": 0.0189,
+       "q": 0.0025
+      },
+      {
+       "text": " color",
+       "p": 0.0157,
+       "q": 0.0002
+      },
+      {
+       "text": " to",
+       "p": 0.0148,
+       "q": 0.0014
+      },
+      {
+       "text": " bl",
+       "p": 0.0005,
+       "q": 0.009
+      },
+      {
+       "text": " green",
+       "p": 0.0075,
+       "q": 0.0003
+      },
+      {
+       "text": " bright",
+       "p": 0.0069,
+       "q": 0.0039
+      },
+      {
+       "text": " primarily",
+       "p": 0.0063,
+       "q": 0.0023
+      },
+      {
+       "text": " more",
+       "p": 0.0009,
+       "q": 0.0037
+      }
+     ]
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.5985,
+     "p": 0.3265,
+     "argmax": ".",
+     "alpha": 0.5108,
+     "next": [
+      {
+       "text": ".",
+       "p": 0.8908,
+       "q": 0.4227
+      },
+      {
+       "text": " to",
+       "p": 0.0569,
+       "q": 0.3491
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0077,
+       "q": 0.0698
+      },
+      {
+       "text": " from",
+       "p": 0.0023,
+       "q": 0.0536
+      },
+      {
+       "text": " during",
+       "p": 0.0,
+       "q": 0.022
+      },
+      {
+       "text": " in",
+       "p": 0.0061,
+       "q": 0.02
+      },
+      {
+       "text": " overall",
+       "p": 0.0193,
+       "q": 0.0024
+      },
+      {
+       "text": " when",
+       "p": 0.0003,
+       "q": 0.0145
+      },
+      {
+       "text": ".\n",
+       "p": 0.0001,
+       "q": 0.0103
+      },
+      {
+       "text": " for",
+       "p": 0.0078,
+       "q": 0.0066
+      },
+      {
+       "text": " rather",
+       "p": 0.002,
+       "q": 0.001
+      }
+     ]
+    },
+    {
+     "token": 46804,
+     "text": " predominantly",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.3516,
+     "p": 0.4419,
+     "argmax": " blue",
+     "alpha": 0.9977,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.9966,
+       "q": 0.9967
+      },
+      {
+       "text": " in",
+       "p": 0.0003,
+       "q": 0.0013
+      },
+      {
+       "text": " green",
+       "p": 0.001,
+       "q": 0.0002
+      },
+      {
+       "text": " violet",
+       "p": 0.001,
+       "q": 0.0
+      },
+      {
+       "text": "蓝色",
+       "p": 0.0004,
+       "q": 0.0
+      },
+      {
+       "text": " this",
+       "p": 0.0001,
+       "q": 0.0003
+      },
+      {
+       "text": " shades",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": " that",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": " of",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": " colored",
+       "p": 0.0001,
+       "q": 0.0002
+      },
+      {
+       "text": " bl",
+       "p": 0.0,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 10008,
+     "text": " mostly",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0128,
+     "p": 0.0476,
+     "argmax": " blue",
+     "alpha": 0.9962,
+     "next": [
+      {
+       "text": " blue",
+       "p": 0.9961,
+       "q": 0.9943
+      },
+      {
+       "text": " violet",
+       "p": 0.0013,
+       "q": 0.0001
+      },
+      {
+       "text": " in",
+       "p": 0.0006,
+       "q": 0.0012
+      },
+      {
+       "text": " green",
+       "p": 0.0008,
+       "q": 0.0004
+      },
+      {
+       "text": " to",
+       "p": 0.0,
+       "q": 0.0007
+      },
+      {
+       "text": " bl",
+       "p": 0.0,
+       "q": 0.0004
+      },
+      {
+       "text": " shades",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": " this",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": " a",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": "蓝色",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": " white",
+       "p": 0.0002,
+       "q": 0.0001
+      },
+      {
+       "text": " color",
+       "p": 0.0001,
+       "q": 0.0001
+      },
+      {
+       "text": " that",
+       "p": 0.0001,
+       "q": 0.0001
+      }
+     ]
+    },
+    {
+     "token": 6303,
+     "text": " blue",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.9967,
+     "p": 0.9966,
+     "argmax": ".",
+     "alpha": 0.6122,
+     "next": [
+      {
+       "text": ".",
+       "p": 0.982,
+       "q": 0.5943
+      },
+      {
+       "text": ".\n\n",
+       "p": 0.0129,
+       "q": 0.1365
+      },
+      {
+       "text": " to",
+       "p": 0.0012,
+       "q": 0.1217
+      },
+      {
+       "text": " from",
+       "p": 0.0001,
+       "q": 0.0342
+      },
+      {
+       "text": " during",
+       "p": 0.0,
+       "q": 0.0302
+      },
+      {
+       "text": ".\n",
+       "p": 0.0,
+       "q": 0.0163
+      },
+      {
+       "text": " in",
+       "p": 0.0012,
+       "q": 0.0158
+      },
+      {
+       "text": " when",
+       "p": 0.0001,
+       "q": 0.0151
+      },
+      {
+       "text": " for",
+       "p": 0.001,
+       "q": 0.0072
+      },
+      {
+       "text": " despite",
+       "p": 0.0002,
+       "q": 0.0003
+      },
+      {
+       "text": " instead",
+       "p": 0.0002,
+       "q": 0.0001
+      },
+      {
+       "text": " rather",
+       "p": 0.0002,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 13,
+     "text": ".",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.4227,
+     "p": 0.8908,
+     "argmax": "<|im_end|>",
+     "alpha": 0.0104,
+     "next": [
+      {
+       "text": "<|im_end|>",
+       "p": 0.9896,
+       "q": 0.0
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0,
+       "q": 0.2667
+      },
+      {
+       "text": " Additionally",
+       "p": 0.0004,
+       "q": 0.1889
+      },
+      {
+       "text": " This",
+       "p": 0.0044,
+       "q": 0.0867
+      },
+      {
+       "text": " The",
+       "p": 0.0,
+       "q": 0.0521
+      },
+      {
+       "text": " \n\n",
+       "p": 0.0019,
+       "q": 0.0468
+      },
+      {
+       "text": " Short",
+       "p": 0.0,
+       "q": 0.0211
+      },
+      {
+       "text": " In",
+       "p": 0.0004,
+       "q": 0.0195
+      },
+      {
+       "text": " On",
+       "p": 0.0,
+       "q": 0.0175
+      },
+      {
+       "text": "  \n",
+       "p": 0.0001,
+       "q": 0.0055
+      },
+      {
+       "text": "  \n\n",
+       "p": 0.0024,
+       "q": 0.005
+      },
+      {
+       "text": " �",
+       "p": 0.0004,
+       "q": 0.0024
+      }
+     ]
+    },
+    {
+     "token": 311,
+     "text": " to",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.3491,
+     "p": 0.0569,
+     "argmax": " our",
+     "alpha": 0.8563,
+     "next": [
+      {
+       "text": " our",
+       "p": 0.7815,
+       "q": 0.7078
+      },
+      {
+       "text": " us",
+       "p": 0.0914,
+       "q": 0.1877
+      },
+      {
+       "text": " observers",
+       "p": 0.0893,
+       "q": 0.0515
+      },
+      {
+       "text": " humans",
+       "p": 0.0301,
+       "q": 0.0026
+      },
+      {
+       "text": " the",
+       "p": 0.0009,
+       "q": 0.0299
+      },
+      {
+       "text": " most",
+       "p": 0.0002,
+       "q": 0.0047
+      },
+      {
+       "text": " human",
+       "p": 0.004,
+       "q": 0.0005
+      },
+      {
+       "text": " an",
+       "p": 0.0,
+       "q": 0.0036
+      },
+      {
+       "text": " those",
+       "p": 0.0,
+       "q": 0.002
+      },
+      {
+       "text": " Earth",
+       "p": 0.0005,
+       "q": 0.0018
+      },
+      {
+       "text": " we",
+       "p": 0.0011,
+       "q": 0.0004
+      }
+     ]
+    },
+    {
+     "token": 382,
+     "text": ".\n\n",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0698,
+     "p": 0.0077,
+     "argmax": "Another",
+     "alpha": 0.0342,
+     "next": [
+      {
+       "text": "Assistant",
+       "p": 0.0,
+       "q": 0.9011
+      },
+      {
+       "text": "Another",
+       "p": 0.4275,
+       "q": 0.0
+      },
+      {
+       "text": "In",
+       "p": 0.332,
+       "q": 0.0048
+      },
+      {
+       "text": "The",
+       "p": 0.208,
+       "q": 0.0201
+      },
+      {
+       "text": "Why",
+       "p": 0.0064,
+       "q": 0.0001
+      },
+      {
+       "text": "Alternatively",
+       "p": 0.005,
+       "q": 0.0
+      },
+      {
+       "text": "As",
+       "p": 0.0001,
+       "q": 0.0041
+      },
+      {
+       "text": "For",
+       "p": 0.0002,
+       "q": 0.0033
+      },
+      {
+       "text": "A",
+       "p": 0.0026,
+       "q": 0.0021
+      },
+      {
+       "text": "To",
+       "p": 0.0005,
+       "q": 0.0023
+      },
+      {
+       "text": "Short",
+       "p": 0.0002,
+       "q": 0.0023
+      },
+      {
+       "text": "**",
+       "p": 0.0019,
+       "q": 0.0008
+      },
+      {
+       "text": "Additionally",
+       "p": 0.0014,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 13,
+     "text": ".",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.5943,
+     "p": 0.982,
+     "argmax": "<|im_end|>",
+     "alpha": null,
+     "next": [
+      {
+       "text": "<|im_end|>",
+       "p": 0.987,
+       "q": null
+      },
+      {
+       "text": " This",
+       "p": 0.0073,
+       "q": null
+      },
+      {
+       "text": "  \n\n",
+       "p": 0.0023,
+       "q": null
+      },
+      {
+       "text": " \n\n",
+       "p": 0.002,
+       "q": null
+      },
+      {
+       "text": " �",
+       "p": 0.0004,
+       "q": null
+      },
+      {
+       "text": " In",
+       "p": 0.0003,
+       "q": null
+      },
+      {
+       "text": " Additionally",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " Thus",
+       "p": 0.0001,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 1039,
+     "text": " our",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.7078,
+     "p": 0.7815,
+     "argmax": " eyes",
+     "alpha": null,
+     "next": [
+      {
+       "text": " eyes",
+       "p": 0.9996,
+       "q": null
+      },
+      {
+       "text": " eye",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": " human",
+       "p": 0.0001,
+       "q": null
+      },
+      {
+       "text": "眼睛",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " naked",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": "eyes",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " perception",
+       "p": 0.0,
+       "q": null
+      },
+      {
+       "text": " senses",
+       "p": 0.0,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 151643,
+     "text": "<|endoftext|>",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.2667,
+     "p": 0.0,
+     "argmax": "Human",
+     "alpha": null,
+     "next": [
+      {
+       "text": "Human",
+       "p": 0.1254,
+       "q": null
+      },
+      {
+       "text": "The",
+       "p": 0.0601,
+       "q": null
+      },
+      {
+       "text": "I",
+       "p": 0.053,
+       "q": null
+      },
+      {
+       "text": "Can",
+       "p": 0.053,
+       "q": null
+      },
+      {
+       "text": "In",
+       "p": 0.0434,
+       "q": null
+      },
+      {
+       "text": "What",
+       "p": 0.0417,
+       "q": null
+      },
+      {
+       "text": "**",
+       "p": 0.0399,
+       "q": null
+      },
+      {
+       "text": "How",
+       "p": 0.0239,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 382,
+     "text": ".\n\n",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.1365,
+     "p": 0.0129,
+     "argmax": "In",
+     "alpha": null,
+     "next": [
+      {
+       "text": "In",
+       "p": 0.4036,
+       "q": null
+      },
+      {
+       "text": "Another",
+       "p": 0.3996,
+       "q": null
+      },
+      {
+       "text": "The",
+       "p": 0.1694,
+       "q": null
+      },
+      {
+       "text": "Why",
+       "p": 0.0045,
+       "q": null
+      },
+      {
+       "text": "Alternatively",
+       "p": 0.0032,
+       "q": null
+      },
+      {
+       "text": "A",
+       "p": 0.0026,
+       "q": null
+      },
+      {
+       "text": "Additionally",
+       "p": 0.002,
+       "q": null
+      },
+      {
+       "text": "**",
+       "p": 0.0014,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    2,
+    4,
+    8
+   ],
+   "bonus": "<|im_end|>",
+   "bonus_token": 151645
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere than longer wavelengths like red or orange, making the sky appear predominantly blue.<|im_end|>",
+   "nodes": [
+    {
+     "token": 151645,
+     "text": "<|im_end|>",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": "\n",
+     "alpha": 0.1851,
+     "next": [
+      {
+       "text": "\n",
+       "p": 0.999,
+       "q": 0.1841
+      },
+      {
+       "text": "\n\n",
+       "p": 0.0,
+       "q": 0.2059
+      },
+      {
+       "text": "assistant",
+       "p": 0.0,
+       "q": 0.1956
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.001,
+       "q": 0.0634
+      },
+      {
+       "text": "Assistant",
+       "p": 0.0,
+       "q": 0.0396
+      },
+      {
+       "text": " assistant",
+       "p": 0.0,
+       "q": 0.0323
+      },
+      {
+       "text": "ass",
+       "p": 0.0,
+       "q": 0.0059
+      },
+      {
+       "text": "  \n",
+       "p": 0.0,
+       "q": 0.0048
+      },
+      {
+       "text": "\r\n",
+       "p": 0.0001,
+       "q": 0.0004
+      },
+      {
+       "text": "\r",
+       "p": 0.0,
+       "q": 0.0002
+      },
+      {
+       "text": "��",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " liệu",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "<|im_end|>",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 271,
+     "text": "\n\n",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.2059,
+     "p": 0.0,
+     "argmax": "<|endoftext|>",
+     "alpha": 0.0019,
+     "next": [
+      {
+       "text": "<|endoftext|>",
+       "p": 0.944,
+       "q": 0.0001
+      },
+      {
+       "text": "Assistant",
+       "p": 0.0,
+       "q": 0.229
+      },
+      {
+       "text": "Why",
+       "p": 0.0237,
+       "q": 0.0
+      },
+      {
+       "text": "Another",
+       "p": 0.0181,
+       "q": 0.0
+      },
+      {
+       "text": "ацион",
+       "p": 0.0,
+       "q": 0.0126
+      },
+      {
+       "text": "[]{\"",
+       "p": 0.0,
+       "q": 0.0108
+      },
+      {
+       "text": "�이",
+       "p": 0.0,
+       "q": 0.0074
+      },
+      {
+       "text": "ические",
+       "p": 0.0,
+       "q": 0.0055
+      },
+      {
+       "text": "ических",
+       "p": 0.0,
+       "q": 0.0047
+      },
+      {
+       "text": " assistance",
+       "p": 0.0,
+       "q": 0.0035
+      },
+      {
+       "text": "assadors",
+       "p": 0.0,
+       "q": 0.0034
+      },
+      {
+       "text": "Alternatively",
+       "p": 0.0034,
+       "q": 0.0
+      },
+      {
+       "text": "Two",
+       "p": 0.0021,
+       "q": 0.0
+      },
+      {
+       "text": "There",
+       "p": 0.0014,
+       "q": 0.0
+      },
+      {
+       "text": "In",
+       "p": 0.0013,
+       "q": 0.0003
+      },
+      {
+       "text": "If",
+       "p": 0.001,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 77091,
+     "text": "assistant",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1956,
+     "p": 0.0,
+     "argmax": ":\n",
+     "alpha": 0.0055,
+     "next": [
+      {
+       "text": ":\n",
+       "p": 0.9819,
+       "q": 0.0013
+      },
+      {
+       "text": "\n",
+       "p": 0.0,
+       "q": 0.267
+      },
+      {
+       "text": "\n\n",
+       "p": 0.0,
+       "q": 0.2409
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0,
+       "q": 0.175
+      },
+      {
+       "text": "短",
+       "p": 0.0,
+       "q": 0.0091
+      },
+      {
+       "text": "  \n",
+       "p": 0.0,
+       "q": 0.0091
+      },
+      {
+       "text": " short",
+       "p": 0.0,
+       "q": 0.0073
+      },
+      {
+       "text": ":",
+       "p": 0.0016,
+       "q": 0.0073
+      },
+      {
+       "text": "\t\n",
+       "p": 0.0,
+       "q": 0.0045
+      },
+      {
+       "text": "<think>",
+       "p": 0.0023,
+       "q": 0.0
+      },
+      {
+       "text": ":\"\n",
+       "p": 0.0014,
+       "q": 0.0
+      },
+      {
+       "text": "ışı",
+       "p": 0.0013,
+       "q": 0.0
+      },
+      {
+       "text": " []:\n",
+       "p": 0.0006,
+       "q": 0.0
+      },
+      {
+       "text": ":A",
+       "p": 0.0004,
+       "q": 0.0
+      },
+      {
+       "text": ":(",
+       "p": 0.0004,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 198,
+     "text": "\n",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.1841,
+     "p": 0.999,
+     "argmax": "<|endoftext|>",
+     "alpha": 0.0001,
+     "next": [
+      {
+       "text": "<|endoftext|>",
+       "p": 1.0,
+       "q": 0.0001
+      },
+      {
+       "text": "Assistant",
+       "p": 0.0,
+       "q": 0.0484
+      },
+      {
+       "text": "ацион",
+       "p": 0.0,
+       "q": 0.013
+      },
+      {
+       "text": "ических",
+       "p": 0.0,
+       "q": 0.0102
+      },
+      {
+       "text": "[]{\"",
+       "p": 0.0,
+       "q": 0.0095
+      },
+      {
+       "text": "ические",
+       "p": 0.0,
+       "q": 0.0074
+      },
+      {
+       "text": "assadors",
+       "p": 0.0,
+       "q": 0.005
+      },
+      {
+       "text": "התאמה",
+       "p": 0.0,
+       "q": 0.005
+      },
+      {
+       "text": "ające",
+       "p": 0.0,
+       "q": 0.0037
+      },
+      {
+       "text": "理由",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " razón",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "onga",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "\n",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": " reasoning",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "\r",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": "\r\n",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 198,
+     "text": "\n",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.267,
+     "p": 0.0,
+     "argmax": "<think>",
+     "alpha": 0.0034,
+     "next": [
+      {
+       "text": "<think>",
+       "p": 0.9907,
+       "q": 0.0
+      },
+      {
+       "text": " �",
+       "p": 0.0,
+       "q": 0.0132
+      },
+      {
+       "text": "ических",
+       "p": 0.0,
+       "q": 0.0108
+      },
+      {
+       "text": "larınızı",
+       "p": 0.0,
+       "q": 0.0063
+      },
+      {
+       "text": "ацион",
+       "p": 0.0,
+       "q": 0.0062
+      },
+      {
+       "text": "⋅",
+       "p": 0.0,
+       "q": 0.0061
+      },
+      {
+       "text": "ические",
+       "p": 0.0,
+       "q": 0.0056
+      },
+      {
+       "text": "[]{\"",
+       "p": 0.0,
+       "q": 0.004
+      },
+      {
+       "text": "\\Column",
+       "p": 0.0,
+       "q": 0.0036
+      },
+      {
+       "text": "�",
+       "p": 0.0013,
+       "q": 0.0008
+      },
+      {
+       "text": "<|im_end|>",
+       "p": 0.0008,
+       "q": 0.0
+      },
+      {
+       "text": " premises",
+       "p": 0.0003,
+       "q": 0.0
+      },
+      {
+       "text": "<|im_start|>",
+       "p": 0.0003,
+       "q": 0.0
+      },
+      {
+       "text": "aptor",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": "ries",
+       "p": 0.0002,
+       "q": 0.0
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0002,
+       "q": 0.0002
+      }
+     ]
+    },
+    {
+     "token": 71703,
+     "text": "Assistant",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.229,
+     "p": 0.0,
+     "argmax": ":\n",
+     "alpha": 0.0368,
+     "next": [
+      {
+       "text": ":",
+       "p": 0.0343,
+       "q": 0.9876
+      },
+      {
+       "text": ":\n",
+       "p": 0.9648,
+       "q": 0.0023
+      },
+      {
+       "text": ":\n\n",
+       "p": 0.0,
+       "q": 0.0035
+      },
+      {
+       "text": " in",
+       "p": 0.0,
+       "q": 0.001
+      },
+      {
+       "text": "'s",
+       "p": 0.0007,
+       "q": 0.0001
+      },
+      {
+       "text": "<|endoftext|>",
+       "p": 0.0,
+       "q": 0.0004
+      },
+      {
+       "text": ":The",
+       "p": 0.0,
+       "q": 0.0004
+      },
+      {
+       "text": " of",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": "iation",
+       "p": 0.0,
+       "q": 0.0003
+      },
+      {
+       "text": ":A",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": ":\"",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": ":Is",
+       "p": 0.0,
+       "q": 0.0
+      },
+      {
+       "text": ":C",
+       "p": 0.0,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 271,
+     "text": "\n\n",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.2409,
+     "p": 0.0,
+     "argmax": "<|endoftext|>",
+     "alpha": 0.0107,
+     "next": [
+      {
+       "text": "<|endoftext|>",
+       "p": 0.8323,
+       "q": 0.0002
+      },
+      {
+       "text": "<think>",
+       "p": 0.047,
+       "q": 0.0
+      },
+      {
+       "text": "�",
+       "p": 0.0223,
+       "q": 0.0003
+      },
+      {
+       "text": "[]{\"",
+       "p": 0.0,
+       "q": 0.0171
+      },
+      {
+       "text": "⋅",
+       "p": 0.0,
+       "q": 0.0104
+      },
+      {
+       "text": "لك",
+       "p": 0.0097,
+       "q": 0.0
+      },
+      {
+       "text": "\\Blueprint",
+       "p": 0.0,
+       "q": 0.0095
+      },
+      {
+       "text": "ических",
+       "p": 0.0,
+       "q": 0.0062
+      },
+      {
+       "text": " �",
+       "p": 0.0,
+       "q": 0.0059
+      },
+      {
+       "text": "ические",
+       "p": 0.0,
+       "q": 0.0051
+      },
+      {
+       "text": "…the",
+       "p": 0.0,
+       "q": 0.0044
+      },
+      {
+       "text": "iated",
+       "p": 0.0,
+       "q": 0.0044
+      },
+      {
+       "text": "ما",
+       "p": 0.0038,
+       "q": 0.0
+      },
+      {
+       "text": "</think>",
+       "p": 0.0033,
+       "q": 0.0
+      },
+      {
+       "text": "rebbe",
+       "p": 0.0023,
+       "q": 0.0
+      },
+      {
+       "text": "emporary",
+       "p": 0.0023,
+       "q": 0.0
+      }
+     ]
+    },
+    {
+     "token": 151643,
+     "text": "<|endoftext|>",
+     "parent": 2,
+     "depth": 2,
+     "q": 0.175,
+     "p": 0.0,
+     "argmax": "Human",
+     "alpha": 0.2968,
+     "next": [
+      {
+       "text": "Human",
+       "p": 0.1346,
+       "q": 0.5132
+      },
+      {
+       "text": "I",
+       "p": 0.0555,
+       "q": 0.0031
+      },
+      {
+       "text": "The",
+       "p": 0.0525,
+       "q": 0.0057
+      },
+      {
+       "text": "Can",
+       "p": 0.0388,
+       "q": 0.0016
+      },
+      {
+       "text": "In",
+       "p": 0.0314,
+       "q": 0.0028
+      },
+      {
+       "text": "What",
+       "p": 0.0303,
+       "q": 0.0052
+      },
+      {
+       "text": "**",
+       "p": 0.0264,
+       "q": 0.0002
+      },
+      {
+       "text": "#",
+       "p": 0.0194,
+       "q": 0.0008
+      },
+      {
+       "text": "请",
+       "p": 0.0003,
+       "q": 0.0169
+      },
+      {
+       "text": "帮我",
+       "p": 0.0002,
+       "q": 0.0093
+      },
+      {
+       "text": "我",
+       "p": 0.0001,
+       "q": 0.009
+      },
+      {
+       "text": "写",
+       "p": 0.0,
+       "q": 0.0081
+      },
+      {
+       "text": "你",
+       "p": 0.0,
+       "q": 0.0063
+      },
+      {
+       "text": "在",
+       "p": 0.0001,
+       "q": 0.0062
+      },
+      {
+       "text": "根据",
+       "p": 0.0001,
+       "q": 0.0058
+      }
+     ]
+    },
+    {
+     "token": 25,
+     "text": ":",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.9876,
+     "p": 0.0343,
+     "argmax": " The",
+     "alpha": null,
+     "next": [
+      {
+       "text": " The",
+       "p": 0.995,
+       "q": null
+      },
+      {
+       "text": "<|im_end|>",
+       "p": 0.0009,
+       "q": null
+      },
+      {
+       "text": "  \n",
+       "p": 0.0006,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0003,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " Yes",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " ",
+       "p": 0.0002,
+       "q": null
+      },
+      {
+       "text": " Why",
+       "p": 0.0001,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 33975,
+     "text": "Human",
+     "parent": 7,
+     "depth": 3,
+     "q": 0.5132,
+     "p": 0.1346,
+     "argmax": ":",
+     "alpha": null,
+     "next": [
+      {
+       "text": ":",
+       "p": 0.5137,
+       "q": null
+      },
+      {
+       "text": "\n\n",
+       "p": 0.0869,
+       "q": null
+      },
+      {
+       "text": ",",
+       "p": 0.0338,
+       "q": null
+      },
+      {
+       "text": " Language",
+       "p": 0.0306,
+       "q": null
+      },
+      {
+       "text": "ity",
+       "p": 0.0262,
+       "q": null
+      },
+      {
+       "text": " language",
+       "p": 0.0156,
+       "q": null
+      },
+      {
+       "text": "-",
+       "p": 0.0156,
+       "q": null
+      },
+      {
+       "text": " Resources",
+       "p": 0.0147,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 55952,
+     "text": "[]{\"",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.0171,
+     "p": 0.0,
+     "argmax": "answer",
+     "alpha": null,
+     "next": [
+      {
+       "text": "answer",
+       "p": 0.1312,
+       "q": null
+      },
+      {
+       "text": "type",
+       "p": 0.1071,
+       "q": null
+      },
+      {
+       "text": "reason",
+       "p": 0.0946,
+       "q": null
+      },
+      {
+       "text": "sentence",
+       "p": 0.0767,
+       "q": null
+      },
+      {
+       "text": "text",
+       "p": 0.0378,
+       "q": null
+      },
+      {
+       "text": "user",
+       "p": 0.0307,
+       "q": null
+      },
+      {
+       "text": "response",
+       "p": 0.028,
+       "q": null
+      },
+      {
+       "text": "correct",
+       "p": 0.0265,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 2858,
+     "text": " �",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.0132,
+     "p": 0.0,
+     "argmax": "�",
+     "alpha": null,
+     "next": [
+      {
+       "text": "�",
+       "p": 0.5772,
+       "q": null
+      },
+      {
+       "text": "�",
+       "p": 0.2304,
+       "q": null
+      },
+      {
+       "text": "�",
+       "p": 0.1066,
+       "q": null
+      },
+      {
+       "text": "�",
+       "p": 0.0321,
+       "q": null
+      },
+      {
+       "text": "�",
+       "p": 0.0255,
+       "q": null
+      },
+      {
+       "text": "�",
+       "p": 0.0065,
+       "q": null
+      },
+      {
+       "text": "��",
+       "p": 0.0036,
+       "q": null
+      },
+      {
+       "text": "�",
+       "p": 0.0033,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    3
+   ],
+   "bonus": "<|endoftext|>",
+   "bonus_token": 151643
+  },
+  {
+   "context": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere than longer wavelengths like red or orange, making the sky appear predominantly blue.<|im_end|>\n<|endoftext|>",
+   "nodes": [
+    {
+     "token": 151643,
+     "text": "<|endoftext|>",
+     "parent": -1,
+     "depth": 0,
+     "q": null,
+     "p": null,
+     "argmax": "Human",
+     "alpha": 0.4189,
+     "next": [
+      {
+       "text": "Human",
+       "p": 0.2019,
+       "q": 0.5154
+      },
+      {
+       "text": "The",
+       "p": 0.0496,
+       "q": 0.0088
+      },
+      {
+       "text": "In",
+       "p": 0.0467,
+       "q": 0.0047
+      },
+      {
+       "text": "Can",
+       "p": 0.0459,
+       "q": 0.0031
+      },
+      {
+       "text": "I",
+       "p": 0.0439,
+       "q": 0.0041
+      },
+      {
+       "text": "What",
+       "p": 0.0369,
+       "q": 0.0112
+      },
+      {
+       "text": "How",
+       "p": 0.0275,
+       "q": 0.0045
+      },
+      {
+       "text": "A",
+       "p": 0.0231,
+       "q": 0.007
+      },
+      {
+       "text": "If",
+       "p": 0.0193,
+       "q": 0.0083
+      },
+      {
+       "text": "请",
+       "p": 0.0005,
+       "q": 0.0115
+      },
+      {
+       "text": "写",
+       "p": 0.0,
+       "q": 0.0082
+      },
+      {
+       "text": "帮我",
+       "p": 0.0001,
+       "q": 0.006
+      }
+     ]
+    },
+    {
+     "token": 33975,
+     "text": "Human",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.5154,
+     "p": 0.2019,
+     "argmax": ":",
+     "alpha": 0.5088,
+     "next": [
+      {
+       "text": ":",
+       "p": 0.0893,
+       "q": 0.0043
+      },
+      {
+       "text": " beings",
+       "p": 0.0017,
+       "q": 0.0714
+      },
+      {
+       "text": " Resource",
+       "p": 0.0701,
+       "q": 0.0401
+      },
+      {
+       "text": " resources",
+       "p": 0.0299,
+       "q": 0.0665
+      },
+      {
+       "text": " Resources",
+       "p": 0.0509,
+       "q": 0.0641
+      },
+      {
+       "text": "ities",
+       "p": 0.0592,
+       "q": 0.0159
+      },
+      {
+       "text": "ity",
+       "p": 0.0544,
+       "q": 0.0284
+      },
+      {
+       "text": "\n\n",
+       "p": 0.0364,
+       "q": 0.0019
+      },
+      {
+       "text": "ism",
+       "p": 0.0021,
+       "q": 0.0324
+      },
+      {
+       "text": " error",
+       "p": 0.0312,
+       "q": 0.0097
+      },
+      {
+       "text": " resource",
+       "p": 0.0211,
+       "q": 0.0268
+      },
+      {
+       "text": " Rights",
+       "p": 0.0097,
+       "q": 0.0265
+      }
+     ]
+    },
+    {
+     "token": 14880,
+     "text": "请",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0115,
+     "p": 0.0005,
+     "argmax": "帮我",
+     "alpha": 0.5279,
+     "next": [
+      {
+       "text": "帮我",
+       "p": 0.3043,
+       "q": 0.14
+      },
+      {
+       "text": "用",
+       "p": 0.1676,
+       "q": 0.0851
+      },
+      {
+       "text": "解释",
+       "p": 0.1548,
+       "q": 0.045
+      },
+      {
+       "text": "翻译",
+       "p": 0.0202,
+       "q": 0.0874
+      },
+      {
+       "text": "将",
+       "p": 0.0104,
+       "q": 0.0687
+      },
+      {
+       "text": "帮忙",
+       "p": 0.0451,
+       "q": 0.0168
+      },
+      {
+       "text": "帮",
+       "p": 0.0429,
+       "q": 0.0086
+      },
+      {
+       "text": "把",
+       "p": 0.0136,
+       "q": 0.0363
+      },
+      {
+       "text": "为",
+       "p": 0.0055,
+       "q": 0.0345
+      },
+      {
+       "text": "根据",
+       "p": 0.0209,
+       "q": 0.03
+      },
+      {
+       "text": "告诉我",
+       "p": 0.0262,
+       "q": 0.0136
+      }
+     ]
+    },
+    {
+     "token": 3838,
+     "text": "What",
+     "parent": 0,
+     "depth": 1,
+     "q": 0.0112,
+     "p": 0.0369,
+     "argmax": " is",
+     "alpha": 0.8478,
+     "next": [
+      {
+       "text": " is",
+       "p": 0.5466,
+       "q": 0.4706
+      },
+      {
+       "text": " are",
+       "p": 0.108,
+       "q": 0.1109
+      },
+      {
+       "text": "'s",
+       "p": 0.0614,
+       "q": 0.039
+      },
+      {
+       "text": " does",
+       "p": 0.0334,
+       "q": 0.0499
+      },
+      {
+       "text": " was",
+       "p": 0.0167,
+       "q": 0.0203
+      },
+      {
+       "text": "’s",
+       "p": 0.0091,
+       "q": 0.0202
+      },
+      {
+       "text": " do",
+       "p": 0.0168,
+       "q": 0.0159
+      },
+      {
+       "text": " did",
+       "p": 0.0115,
+       "q": 0.0066
+      },
+      {
+       "text": " kind",
+       "p": 0.0042,
+       "q": 0.0095
+      }
+     ]
+    },
+    {
+     "token": 22977,
+     "text": " beings",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0714,
+     "p": 0.0017,
+     "argmax": " have",
+     "alpha": 0.7261,
+     "next": [
+      {
+       "text": " have",
+       "p": 0.3397,
+       "q": 0.156
+      },
+      {
+       "text": " are",
+       "p": 0.182,
+       "q": 0.243
+      },
+      {
+       "text": " can",
+       "p": 0.0359,
+       "q": 0.0535
+      },
+      {
+       "text": " and",
+       "p": 0.027,
+       "q": 0.0258
+      },
+      {
+       "text": " use",
+       "p": 0.0266,
+       "q": 0.0094
+      },
+      {
+       "text": ",",
+       "p": 0.0262,
+       "q": 0.024
+      },
+      {
+       "text": " need",
+       "p": 0.0192,
+       "q": 0.0121
+      },
+      {
+       "text": " were",
+       "p": 0.003,
+       "q": 0.017
+      },
+      {
+       "text": " often",
+       "p": 0.0166,
+       "q": 0.0089
+      },
+      {
+       "text": " live",
+       "p": 0.0085,
+       "q": 0.0109
+      }
+     ]
+    },
+    {
+     "token": 4963,
+     "text": " resources",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0665,
+     "p": 0.0299,
+     "argmax": "\n\n",
+     "alpha": 0.5301,
+     "next": [
+      {
+       "text": " management",
+       "p": 0.0554,
+       "q": 0.2008
+      },
+      {
+       "text": "\n\n",
+       "p": 0.1873,
+       "q": 0.0329
+      },
+      {
+       "text": " are",
+       "p": 0.0575,
+       "q": 0.1346
+      },
+      {
+       "text": " (",
+       "p": 0.1077,
+       "q": 0.0243
+      },
+      {
+       "text": " and",
+       "p": 0.068,
+       "q": 0.0397
+      },
+      {
+       "text": " department",
+       "p": 0.0588,
+       "q": 0.0282
+      },
+      {
+       "text": " is",
+       "p": 0.0066,
+       "q": 0.0478
+      },
+      {
+       "text": " in",
+       "p": 0.0459,
+       "q": 0.0209
+      },
+      {
+       "text": ":",
+       "p": 0.0337,
+       "q": 0.0157
+      },
+      {
+       "text": ",",
+       "p": 0.012,
+       "q": 0.0252
+      }
+     ]
+    },
+    {
+     "token": 16209,
+     "text": " Resources",
+     "parent": 1,
+     "depth": 2,
+     "q": 0.0641,
+     "p": 0.0509,
+     "argmax": "\n\n",
+     "alpha": 0.5264,
+     "next": [
+      {
+       "text": "\n\n",
+       "p": 0.2299,
+       "q": 0.0613
+      },
+      {
+       "text": " (",
+       "p": 0.2094,
+       "q": 0.0342
+      },
+      {
+       "text": " Management",
+       "p": 0.0176,
+       "q": 0.1409
+      },
+      {
+       "text": " and",
+       "p": 0.0456,
+       "q": 0.0678
+      },
+      {
+       "text": " Department",
+       "p": 0.0616,
+       "q": 0.0334
+      },
+      {
+       "text": "\n",
+       "p": 0.009,
+       "q": 0.04
+      },
+      {
+       "text": " Manager",
+       "p": 0.0236,
+       "q": 0.0329
+      },
+      {
+       "text": ",",
+       "p": 0.0036,
+       "q": 0.0279
+      },
+      {
+       "text": ":",
+       "p": 0.0272,
+       "q": 0.0274
+      },
+      {
+       "text": " -",
+       "p": 0.0189,
+       "q": 0.0131
+      }
+     ]
+    },
+    {
+     "token": 374,
+     "text": " is",
+     "parent": 3,
+     "depth": 2,
+     "q": 0.4706,
+     "p": 0.5466,
+     "argmax": " the",
+     "alpha": 0.8481,
+     "next": [
+      {
+       "text": " the",
+       "p": 0.8659,
+       "q": 0.7182
+      },
+      {
+       "text": " a",
+       "p": 0.0542,
+       "q": 0.0535
+      },
+      {
+       "text": " ",
+       "p": 0.0062,
+       "q": 0.0296
+      },
+      {
+       "text": " your",
+       "p": 0.0139,
+       "q": 0.0161
+      },
+      {
+       "text": " an",
+       "p": 0.0064,
+       "q": 0.0123
+      },
+      {
+       "text": " meant",
+       "p": 0.0005,
+       "q": 0.0056
+      },
+      {
+       "text": " one",
+       "p": 0.0031,
+       "q": 0.0043
+      },
+      {
+       "text": " it",
+       "p": 0.0022,
+       "q": 0.0042
+      },
+      {
+       "text": " another",
+       "p": 0.0014,
+       "q": 0.0011
+      }
+     ]
+    },
+    {
+     "token": 525,
+     "text": " are",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.243,
+     "p": 0.182,
+     "argmax": " born",
+     "alpha": null,
+     "next": [
+      {
+       "text": " born",
+       "p": 0.0713,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0558,
+       "q": null
+      },
+      {
+       "text": " not",
+       "p": 0.0402,
+       "q": null
+      },
+      {
+       "text": " unique",
+       "p": 0.0235,
+       "q": null
+      },
+      {
+       "text": " social",
+       "p": 0.0216,
+       "q": null
+      },
+      {
+       "text": " intelligent",
+       "p": 0.0201,
+       "q": null
+      },
+      {
+       "text": " often",
+       "p": 0.0201,
+       "q": null
+      },
+      {
+       "text": " made",
+       "p": 0.0196,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 6240,
+     "text": " management",
+     "parent": 5,
+     "depth": 3,
+     "q": 0.2008,
+     "p": 0.0554,
+     "argmax": " is",
+     "alpha": null,
+     "next": [
+      {
+       "text": " is",
+       "p": 0.185,
+       "q": null
+      },
+      {
+       "text": "\n\n",
+       "p": 0.1357,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.0952,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.0908,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.0636,
+       "q": null
+      },
+      {
+       "text": ":",
+       "p": 0.0417,
+       "q": null
+      },
+      {
+       "text": " questions",
+       "p": 0.0264,
+       "q": null
+      },
+      {
+       "text": " strategies",
+       "p": 0.0218,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 614,
+     "text": " have",
+     "parent": 4,
+     "depth": 3,
+     "q": 0.156,
+     "p": 0.3397,
+     "argmax": " a",
+     "alpha": null,
+     "next": [
+      {
+       "text": " a",
+       "p": 0.1633,
+       "q": null
+      },
+      {
+       "text": " evolved",
+       "p": 0.1136,
+       "q": null
+      },
+      {
+       "text": " always",
+       "p": 0.107,
+       "q": null
+      },
+      {
+       "text": " developed",
+       "p": 0.0971,
+       "q": null
+      },
+      {
+       "text": " been",
+       "p": 0.0781,
+       "q": null
+      },
+      {
+       "text": " the",
+       "p": 0.0735,
+       "q": null
+      },
+      {
+       "text": " long",
+       "p": 0.0463,
+       "q": null
+      },
+      {
+       "text": " an",
+       "p": 0.0198,
+       "q": null
+      }
+     ]
+    },
+    {
+     "token": 9551,
+     "text": " Management",
+     "parent": 6,
+     "depth": 3,
+     "q": 0.1409,
+     "p": 0.0176,
+     "argmax": "\n\n",
+     "alpha": null,
+     "next": [
+      {
+       "text": "\n\n",
+       "p": 0.2415,
+       "q": null
+      },
+      {
+       "text": " (",
+       "p": 0.1704,
+       "q": null
+      },
+      {
+       "text": " and",
+       "p": 0.12,
+       "q": null
+      },
+      {
+       "text": ":",
+       "p": 0.0629,
+       "q": null
+      },
+      {
+       "text": " in",
+       "p": 0.055,
+       "q": null
+      },
+      {
+       "text": " -",
+       "p": 0.0181,
+       "q": null
+      },
+      {
+       "text": " for",
+       "p": 0.0136,
+       "q": null
+      },
+      {
+       "text": " –",
+       "p": 0.0115,
+       "q": null
+      }
+     ]
+    }
+   ],
+   "path": [
+    0,
+    1
+   ],
+   "bonus": ":",
+   "bonus_token": 25
   }
  ],
- "text": "The sky appears blue because of the way light interacts with the Earth"
+ "text": "The sky appears blue because of the way light interacts with the Earth's atmosphere. Short wavelengths of light, such as blue, are scattered more efficiently by the atmosphere than longer wavelengths like red or orange, making the sky appear predominantly blue.<|im_end|>\n<|endoftext|>Human:"
 }

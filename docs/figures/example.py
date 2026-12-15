@@ -1,4 +1,4 @@
-"""Record a few real rounds of tree drafting for the figures: docs/results/example_tree.json.
+"""Record the first real rounds of tree drafting for the figures: docs/results/example_tree.json.
 
     uv run python docs/figures/example.py
 
@@ -13,13 +13,13 @@ os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 import torch  # noqa: E402
 from transformers import AutoTokenizer  # noqa: E402
 
-from slipstream import verify  # noqa: E402
+from slipstream import drafters, verify  # noqa: E402
 from slipstream.drafters import DraftModel  # noqa: E402
 from slipstream.model import Qwen3  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PROMPT = "Explain why the sky is blue in two sentences."
-ROUNDS, DEPTH, K, WIDTH = 4, 3, 3, 4
+ROUNDS, DEPTH, K, WIDTH = 16, 3, 3, 4
 dev = "mps" if torch.backends.mps.is_available() else "cpu"
 
 tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B", token=False)
@@ -43,12 +43,28 @@ def next_tokens(p, q, top=8):
              "q": None if q is None else round(float(q[j]), 4)} for j in ids_]
     return sorted(rows, key=lambda r: -max(r["p"], r["q"] or 0))
 
+# The builder keeps q only for sampled trees; the figures want it for top-k trees too, so note it as it passes.
+seen, grow = {}, drafters.TreeBuilder.expand
+
+
+def expand(self, logits, temperature, gen, next_row):
+    for j, node in enumerate(self.frontier):
+        seen[node] = torch.softmax(logits[j].float(), -1)
+    grow(self, logits, temperature, gen, next_row)
+
+
+drafters.TreeBuilder.expand = expand
+
 with torch.no_grad():
     for _ in range(ROUNDS):
-        tree, q = drafter.propose(root, 1.0, None)
+        seen.clear()
+        tree, _ = drafter.propose(root, 1.0, None)
+        q = torch.zeros(len(tree.parents), next(iter(seen.values())).shape[-1], device=dev)
+        for node, row in seen.items():
+            q[node] = row
         scored = target(tree.tokens[None], cache, tree.mask, tree.depth)
         p = torch.softmax(scored.logits[0].float(), -1)
-        path, token = verify.tree_match(verify.probs(scored.logits[0], 0), tree)
+        path, token = verify.tree_match(verify.next_token_probs(scored.logits[0], 0), tree)
         toks = tree.tokens.tolist()
         nodes = []
         for i, t in enumerate(toks):
@@ -66,7 +82,7 @@ with torch.no_grad():
             })
         rounds.append({"context": tok.decode(generated), "nodes": nodes, "path": path,
                        "bonus": tok.decode([token]), "bonus_token": token})
-        cache.gather(torch.tensor([path], device=dev), len(path))
+        cache.gather([path])
         drafter.accept(path, tree, scored, token)
         generated += [toks[i] for i in path[1:]] + [token]
         root = token

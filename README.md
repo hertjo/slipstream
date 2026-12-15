@@ -1,7 +1,7 @@
 <h1 align="center">Slipstream</h1>
 
 <p align="center">
-  <img src="docs/figures/hero.gif" width="860" alt="A draft tree is guessed, the target checks it in one pass, and the kept tokens join the sentence">
+  <img src="docs/figures/hero.webp" width="100%" alt="Five recorded rounds of tree drafting: the draft's guesses grow level by level with branch width set by their probability, the target scores every branch in one pass, the path it agrees with lights up, and the formula for each step appears beside the node it acts on">
 </p>
 
 A big language model writes one token at a time, and for every token the GPU reads all of its
@@ -28,6 +28,10 @@ cache, the guessing, the checking, and a small helper that learns to guess bette
            guess. That is a free training label, so the helper keeps
            training on the traffic it actually sees.
 ```
+
+<p align="center">
+  <img src="docs/figures/explainer.gif" width="860" alt="A draft tree is guessed, the target checks it in one pass, and the kept tokens join the sentence">
+</p>
 
 <p align="center">
   <img src="docs/figures/method.png" width="820" alt="A draft tree, its attention mask, and the kept path">
