@@ -22,10 +22,12 @@ target's next-token distribution at every drafted position, which is exactly the
 We derive the guarantees that make speculative decoding exact on chains and trees, characterise when it pays
 off, and train a draft head online on the by-products of verification, measuring what earlier online drafting
 left open: how a tree-drafting head recovers, what it forgets, and what learning costs on the serving GPU.
-On a development pair, Qwen3-0.6B on one L4, a tree-drafting head trained on chat decodes held-out chat and
-code $1.4$ times faster than plain decoding. When the traffic turns German it keeps $1.3$ tokens per pass where
-it kept $2.3$; online updates bring that to $1.5$ within 300 requests, and replaying the training data keeps
-most of what the updates otherwise forget.
+On Qwen3-8B on one L4, a tree-drafting head trained on chat decodes four held-out prompt sets $1.2$ to $1.5$
+times faster than plain decoding with the target's own output, and only because its training was unrolled:
+without that it is slower than not speculating. When the traffic turns German the head keeps $1.3$ tokens per
+pass where it kept $2.6$; online updates win back a little under a quarter of the loss within 400 requests,
+and replaying the training data keeps part of what the updates otherwise forget. On code and medical traffic
+the learning head overtakes the frozen one. The updates cost a fifth of the decoding time.
 \end{noteabstract}
 
 % ------------------------------------------------------------------------------------------------------------
@@ -199,28 +201,31 @@ earn its tokens.
 \footnotesize
 \begin{tabular}{@{}llccc@{}}
 \toprule
-device & drafting & $\tau$ & $S$ & $R = \tau/S$ \\
+target, device & drafting & $\tau$ & $S$ & $R = \tau/S$ \\
 \midrule
-L4, bf16 & chain, $d = 5$ & 1.75 & 1.20 & 1.46 \\
-L4, bf16 & tree, $d = 5$ & 2.35 & 1.41 & 1.67 \\
-M5, fp32 & tree, $d = 5$ & 2.39 & 0.58 & 4.16 \\
+8B, L4 & chain, $d = 5$ & 1.79 & 1.05 & 1.71 \\
+8B, L4 & tree, $d = 5$ & 2.37 & 1.27 & 1.87 \\
+0.6B, L4 & chain, $d = 5$ & 1.76 & 1.11 & 1.58 \\
+0.6B, L4 & tree, $d = 5$ & 2.34 & 1.43 & 1.64 \\
+0.6B, M5 & tree, $d = 5$ & 2.39 & 0.58 & 4.16 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
-Development runs with Qwen3-0.6B as the target and a head trained on chat, greedy. L4: 20 held-out chat
-prompts. M5 (Apple silicon): one prompt.
+Measured rounds, held-out chat, greedy, heads trained on chat (\cref{sec:experiments}). L4 rows: 40 and 20
+prompts, bf16. M5 (Apple silicon, fp32): one prompt. In the figure a ring is a chain and a disc a tree.
 \end{minipage}\hfill
 \begin{minipage}[c]{5.3cm}\includegraphics[width=5.3cm]{figures/budget}\end{minipage}
 \par\smallskip
 
-The table reads our development runs this way. Their target is the small Qwen3-0.6B, where a draft pass reads
-one block and the output layer, $177$\,M parameters against the target's $596$\,M, so $\cost$ by bytes is
-$0.30$, not $0.12$. On the L4 the five draft passes nevertheless cost only $R - 1 = 0.46$ and $0.67$. The reason
-is the unit: a plain pass takes $48$\,ms there, roughly ten times what reading $1.2$\,GB of weights takes, so the
-time goes to the engine's overhead in each of the 28 blocks, and a draft pass runs one. On the M5 laptop the same
-head with the same tree costs $R = 4.2$: verifying some forty nodes in fp32 is far from free there, $v \gg 1$.
-The two tree rows have the same $\tau$ and opposite verdicts. $\tau$ says how good the draft is; $R$ says what
-the machine charges for using it.
+The table reads our runs this way. For Qwen3-8B on the L4 a chain's five draft passes cost $R - 1 = 0.71$, close
+to the $0.6$ the bytes predict, and the tree's cost $0.87$. The small target, Qwen3-0.6B, is a different
+machine in the same units. There a draft pass reads one block and the output layer, $177$\,M parameters
+against the target's $596$\,M, so $\cost$ by bytes is $0.30$, and yet five of them cost only $0.58$ and $0.64$.
+The reason is the unit: a plain pass takes $38$\,ms there, roughly ten times what reading $1.2$\,GB of weights
+takes, so the time goes to the engine's overhead in each of the 28 blocks, and a draft pass runs one. On the M5
+laptop the same head with the same tree costs $R = 4.2$: verifying some forty nodes in fp32 is far from free
+there, $v \gg 1$. Three tree rows have nearly the same $\tau$ and three different verdicts. $\tau$ says how good
+the draft is; $R$ says what the machine charges for using it.
 
 % ------------------------------------------------------------------------------------------------------------
 \roomfor{8\baselineskip}
@@ -309,7 +314,8 @@ difference:
 \besidetext{grads}{The divergence pulls up every token the target prefers, however unlikely the draft currently finds it. The
 total variation gradient carries the factor $\qd_\theta(j)$: it cannot see a token the draft has not yet learned
 to consider, which is exactly where an untrained draft is weakest (\cref{app:grads}; both cases beside). So we train with the divergence and try
-total variation only as a fine-tuning loss on a head that is already close.}
+total variation only as a fine-tuning loss on a head that is already close, where it turns out to change
+nothing (\cref{sec:experiments}).}
 
 % ------------------------------------------------------------------------------------------------------------
 \section{Learning from the checks the server already does}\label{sec:online}
@@ -363,84 +369,173 @@ known $\pt$ and $\qd$ over six tokens, a chi-squared test on the joint law of tw
 ($3 \cdot 10^4$ samples) gives $p = 0.67$, $0.51$ and $0.15$ for chains, matching and recursive rejection, and
 rejects at $p < 10^{-6}$ a rule that resamples from $\pt$ instead of the residual.
 
-\head{Speed.} The numbers that follow are development runs: the target is Qwen3-0.6B, the head was trained on
-$20{,}000$ chat sequences written by the target, and everything ran on one L4 in bf16. The Qwen3-8B runs are in
-progress on the same card. \Cref{fig:results} (left) and the table give the head against plain decoding on 20
-held-out prompts per cell, with 95\% bootstrap intervals over prompts; plain decoding runs at 26 tokens per
-second.
+\head{Setup.} The target is Qwen3-8B in bf16 on one L4, a card with $22$\,GB and a tenth of an H100's memory
+bandwidth; a plain pass takes $65$\,ms there against a floor of $50.5$\,ms (\cref{app:roofline}), so plain
+decoding runs at $15.2$ tokens per second. The head has $277$\,M trained parameters. It was trained for one
+pass over $20{,}000$ chat sequences written by the target itself, unrolled five steps, with the loss taken on
+128 positions drawn per sequence so that an update fits beside the target; that took $3.8$ hours on the same
+card. On held-out sequences its top token agrees with the target's $59$\% of the time on the first guess and
+$45$, $35$, $31$ and $27$\% on the four that follow. Drafting uses five draft passes: a chain of five guesses,
+or a tree with four children per node and the eight most likely paths kept per level, 36 guesses in all.
+
+\head{Speed.} \Cref{fig:results} (left) and the table give the head against plain decoding on 40 held-out
+prompts per cell and 192 new tokens each, with 95\% bootstrap intervals over prompts.
 
 \par\smallskip\noindent
 \begin{minipage}{\linewidth}\centering\footnotesize
-\begin{tabular}{@{}llcccc@{}}
+\begin{tabular}{@{}llcccccc@{}}
 \toprule
- & & \multicolumn{2}{c}{chain, $d = 5$} & \multicolumn{2}{c}{tree, $d = 5$} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-prompts & $T$ & $\tau$ & $S$ & $\tau$ & $S$ \\
+ & & \multicolumn{2}{c}{head, chain} & \multicolumn{2}{c}{head, tree} & \multicolumn{2}{c}{draft model, tree} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+prompts & $T$ & $\tau$ & $S$ & $\tau$ & $S$ & $\tau$ & $S$ \\
 \midrule
-chat & 0 & 1.76 & 1.11\; [1.03, 1.22] & 2.34 & 1.43\; [1.32, 1.55] \\
-chat & 1 & 1.50 & 0.96\; [0.91, 1.01] & 1.90 & 1.17\; [1.10, 1.24] \\
-code & 0 & 1.73 & 1.11\; [1.08, 1.15] & 2.29 & 1.41\; [1.36, 1.45] \\
-code & 1 & 1.64 & 1.05\; [1.02, 1.07] & 2.19 & 1.34\; [1.29, 1.40] \\
+chat & 0 & 1.79 & 1.05\; [1.00, 1.09] & 2.37 & 1.27\; [1.22, 1.33] & 4.25 & 0.96\; [0.89, 1.03] \\
+chat & 1 & 1.73 & 1.02\; [0.97, 1.07] & 2.34 & 1.25\; [1.19, 1.31] & 4.06 & 0.92\; [0.85, 1.00] \\
+code & 0 & 2.05 & 1.20\; [1.17, 1.24] & 2.72 & 1.46\; [1.42, 1.50] & 5.57 & 1.24\; [1.22, 1.26] \\
+code & 1 & 2.03 & 1.19\; [1.16, 1.22] & 2.66 & 1.42\; [1.38, 1.46] & 5.42 & 1.22\; [1.19, 1.24] \\
+math & 0 & 2.10 & 1.23\; [1.20, 1.26] & 2.84 & 1.52\; [1.48, 1.56] & 5.63 & 1.27\; [1.25, 1.28] \\
+math & 1 & 2.05 & 1.20\; [1.17, 1.23] & 2.81 & 1.50\; [1.46, 1.53] & 5.46 & 1.25\; [1.23, 1.27] \\
+medical & 0 & 1.78 & 1.05\; [1.02, 1.07] & 2.28 & 1.22\; [1.19, 1.25] & 4.67 & 1.07\; [1.04, 1.10] \\
+medical & 1 & 1.69 & 0.99\; [0.97, 1.02] & 2.16 & 1.16\; [1.13, 1.18] & 4.28 & 0.98\; [0.95, 1.01] \\
 \bottomrule
 \end{tabular}
 \end{minipage}
 \par\smallskip
 
-The tree beats the chain in every cell, sampling is harder than greedy decoding, and a head trained on chat
-loses almost nothing on code. A separate draft model of the target's own size kept $4.7$ tokens per pass in an
-earlier run of this benchmark and was slower than plain decoding ($0.74$), since each of its guesses costs a
-full pass. That earlier run, before the engine's per-pass overhead was reduced, is also the source of the L4
-rows in the table of round costs above. The baseline itself is honest only at scale. For one request our plain
-decoding runs at $26.9$, $25.7$ and $15.3$ tokens per second on Qwen3-0.6B, 1.7B and 8B, against $23.9$,
-$22.9$ and $15.1$ for the reference implementation and $173$, $68$ and $16.7$ for vLLM: on small targets a
-pass is dominated by overhead that a production engine removes, and at 8B all three are bound by the same
-memory read.
+With a tree the head is faster than plain decoding in every cell, by $1.16$ to $1.52$, and the output is the
+target's own. The tree beats the chain everywhere, sampling costs little, and a head trained only on chat does
+best on code and math, whose text is the most predictable. The separate draft model is Qwen3-0.6B, a
+fourteenth of the target. It keeps almost twice as many tokens per pass as the head and is slower in every
+cell, because its round costs $R = 4.4$ target passes where the head's costs $1.9$.
 
-\head{Drift.} A stream of held-out requests starts as chat, turns German for 600 requests, and returns to chat;
-the head does not know where the boundaries are. \Cref{fig:results} (right) follows three policies over it: a
-frozen head, a head updated from a buffer of its last 32 requests, and the same with replay at $\lambda = 0.3$.
-The table gives $\tau$ on the last 300 German requests, on the chat requests that follow, and on a fixed chat
-probe run with learning off at the end of the stream ($2.34$ before it).
+These speedups are below the worked example of \cref{sec:sampling}, and \eqref{eq:budgetspeed} says where the
+difference is. The example assumed $R = 1.6$ and an acceptance of $0.8$ at every depth. We measure $R = 1.70$
+for the chain and $1.87$ for the tree: a draft pass costs $0.14$ of a target pass where the bytes say $0.12$,
+and verifying 36 nodes with wider draft passes adds another $0.17$. The larger gap is $\tau$. The head agrees
+with the target $59$\% of the time on its first guess and less on each further one, so the tree keeps $2.3$ to
+$2.8$ tokens per pass; doubling the speed at this round cost would take $3.7$.
+
+The baseline is our own plain decoding, which is honest only at this size. For one request it runs at $26.9$,
+$25.7$ and $15.3$ tokens per second on Qwen3-0.6B, 1.7B and 8B, against $23.9$, $22.9$ and $15.1$ for the
+reference implementation and $173$, $68$ and $16.7$ for vLLM: on small targets a pass is dominated by overhead
+that a production engine removes, and at 8B all three are bound by the same memory read.
+
+\head{What the training has to contain.} Two changes to the head's training, measured on the chat prompts with
+a tree.
 
 \par\smallskip\noindent
 \begin{minipage}{\linewidth}\centering\footnotesize
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-policy & German, requests 300--600 & chat, after & chat probe, end \\
+ & \multicolumn{2}{c}{$T = 0$} & \multicolumn{2}{c}{$T = 1$} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+head & $\tau$ & $S$ & $\tau$ & $S$ \\
 \midrule
-frozen & 1.30 & 2.27 & 2.34 \\
-recent & 1.52 & 2.07 & 2.15 \\
-replay, $\lambda = 0.3$ & 1.51 & 2.17 & 2.26 \\
-recent, a fifth of the learning rate & 1.46 & 2.20 & 2.30 \\
+unrolled five steps (the head above) & 2.37 & 1.27\; [1.22, 1.33] & 2.31 & 1.24\; [1.19, 1.30] \\
+never unrolled & 1.74 & 0.93\; [0.91, 0.95] & 1.71 & 0.92\; [0.90, 0.94] \\
+then 311 more updates on total variation & 2.33 & 1.25\; [1.19, 1.31] & 2.28 & 1.22\; [1.17, 1.28] \\
+then 311 more updates on the divergence & 2.39 & 1.28\; [1.22, 1.34] & 2.28 & 1.22\; [1.16, 1.29] \\
 \bottomrule
 \end{tabular}
 \end{minipage}
 \par\smallskip
 
-The shift costs the frozen head almost half of what it kept. Learning wins back about a sixth of the German
-level and reaches its plateau after 200 to 300 requests; a first run with 60 requests per phase ended before
-that and showed $1.26$ against $1.31$. The head pays for it on chat, and replay returns most of that at almost
-no cost on German, which is the trade of \cref{prop:tradeoff} read off a measurement. A smaller learning rate
-gains less and forgets less. On a second stream (chat, code, medical, chat; 60 requests per phase) code is no
-shift for this head ($2.30$ frozen) and medical a mild one ($1.84$ frozen, $1.89$ learning). Updates ran on the
-request path and took 8 to 11\% of decoding time. All of this is one seed.
+A head that was only ever shown the target's true features guesses its first token almost as well as the
+unrolled one ($57$\% against $59$\%) and then drafts from predictions it has never seen: it keeps $1.7$ tokens
+per pass and is slower than not speculating at all. Unrolling is what makes the head pay. Total variation, the
+quantity acceptance is made of, buys nothing as a fine-tuning loss. A quarter pass of it and a quarter pass of
+more divergence end within each other's intervals, on $\tau$ and on speed.
+
+\head{Drift.} A stream of held-out requests starts as chat, turns German for 400 requests, and returns to
+chat; the head is not told where the boundaries are. Three policies run over the same stream: a frozen head, a
+head that takes four gradient steps after every fourth request on a buffer of its last 32 requests, and the
+same with replay of the training data at $\lambda = 0.3$. The table gives $\tau$ per phase for both seeds,
+with the German column taken over the last 200 requests of the phase, and $\tau$ on a fixed set of twelve chat
+prompts decoded with learning off before the stream and after it.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+policy & chat, before & German, requests 200--400 & chat, after & chat probe, before $\to$ after \\
+\midrule
+frozen & 2.60,\; 2.63 & 1.30,\; 1.31 & 2.57,\; 2.57 & 2.66 $\to$ 2.66,\;\; 2.50 $\to$ 2.50 \\
+recent & 2.47,\; 2.48 & 1.60,\; 1.59 & 2.32,\; 2.35 & 2.66 $\to$ 2.37,\;\; 2.50 $\to$ 2.30 \\
+replay, $\lambda = 0.3$ & 2.47,\; 2.49 & 1.58,\; 1.58 & 2.42,\; 2.44 & 2.66 $\to$ 2.47,\;\; 2.50 $\to$ 2.36 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+The shift costs the frozen head half of what it kept, and the two seeds agree to the second digit
+(\cref{fig:results}, right). Learning wins back $0.3$ tokens per pass, a little under a quarter of the loss.
+Half of that arrives within the first hundred requests, and the curve is still rising when the phase ends:
+the last 40 German requests run at $1.63$ and $1.66$. The head pays for it elsewhere. It gives up $0.14$
+tokens per pass on the opening chat phase, traffic it was trained on and has nothing to learn from at this
+learning rate, and after the German phase it returns to chat at $2.33$ where the frozen head keeps $2.57$.
+Replay returns $0.1$ of that at a cost of $0.02$ on German, which is the trade of \cref{prop:tradeoff} read
+off a measurement.
 
 % Not a float: it must stay in this section, whatever the page breaks do.
 \par\medskip\noindent\begin{minipage}{\linewidth}
   \begin{minipage}[c]{0.355\linewidth}\includegraphics[width=\linewidth]{figures/e1}\end{minipage}\hfill
   \begin{minipage}[c]{0.62\linewidth}\includegraphics[width=\linewidth]{figures/drift}\end{minipage}
-  \captionof{figure}{Development runs, Qwen3-0.6B on an L4. Left: speedup of the head over plain decoding with
-  95\% intervals. Right: tokens per pass over a stream that turns German for 600 requests; lines are a
-  40-request window, points blocks of ten.}\label{fig:results}
+  \captionof{figure}{Qwen3-8B on an L4. Left: speedup of the head over plain decoding with 95\% intervals.
+  Right: tokens per pass over a stream that turns German for 400 requests; lines are a 40-request window
+  over both seeds, points blocks of ten requests of one seed.}\label{fig:results}
 \end{minipage}\par\medskip
 
-\head{Limitations.} Every number above is from a 0.6\,B target, where a draft pass is not cheap and the
-baseline is slow next to a production engine; none of it is yet evidence for a size where the pass is bound by
-memory. The drift results are one seed. The learner's labels are the target's 64 most likely tokens
-with the rest as one outcome, a lower bound on the divergence it should minimise. Updates were timed on the
-request path, not on a second stream beside it. The engine has no CUDA graphs, and it serves one request at a
-time: speedup against batch size, where speculation has less idle compute to spend, was not measured, and
-neither was a head without the fusion of three layers.
+\par\smallskip\noindent
+\begin{minipage}[c]{\dimexpr\linewidth-9.6cm}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+policy & chat & code & medical & chat \\
+\midrule
+frozen & 2.60 & 2.75 & 2.32 & 2.58 \\
+recent & 2.47 & 3.03 & 2.57 & 2.38 \\
+replay & 2.49 & 3.04 & 2.59 & 2.44 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+$\tau$ per phase, 150 requests each, one seed.
+\end{minipage}\hfill
+\begin{minipage}[c]{9.2cm}\includegraphics[width=\linewidth]{figures/drift2}\end{minipage}
+\par\smallskip
+
+A second stream runs chat, code, medical, chat. Neither is a shift in the sense that German is: the frozen
+head keeps more on code than on chat. Here the learning head does not recover a loss, it overtakes the frozen
+one, by $0.3$ tokens per pass on code and $0.25$ on medical over the whole phase, and by $0.35$ and $0.4$ in the second
+half of each. Code is reached within some 50 requests; medical is still climbing after 150. A head trained on
+chat alone leaves acceptance on the table for any narrower traffic, and the checks give it back. This is one
+seed.
+
+\head{What learning costs.} An update fits: it peaks at $20.7$\,GB of the card's $22.0$, $3.5$\,GB above the
+resting level. It is not cheap. On the German stream the decoding itself takes $5{,}600$\,s per pass over the
+stream, collecting the labels $40$\,s, the updates $1{,}080$ to $1{,}110$\,s and the target passes that
+recompute features for replayed sequences $46$\,s: learning adds $19$\% to the decoding time without replay and
+$21$\% with it. The learning head decodes the stream $9$\% faster than the frozen one, so the stream as a whole
+takes $9$ to $11$\% longer with learning than without. On the second stream, whose requests are shorter, the
+same updates are $30$ to $31$\% of decoding time and the total is $29$\% longer. At this update rate, on the request
+path of a single card, learning buys tokens per pass and loses wall time. It pays where the updates can run
+beside the requests or less often, which we did not measure.
+
+\head{The small target.} The same experiments on a development pair, Qwen3-0.6B with a head trained on
+$20{,}000$ chat sequences, give the same picture at a size where the baseline is slow next to a production
+engine. A tree is $1.43$ $[1.32, 1.55]$ times faster than plain decoding on chat and $1.41$ $[1.36, 1.45]$ on
+code. Over 600 German requests the frozen head keeps $1.30$ tokens per pass, a learning head $1.52$ and one
+with replay $1.51$, reached after 200 to 300 requests; on the chat that follows they keep $2.27$, $2.07$ and
+$2.17$. The updates took $8$ to $11$\% of decoding time there. That figure is not comparable with the one
+above: it was measured while the learner still computed, and discarded, a gradient for the target's output
+layer.
+
+\head{Limitations.} Everything was measured on one card, the smallest that holds the target, and for one
+request at a time: speedup against batch size, where speculation has less idle compute to spend, was not
+measured. The headline stream has two seeds and the second stream one. A separate draft model distilled online,
+the baseline of earlier work, was not run, and neither was a head without the fusion of three layers. Updates
+were timed on the request path, not on a second stream beside it. The learner's labels are the target's 64
+most likely tokens with the rest as one outcome, a lower bound on the divergence it should minimise. The engine
+has no CUDA graphs, so a round carries overhead that a production engine would not.
 
 % ------------------------------------------------------------------------------------------------------------
 \begingroup\footnotesize

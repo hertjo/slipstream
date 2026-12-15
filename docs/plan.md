@@ -6,11 +6,13 @@ verification work the server already does?
 
 ## Status
 
-The engine, the draft head, the online learner, the chat window and the budget-guarded cloud runner are built
-and tested (46 tests, also on the GPU). Development-scale results on Qwen3-0.6B are in `docs/results/` and in
-the write-up: speed against plain decoding, the engine next to `transformers` and vLLM, and the drift
-experiment with and without replay. The Qwen3-8B runs are in progress on one L4; what was checked before them
-is in [preflight.md](preflight.md), and each step is logged in [results/8b/RUNLOG.md](results/8b/RUNLOG.md).
+Finished. The engine, the draft head, the online learner, the chat window and the budget-guarded cloud runner
+are built and tested (46 tests, also on the GPU), and the experiments ran on Qwen3-8B on one L4: speed against
+plain decoding on four prompt sets, the two training ablations, and two drift streams with a frozen head, a
+learning head and one with replay. The results are in `docs/results/8b/` and in the write-up; what was checked
+before the runs is in [preflight.md](preflight.md), and each step, with its hours and cost, is logged in
+[results/8b/RUNLOG.md](results/8b/RUNLOG.md). Not run: speed against batch size, a head without the fusion of
+three layers, and the online-distilled draft-model baseline.
 
 ## The idea in one paragraph
 

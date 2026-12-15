@@ -825,20 +825,30 @@ def fig_online():
 
 
 # ================================================================ 12. the budget of a round
+RESULTS = os.path.join(HERE, "..", "..", "docs", "results")
+
+
+def head_rows(path, cell):
+    """The head's chain and tree rows of one benchmark cell, keyed by shape."""
+    return {r["name"].split(", ")[-1]: r for r in json.load(open(os.path.join(RESULTS, path)))["domains"][cell]
+            if r["name"].startswith("head")}
+
+
 def fig_budget():
-    """S = tau / R: one line per cost of a round, and where our development runs sit. Points are read from
-    docs/results/l4-0.6b.json (held-out chat, greedy) and demo/fixture.json (the Mac, one prompt)."""
-    root = os.path.join(HERE, "..", "..")
-    l4 = {r["name"].split(", ")[-1]: r for r in json.load(open(os.path.join(root, "docs/results/l4-0.6b.json")))
-          ["domains"]["chat, T=0"] if r["name"].startswith("head")}
-    mac = json.load(open(os.path.join(root, "demo/fixture.json")))["messages"][1]
-    points = [("L4, chain", l4["chain"]["tau"], l4["chain"]["speedup"], NAVY, True),
-              ("L4, tree", l4["tree"]["tau"], l4["tree"]["speedup"], NAVY, False),
-              ("M5, tree", mac["runs"][1]["stats"]["tau"], mac["compare"]["speedup"], MINT, False)]
-    x = 0.0                                                         # the key: one marker per run
-    for name, _, _, col, ring in points:
-        sx.circle(x + DOT + 0.3, 3, DOT + 0.3, fill=PAPER if ring else col, stroke=col, width=LINE)
-        x += 2 * DOT + 3.5 + label(name, x + 2 * DOT + 3.5, 5.2, SM, TXT) + 8
+    """S = tau / R: one line per cost of a round, and where the measured runs sit. Points are read from
+    docs/results/8b/e1.json and docs/results/preflight/head-0.6b.json (held-out chat, greedy, one L4) and
+    from demo/fixture.json (the laptop, one prompt). A ring is a chain, a disc a tree."""
+    big, small = head_rows("8b/e1.json", "mtbench, T=0"), head_rows("preflight/head-0.6b.json", "chat, T=0")
+    mac = json.load(open(os.path.join(HERE, "..", "..", "demo", "fixture.json")))["messages"][1]
+    groups = [("8B, L4", NAVY, [(big["chain"]["tau"], big["chain"]["speedup"], True),
+                                (big["tree"]["tau"], big["tree"]["speedup"], False)]),
+              ("0.6B, L4", TEAL, [(small["chain"]["tau"], small["chain"]["speedup"], True),
+                                  (small["tree"]["tau"], small["tree"]["speedup"], False)]),
+              ("0.6B, M5", MINT, [(mac["runs"][1]["stats"]["tau"], mac["compare"]["speedup"], False)])]
+    x = 0.0                                                         # the key: one marker per machine
+    for name, col, _ in groups:
+        sx.circle(x + DOT + 0.3, 3, DOT + 0.3, fill=col, stroke=col, width=LINE)
+        x += 2 * DOT + 3.5 + label(name, x + 2 * DOT + 3.5, 5.2, SM, TXT) + 7
     ax = Axes(20, 70, (1, 5), (0, 3.2), [1, 2, 3, 4, 5], [1, 2, 3],
               xlabel=r"\textrm{tokens per pass } $\tau$", ylabel=r"\textrm{speedup } $S$", right=16)
     ax.hline(1)
@@ -850,87 +860,98 @@ def fig_budget():
             math_(rf"R = {R_:g}", ax.X(t_end), ax.y - 3, SM, ink, anchor="center")
         else:
             math_(rf"{R_:g}", ax.X(5) + 4, mid(ax.Y(5 / R_)), SM, ink)
-    for name, tau, sp, col, ring in points:
-        sx.circle(ax.X(tau), ax.Y(sp), DOT + 0.3, fill=PAPER if ring else col, stroke=col, width=LINE)
+    for _, col, pts in groups:
+        for tau, sp, ring in pts:
+            sx.circle(ax.X(tau), ax.Y(sp), DOT + 0.3, fill=PAPER if ring else col, stroke=col, width=LINE)
     return ax.bottom
 
 
-RESULTS = os.path.join(HERE, "..", "..", "docs", "results")
-DRIFT_W = 262.0                # the drift figure is wider: 680 requests need the room
+# ================================================================ 13. the measurements
+DRIFT_W = 262.0                # the drift figures are wider: 600 requests need the room
 FROZEN = "#9A9A9A"             # the head that does not learn
+POLICIES = [("frozen", r"\textrm{frozen}", FROZEN), ("recent", r"\textrm{learning}", TEAL),
+            ("replay", r"\textrm{learning, with replay}", NAVY)]
 
 
 def fig_e1():
-    """Speedup over plain decoding with its 95% interval, chain and tree, per prompt set and temperature.
-    Read from docs/results/preflight/head-0.6b.json (Qwen3-0.6B target on an L4, 20 prompts per cell)."""
-    cells = json.load(open(os.path.join(RESULTS, "preflight", "head-0.6b.json")))["domains"]
-    groups = [("chat, T=0", r"\textrm{chat}", "$0$"), ("chat, T=1", r"\textrm{chat}", "$1$"),
-              ("code, T=0", r"\textrm{code}", "$0$"), ("code, T=1", r"\textrm{code}", "$1$")]
-    x = 0.0                                                         # the key: one marker per shape
-    for name, ring in (("chain", True), ("tree", False)):
-        sx.circle(x + DOT + 0.3, 3, DOT + 0.3, fill=PAPER if ring else NAVY, stroke=NAVY, width=LINE)
-        x += 2 * DOT + 3.5 + label(name, x + 2 * DOT + 3.5, 5.2, SM, TXT) + 8
-    ax = Axes(14, 70, (0.4, 4.6), (0.8, 1.6), [(i + 1, "") for i in range(4)], [1, 1.2, 1.4, 1.6],
+    """Speedup over plain decoding with its 95% interval, per prompt set: chain and tree, greedy and sampled.
+    Read from docs/results/8b/e1.json (Qwen3-8B target on an L4, 40 prompts per cell)."""
+    sets = [("mtbench", "chat"), ("code", "code"), ("math", "math"), ("medical", "medical")]
+    x = 0.0                                                         # the key: shape by marker, temperature by colour
+    for name, ring, col in (("chain", True, NAVY), ("tree", False, NAVY)):
+        sx.circle(x + DOT + 0.3, 3, DOT + 0.3, fill=PAPER if ring else col, stroke=col, width=LINE)
+        x += 2 * DOT + 3.5 + label(name, x + 2 * DOT + 3.5, 5.2, SM, TXT) + 7
+    for name, col in (("$T = 0$", NAVY), ("$T = 1$", TEAL)):
+        sx.line(x, 3, x + 6, 3, stroke=col, width=BOLD, cap="round")
+        x += 6 + 3 + sx.tex(name, x + 9, 5.2, SM, TXT) + 7
+    ax = Axes(14, 70, (0.4, 4.6), (0.9, 1.6), [(i + 1, "") for i in range(4)], [1, 1.2, 1.4, 1.6],
               ylabel=r"\textrm{speedup } $S$")
     ax.hline(1)
-    for i, (key, name, temp) in enumerate(groups):
-        rows = {r["name"].split(", ")[-1]: r for r in cells[key] if "speedup" in r}
-        for shape, dx, ring in (("chain", -0.16, True), ("tree", 0.16, False)):
-            r = rows[shape]
-            cx = ax.X(i + 1 + dx)
-            sx.line(cx, ax.Y(r["ci95"][0]), cx, ax.Y(r["ci95"][1]), stroke=NAVY, width=LINE, cap="round")
-            sx.circle(cx, ax.Y(r["speedup"]), DOT + 0.3, fill=PAPER if ring else NAVY, stroke=NAVY, width=LINE)
-        base = ax.y + ax.h + TICK + 1.5
-        sx.tex(name, ax.X(i + 1), base + 0.68 * SM, SM, TXT, anchor="center")
-        sx.tex(r"$T = $ " + temp, ax.X(i + 1), base + 0.68 * SM + SM + 1.5, SM, TXT, anchor="center")
-    return ax.y + ax.h + TICK + 1.5 + 2 * SM + 5.0
+    for i, (key, name) in enumerate(sets):
+        for temp, col, side in ((0, NAVY, -1), (1, TEAL, 1)):
+            rows = head_rows("8b/e1.json", f"{key}, T={temp}")
+            for shape, dx, ring in (("chain", 0.09, True), ("tree", 0.27, False)):
+                r = rows[shape]
+                cx = ax.X(i + 1 + side * dx)
+                sx.line(cx, ax.Y(r["ci95"][0]), cx, ax.Y(r["ci95"][1]), stroke=col, width=LINE, cap="round")
+                sx.circle(cx, ax.Y(r["speedup"]), DOT, fill=PAPER if ring else col, stroke=col, width=LINE)
+        sx.tex(rm(name), ax.X(i + 1), ax.y + ax.h + TICK + 1.5 + 0.68 * SM, SM, TXT, anchor="center")
+    return ax.y + ax.h + TICK + 1.5 + SM + 4.0
+
+
+def pooled_tau(reqs):
+    return sum(q["tokens"] for q in reqs) / sum(q["passes"] for q in reqs)
+
+
+def drift_plot(path, xticks, ylim, yticks):
+    """Tokens per target pass over a stream whose traffic changes, for the three policies. Bold: a 40-request
+    window inside each phase, pooled over the seeds. Faint: blocks of ten requests, one dot per seed."""
+    runs = {}
+    for r in json.load(open(os.path.join(RESULTS, path)))["runs"]:
+        runs.setdefault(r["policy"], []).append(r["requests"])
+    first = runs["frozen"][0]
+    n = len(first)
+    bounds = [i for i in range(1, n) if first[i]["phase"] != first[i - 1]["phase"]]
+    edges = [0] + bounds + [n]
+    x = 0.0
+    for _, name, col in POLICIES:
+        sx.line(x, 3, x + 8, 3, stroke=col, width=BOLD, cap="round")
+        x += 8 + 3 + sx.tex(name, x + 11, 5.2, SM, TXT) + 9
+    ax = Axes(22, 78, (0, n), ylim, xticks, yticks, xlabel=r"\textrm{request}",
+              ylabel=r"\textrm{tokens per pass } $\tau$", width=DRIFT_W, right=8.0)
+    for b_ in bounds:
+        ax.vline(b_)
+    for lo, hi in zip(edges, edges[1:]):                            # each phase carries its name
+        name = "German" if first[lo]["domain"] == "german" else first[lo]["domain"]
+        sx.tex(rm(name), ax.X((lo + hi) / 2), ax.y - 3.0, SM, REF, anchor="center")
+    block, window = 10, 40
+    for key, _, col in POLICIES:
+        for reqs in runs[key]:
+            pts = [(i + block / 2, pooled_tau(reqs[i:i + block])) for i in range(0, n, block)]
+            sx.dots([(ax.X(a), ax.Y(min(max(b_, ylim[0]), ylim[1]))) for a, b_ in pts], 0.5, fade(col, 0.6))
+    for key, _, col in POLICIES:
+        for lo, hi in zip(edges, edges[1:]):
+            pts = [(i + 0.5, pooled_tau([q for reqs in runs[key] for q in reqs[max(lo, i - window + 1):i + 1]]))
+                   for i in range(lo + 7, hi)]
+            ax.curve(pts, col)
+    return ax.bottom
 
 
 def fig_drift():
-    """Tokens per target pass over a stream that turns German for 600 requests, for a head that does not
-    learn, one that learns from recent traffic, and one that also replays its training data. Read from
-    docs/results/dev/e4-german-long.json (Qwen3-0.6B target on an L4, one seed)."""
-    runs = {r["policy"]: r["requests"] for r in
-            json.load(open(os.path.join(RESULTS, "dev", "e4-german-long.json")))["runs"]}
-    series = [("frozen", r"\textrm{frozen}", FROZEN), ("recent", r"\textrm{learning}", TEAL),
-              ("replay", r"\textrm{learning, with replay}", NAVY)]
-    n = len(runs["frozen"])
-    bounds = [i for i in range(1, n) if runs["frozen"][i]["phase"] != runs["frozen"][i - 1]["phase"]]
-    x = 0.0
-    for _, name, col in series:
-        sx.line(x, 3, x + 8, 3, stroke=col, width=BOLD, cap="round")
-        x += 8 + 3 + sx.tex(name, x + 11, 5.2, SM, TXT) + 9
-    ax = Axes(14, 78, (0, n), (1.0, 2.6), [0, 200, 400, 600], [1.0, 1.5, 2.0, 2.5],
-              xlabel=r"\textrm{request}", ylabel=r"\textrm{tokens per pass } $\tau$", width=DRIFT_W)
-    for b_ in bounds:
-        ax.vline(b_)
-    names = [runs["frozen"][i]["domain"] for i in [0] + bounds]
-    edges = [0] + bounds + [n]
-    for name, lo, hi in zip(names, edges, edges[1:]):
-        if hi - lo > 100:                                           # only the long phase has room for its name
-            sx.tex(r"\textrm{" + name.capitalize() + "}", ax.X(300), mid(ax.Y(2.25)), SM, REF, anchor="center")   # between two grid lines
+    """Chat, 400 German requests, chat. docs/results/8b/e4-german.json (Qwen3-8B on an L4, two seeds)."""
+    return drift_plot("8b/e4-german.json", [0, 100, 300, 500, 600], (1.0, 3.0), [1, 1.5, 2, 2.5, 3])
 
-    def tau(reqs):
-        return sum(q["tokens"] for q in reqs) / sum(q["passes"] for q in reqs)
 
-    block, window = 10, 40
-    for key, _, col in series:                                      # faint: blocks of 10 requests
-        reqs = runs[key]
-        pts = [(i + block / 2, tau(reqs[i:i + block])) for i in range(0, n, block)]
-        sx.dots([(ax.X(a), ax.Y(min(max(b_, 1.0), 2.6))) for a, b_ in pts], 0.55, fade(col, 0.55))
-    for key, _, col in series:                                      # bold: a 40-request window inside each phase
-        reqs = runs[key]
-        for lo, hi in zip(edges, edges[1:]):
-            pts = [(i + 0.5, tau(reqs[max(lo, i - window + 1):i + 1])) for i in range(lo + 7, hi)]
-            ax.curve(pts, col)
-    return ax.bottom
+def fig_drift2():
+    """Chat, code, medical, chat. docs/results/8b/e4-planned.json (Qwen3-8B on an L4, one seed)."""
+    return drift_plot("8b/e4-planned.json", [0, 150, 300, 450, 600], (2.0, 3.5), [2, 2.5, 3, 3.5])
 
 
 FIGURES = {"system": fig_system, "roofline": fig_roofline, "timeline": fig_timeline, "accept": fig_accept,
            "chain": fig_chain, "speedup": fig_speedup, "treemask": fig_treemask, "rules": fig_rules,
            "arch": fig_arch, "grads": fig_grads, "online": fig_online, "budget": fig_budget,
-           "e1": fig_e1, "drift": fig_drift}
+           "e1": fig_e1, "drift": fig_drift, "drift2": fig_drift2}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
-        write(name, FIGURES[name], FW if name in ("system", "arch") else DRIFT_W if name == "drift" else W)
+        write(name, FIGURES[name], FW if name in ("system", "arch") else DRIFT_W if name.startswith("drift") else W)

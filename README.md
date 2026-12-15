@@ -44,39 +44,69 @@ Training the helper on live traffic isn't new
 model). What I couldn't find measured, for the kind of head people use today: how fast it catches
 up, what it forgets while it does, and what the learning costs on the GPU that is busy serving.
 
-## ▶ What I found so far
+## ▶ What I found
 
-All of this is the small setup: Qwen3-0.6B as the big model, a head trained on 20,000 chat answers,
-one L4. The Qwen3-8B runs are still training.
+The big model is Qwen3-8B, the helper has 277M parameters of its own and was trained on 20,000 chat
+answers the big model wrote. Everything ran on one L4, a small 22 GB card.
 
-**The helper pays off, a second model doesn't.** Speed against plain decoding, held-out prompts:
+**The helper pays off.** Speed against plain decoding (15 tokens a second), 40 held-out prompts each:
 
-| | chat | code |
-|---|---|---|
-| head, one guess per position | 1.11× | 1.11× |
-| head, a tree of guesses | 1.43× | 1.41× |
-| head, a tree, sampling at temperature 1 | 1.17× | 1.34× |
+| | chat | code | math | medical |
+|---|---|---|---|---|
+| head, one guess per position | 1.05× | 1.20× | 1.23× | 1.05× |
+| head, a tree of guesses | 1.27× | 1.46× | 1.52× | 1.22× |
+| head, a tree, sampling at temperature 1 | 1.25× | 1.42× | 1.50× | 1.16× |
+| a separate small model, a tree | 0.96× | 1.24× | 1.27× | 1.07× |
 
-The tree keeps 2.3 tokens per pass of the big model. A separate draft model of the same size
-guessed far better (4.7 tokens per pass) and was still slower than doing nothing (0.74×), because
-every one of its guesses costs a full pass. The helper has to be cheap before it has to be good.
+The tree keeps 2.3 to 2.8 tokens per pass of the big model, and the text is the big model's own.
+The separate model (Qwen3-0.6B) keeps almost twice as many and still loses in every column, because
+a round of its guesses costs 4.4 passes and a round of the head's costs 1.9. The helper has to be
+cheap before it has to be good. It's also well short of 2×: for that the head would have to keep
+3.7 tokens per pass, and its guesses get worse the further ahead it looks.
 
-**Send it German and half of that is gone. Learning brings some back.** Tokens per pass over a
-stream that is chat, then 600 German requests, then chat again:
+**How you train it decides everything.** A head that only ever saw the big model's real state,
+and never practised on its own guesses, comes out at 0.93×. Slower than not guessing at all. Same
+data, same size, same number of updates. And the loss I expected to help, training directly on
+the quantity acceptance is made of, changed nothing.
 
-| | German | chat afterwards |
-|---|---|---|
-| frozen head | 1.30 | 2.27 |
-| learns from recent traffic | 1.52 | 2.07 |
-| learns, and replays old data | 1.51 | 2.17 |
+**Send it German and half of what it kept is gone. Learning brings some back.** Tokens per pass
+over a stream that is chat, then 400 German requests, then chat again, two seeds:
 
-It takes 200 to 300 requests to get there. Learning from recent traffic alone forgets chat;
-mixing a third of the old training data back in keeps most of it and costs almost nothing on
-German. The updates take about a tenth of the decoding time. One seed so far.
+| | chat | German | chat afterwards |
+|---|---|---|---|
+| frozen head | 2.60, 2.63 | 1.30, 1.31 | 2.57, 2.57 |
+| learns from recent traffic | 2.47, 2.48 | 1.60, 1.59 | 2.32, 2.35 |
+| learns, and replays old data | 2.47, 2.49 | 1.58, 1.58 | 2.42, 2.44 |
 
 <p align="center">
-  <img src="docs/figures/drift.png" width="760" alt="Tokens per pass over 680 requests for a frozen head, a learning head and a learning head with replay">
+  <img src="docs/figures/drift.png" width="760" alt="Tokens per pass over 600 requests for a frozen head, a learning head and a learning head with replay: all three drop when the traffic turns German, and the two learning heads climb back part of the way">
 </p>
+
+Learning wins back a bit under a quarter of the loss, and it's still climbing after 400 requests.
+It isn't free: the learning head is a little worse on chat it already knew, and it forgets some
+more while it's away. Replaying a third of the old training data gets part of that back.
+
+**On traffic that's merely narrower, it doesn't recover. It overtakes.** Chat, then code, then
+medical questions, then chat (one seed):
+
+| | chat | code | medical | chat |
+|---|---|---|---|---|
+| frozen head | 2.60 | 2.75 | 2.32 | 2.58 |
+| learns from recent traffic | 2.47 | 3.03 | 2.57 | 2.38 |
+| learns, and replays old data | 2.49 | 3.04 | 2.59 | 2.44 |
+
+<p align="center">
+  <img src="docs/figures/drift2.png" width="760" alt="Tokens per pass over chat, code, medical and chat: on code and medical the learning heads rise well above the frozen head">
+</p>
+
+A head trained on chat leaves guesses on the table for code and medicine, and the checks hand them
+back within a few dozen requests.
+
+**What the learning costs.** An update fits next to the 8B model, just: 20.7 of 22 GB. But the
+updates take about a fifth of the decoding time, more than the better guesses save. On one card,
+with the updates in between requests, the stream with learning takes 9 to 11% longer overall, and 29% on the second stream, whose requests are shorter. It
+buys tokens per pass and loses wall time. It would pay with the updates off to the side or less
+often, and I haven't measured that.
 
 **Where the engine stands.** Tokens per second for one request, plain decoding, same L4:
 
@@ -87,10 +117,20 @@ German. The updates take about a tenth of the decoding time. One seed so far.
 | Qwen3-8B | 15.3 | 15.1 | 16.7 |
 
 On small models vLLM runs circles around a Python loop. At 8B everyone is waiting for the same
-15 GB of weights to come out of memory, and that is the size this is built for.
+15 GB of weights to come out of memory, and that is the size this is built for. I ran everything
+on a small pair first (Qwen3-0.6B): the same picture, 1.4× with a tree, and German needed 200 to
+300 requests to come back there.
 
-Every number is in [`docs/results/`](docs/results), and the bookkeeping behind "when does guessing
-pay" is in [the write-up](paper/slipstream.pdf).
+```text
+ DONE      the engine, the head, online learning, the chat window with its trace
+ DONE      Qwen3-8B on one L4: speed, the two training ablations, two drift streams
+ NOT RUN   speed against batch size (the engine serves one request at a time)
+ NOT RUN   a head without the three-layer fusion; a separate draft model that learns online
+```
+
+Every number is in [`docs/results/`](docs/results), the log of the runs is
+[`docs/results/8b/RUNLOG.md`](docs/results/8b/RUNLOG.md), and the bookkeeping behind "when does
+guessing pay" is in [the write-up](paper/slipstream.pdf).
 
 ## ▶ How I know the output is right
 

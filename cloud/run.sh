@@ -80,6 +80,7 @@ echo "== uploading code"
     if [ -d $d ]; then find $d -type f -not -name '*.log' -not -path 'runs/cloud-*'; fi; done; } \
   | sort -u | tr '\n' '\0' | xargs -0 tar czf /tmp/$NAME.tgz)
 gcloud compute scp /tmp/$NAME.tgz "$NAME":~/code.tgz --zone "$ZONE" --project "$PROJECT" --quiet
+rm -f /tmp/$NAME.tgz                         # with trained heads inside it is gigabytes, and one is left per VM
 ssh "mkdir -p slipstream && tar xzf code.tgz -C slipstream && curl -LsSf https://astral.sh/uv/install.sh | sh"
 echo "== running: $CMD"
 # nohup + log file: a dropped SSH connection doesn't kill the run; we poll the log until it finishes.
@@ -114,6 +115,7 @@ pull() {
   gcloud compute scp "$NAME":~/runs.tgz /tmp/$NAME-runs.tgz --zone "$ZONE" --project "$PROJECT" --quiet || return 0
   mkdir -p "$ROOT/runs/cloud-logs"
   tar xzf /tmp/$NAME-runs.tgz -C "$ROOT" || return 0          # a failed pull is retried at the next one
+  rm -f /tmp/$NAME-runs.tgz
   mv "$ROOT/run.log" "$ROOT/runs/cloud-logs/$NAME.log" || true
 }
 
