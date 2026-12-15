@@ -1,4 +1,4 @@
-"""The README poster: three recorded rounds of tree drafting, drawn as one stream, with each formula where it acts.
+"""The README poster: five recorded rounds of tree drafting on one grid, each formula tied to the token it acts on.
 
     SPLINX_CLI=<splinx>/target/release/splinx-cli PYTHONPATH=<splinx>/clients/python \\
     <splinx>/clients/python/.venv/bin/python docs/figures/poster.py [still | loop | preview] [--at 0.5]
@@ -44,8 +44,8 @@ sxtex.set_preamble(r"""\documentclass[border=0pt]{standalone}
 \begin{document}
 """)
 
-SHOWN = (0, 1, 2)                             # a round whose first guess is wrong, then two long runs
-GROW, SWEEP, STEP, SETTLE = 1.7, 1.3, 1.0, 0.9      # seconds: the tree grows, one pass, each verdict, moving on
+SHOWN = (5, 6, 7, 8, 9)                       # first guess wrong, three long runs, then a guess wrong midway
+GROW, SWEEP, STEP, SETTLE = 1.5, 1.1, 1.3, 0.8      # seconds: the tree grows, one pass, each verdict, moving on
 HOLD = 2.0                                    # seconds the finished poster stands before the loop closes
 COL, ROW = 92.0, 30.0                         # the grid every token sits on: one column per depth
 CW, CH = 48.0, 18.0                           # a token
@@ -93,9 +93,10 @@ def load():
             for j, i in enumerate(level):
                 order[i] = j
                 pos[i] = (x0 + d, y0 + (len(level) - 1) / 2 - j)
-        last = pos[path[-1]]
-        own = (last[0] + 1, last[1])                                   # the target's token continues the path
         children = {i: [c for c, n in enumerate(nodes) if n["parent"] == i] for i in range(len(nodes))}
+        last, wrong = pos[path[-1]], children[path[-1]]
+        # The target's token continues the path; where a guess was wrong, it takes the likeliest guess's place.
+        own = pos[max(wrong, key=lambda c: nodes[c]["q"])] if wrong else (last[0] + 1, last[1])
         pruned = {}
         for i, n in enumerate(nodes):                                  # likely tokens the width budget left out
             if children[i]:
@@ -103,7 +104,8 @@ def load():
                 ranked = sorted((t for t in n["next"] if t["q"] is not None), key=lambda t: -t["q"])[:3]
                 pruned[i] = [t for t in ranked if t["text"] not in have]
         cut = {i for i, n in enumerate(nodes) if i and i not in path and n["parent"] != path[-1]}
-        rounds.append(dict(nodes=nodes, path=path, bonus=r["bonus"], pos=pos, own=own, children=children,
+        rounds.append(dict(nodes=nodes, path=path, bonus=r["bonus"], context=r["context"], pos=pos, own=own,
+                           children=children,
                            pruned=pruned, cut=cut, kept=len(path) - 1, missed=bool(children[path[-1]])))
         x0, y0 = own
     start, t = [], 0.0
@@ -275,6 +277,18 @@ def poster():
                     px, py = at(pos[i])
                     tex(rf"$\alpha = {nodes[i]['alpha']:.2f}$", px + CW, py + CH / 2 + 6.6, 4.8,
                         fade(KEPT_GLOW, 0.9 * old * breath), anchor="right")
+            if k == now:                                               # the text so far, and what this round adds
+                size, a = 6.0, breath * smooth(u / 0.4) * (1.0 if last else 1.0 - leave)
+                said = "\u2026" + r["context"].replace("\n", "\u21b5")[-44:]
+                x = 31 + 0.6 * size * len(said)
+                text(said, 31, 72, size, fade(SOFT, 0.85 * a), font="JetBrains Mono")
+                for j, i in enumerate(path[1:], 1):
+                    if step >= j - 0.35:
+                        text(nodes[i]["text"].replace("\n", "\u21b5"), x, 72, size, fade(KEPT, a),
+                             font="JetBrains Mono")
+                        x += 0.6 * size * len(nodes[i]["text"])
+                if step >= r["kept"] + 0.7:
+                    text(r["bonus"].replace("\n", "\u21b5"), x, 72, size, fade(TARGET, a), font="JetBrains Mono")
             if k == now:                                               # how deep each level of guesses is
                 for d in range(1, 4):
                     g = smooth((u - (d - 1) * GROW / 3.4) / (GROW / 3.4)) * stay * breath
@@ -283,7 +297,7 @@ def poster():
             if k == now and GROW - 0.1 < u < GROW + SWEEP + 0.2:       # say what fills the cyan bars, once a round
                 a = smooth((u - GROW + 0.1) / 0.25) * smooth((GROW + SWEEP + 0.2 - u) / 0.3) * breath
                 tex(r"\textit{one pass of the target gives $p$ for every token at once}",
-                    at((pos[0][0] + 2, 0))[0] + CW / 2, 122, 6.4, fade(TARGET, a), anchor="center")
+                    at((pos[0][0] + 2, 0))[0] + CW / 2, 130, 6.4, fade(TARGET, a), anchor="center")
             # Which formula is acting, and on what.
             if k == now and 0 <= step < r["kept"] + 1:
                 j, f = int(step), step - int(step)
@@ -295,8 +309,10 @@ def poster():
                     nxt = nodes[path[j + 1]]
                     active["keep"] = (min(1.0, nxt["p"] / nxt["q"]), at(pos[path[j + 1]]),
                                       smooth((f - 0.35) / 0.2) * smooth((1 - f) / 0.12), nxt)
-            if k == now and r["kept"] + 0.7 < step < r["kept"] + 1.9:   # the target's token: lit until the round ends
-                g = smooth((step - r["kept"] - 0.7) / 0.2) * smooth((r["kept"] + 1.9 - step) / 0.3)
+            # The target's token: lit until the round ends, and left standing in the last one.
+            if k == now and r["kept"] + 0.7 < step and (last or step < r["kept"] + 1.9):
+                g = smooth((step - r["kept"] - 0.7) / 0.2)
+                g *= 1.0 if last else smooth((r["kept"] + 1.9 - step) / 0.3)
                 active["own"] = (r["missed"], at(r["own"]), g, r["bonus"])
 
         # The formulas: the general form in the column, and the same with this token's numbers tied to the token.
@@ -324,7 +340,7 @@ def poster():
             a, (nx, ny), n = al[2] * breath, al[1], al[3]
             top = [tk for tk in n["next"] if tk["q"] is not None][:4]
             w, h = 16 + 17 * len(top) + 52, 38
-            x, y = card(nx + CW + 6, 72, w, h, KEPT_GLOW, a, (nx + CW, ny - 5))
+            x, y = card(nx + CW + 6, 82, w, h, KEPT_GLOW, a, (nx + CW, ny - 5))
             for j, tk in enumerate(top):
                 bx, by = x + 8 + 17 * j, y + h - 11
                 sx.rect(bx, by - 18 * tk["q"], 5, max(18 * tk["q"], 0.3), fill=DRAFT, stroke=None, opacity=100 * a)
@@ -359,7 +375,7 @@ def poster():
         sx.rect(x, y - 4.6, 14, 1.6, fill=DRAFT, stroke=None)
         sx.rect(x, y - 1.8, 10, 1.6, fill=TARGET, stroke=None)
         sx.line(x + 10, y - 5.4, x + 10, y + 0.6, stroke=KEPT, width=0.7)
-        x = x + 19 + tex(r"in a token: $q$ (draft) and $p$ (target); the tick is $\min(p,q)$", x + 19, y, 5.6, SOFT) + 16
+        x += 19 + tex(r"in a token: $q$ (draft) and $p$ (target); the tick is $\min(p,q)$", x + 19, y, 5.6, SOFT) + 16
         sx.line(x, y - 2, x + 12, y - 2, stroke=DRAFT, width=0.8, dash=[1.6, 1.8])
         tex(r"likely, but past the width of 4", x + 16, y, 5.6, SOFT)
 

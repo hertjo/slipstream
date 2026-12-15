@@ -1,7 +1,7 @@
 <h1 align="center">Slipstream</h1>
 
 <p align="center">
-  <img src="docs/figures/hero.webp" width="100%" alt="Three recorded rounds of tree drafting: the draft's guesses grow level by level with branch width set by their probability, the target scores every branch in one pass, the path it agrees with lights up, and the formula for each step appears beside the node it acts on">
+  <img src="docs/figures/hero.webp" width="100%" alt="Five recorded rounds of tree drafting: the draft's guesses grow level by level with branch width set by their probability, the target scores every branch in one pass, the path it agrees with lights up, and the formula for each step appears beside the node it acts on">
 </p>
 
 A big language model writes one token at a time, and for every token the GPU reads all of its
