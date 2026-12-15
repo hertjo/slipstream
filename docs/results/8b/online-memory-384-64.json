@@ -1,0 +1,27 @@
+{
+ "target": "Qwen/Qwen3-8B",
+ "gpu": "NVIDIA L4",
+ "gpu_gb": 22.03,
+ "tie_word_embeddings": false,
+ "target_parameters": 8190735360,
+ "loaded_gb": 15.29,
+ "head_parameters": 276836608,
+ "embedding_on_cpu": true,
+ "online": {
+  "train_len": 384,
+  "steps": 5,
+  "loss": "kl",
+  "positions": 64,
+  "prompt_tokens": 560,
+  "cycles": 6,
+  "longest_request_positions": 688,
+  "decode_peak_gb": 20.32,
+  "update_peak_gb": 20.32,
+  "update_base_gb": 17.23,
+  "updates_out_of_memory": 0,
+  "update_events": 6,
+  "seconds_per_update_event": 8.11,
+  "replay_target_seconds": 1.83,
+  "decode_seconds_per_request": 12.36
+ }
+}
