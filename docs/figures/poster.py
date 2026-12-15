@@ -27,7 +27,7 @@ from splinx import tex as sxtex
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-W, H = 800, 340                               # points; exports are rendered at 1.5 to 2 times this in pixels
+W, H = 800, 340                               # points; exports are rendered at 3 to 4 times this in pixels
 
 NIGHT, DEEP, HORIZON = (5, 6, 30), (10, 14, 62), (14, 36, 98)        # the field, from its edge to its glow
 GROUND = "#0D205B"                            # what fading type fades into
@@ -383,13 +383,13 @@ def poster():
 
 
 def still(at, out):
-    """One frame as a PNG at twice the page size."""
+    """One frame as a PNG at four times the page size."""
     _, scene, standing = poster()
     at = standing if at is None else at
     with tempfile.TemporaryDirectory() as tmp:
         sx.OUT = tmp
         sx.single("slipstream-hero", W, H, lambda: scene(at))
-        subprocess.run(["pdftoppm", "-r", "144", "-png", "-singlefile", os.path.join(tmp, "slipstream-hero.pdf"),
+        subprocess.run(["pdftoppm", "-r", "288", "-png", "-singlefile", os.path.join(tmp, "slipstream-hero.pdf"),
                         out[:-4]], check=True)
     print("wrote", out)
 
@@ -407,8 +407,9 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as tmp:
             sx.OUT = tmp
             a = poster()[0]
-            a.mp4(scale=2.0, bg="#05061E", workers=6)
-            a.webp(scale=1.5, workers=6)          # 1200 px wide, to stay small enough for the README
+            a.mp4(scale=4.0, bg="#05061E", workers=6, crf=12)          # 3200 px wide
+            # 2400 px wide: over twice the width a README shows it at, so it stays sharp on dense screens.
+            a.webp(scale=3.0, bg="#05061E", workers=6, quality=92)
             for ext in ("mp4", "webp"):
                 src = os.path.join(tmp, f"slipstream-hero.{ext}")
                 subprocess.run(["cp", src, os.path.join(HERE, f"hero.{ext}")], check=True)
