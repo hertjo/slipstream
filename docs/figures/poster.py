@@ -10,7 +10,8 @@ Everything drawn is a field of docs/results/example_tree.json (written by exampl
   a branch and its width      a drafted token and the draft's probability q of it after its parent
   a dashed stub               a token among the draft's three likeliest that the width budget left out
   the bars under a token      q (draft) and p (target) of that token after its parent; the bright part is min(p, q)
-  the ring                    the target's one pass over the whole tree
+  the cyan line by a branch   the target's probability p of that token; one pass gives it for every branch at once
+  a card pinned to a node     that node's own numbers: its next-token bars and overlap, the p/q of the guess, the token
   the bright line             the path the target kept; a cyan dot is the token the target added itself
   the value in the alpha box  the overlap sum_x min(p, q) over the whole vocabulary at the node being judged
 """
@@ -146,8 +147,8 @@ def field():
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
-def box(y, h, title, formula, value, a, color, leader=None):
-    """A formula in its place in the column. Lit while it acts, with a line to what it acts on; dim after."""
+def box(y, h, title, formula, value, a, color):
+    """A formula in its place in the column: lit while a card with its numbers is pinned to a node, dim after."""
     if a <= 0.01:
         return
     sx.rect(BOX_X, y, BOX_W, h, radius=5, fill=color, stroke=None, opacity=6 * a)
@@ -156,9 +157,18 @@ def box(y, h, title, formula, value, a, color, leader=None):
     sx.tex(formula, BOX_X + 9, y + h - 10.5, 7.6, fade(INK, a))
     if value:
         sx.tex(value, BOX_X + BOX_W - 9, y + h - 10.5, 9.4, fade(color, a), anchor="right")
-    if leader is not None and a > 0.55:
-        lit(np.array([leader, (BOX_X, y + h / 2)]), color, 0.5, (a - 0.55) / 0.45 * 0.8, halo=False)
-        sx.circle(leader[0], leader[1], 2.2, fill=None, stroke=color, width=0.7, opacity=100 * (a - 0.55) / 0.45)
+
+
+def card(cx, y, w, h, color, a, pin):
+    """A small card centred near cx, tied by a short line to the node it reads from. Returns its corner."""
+    x = min(max(cx - w / 2, 18.0), BOX_X - w - 10)
+    lx = min(max(pin[0], x + 6), x + w - 6)
+    edge = y + h if pin[1] > y + h else y
+    sx.line(lx, edge, pin[0], pin[1], stroke=color, width=0.6, opacity=90 * a)
+    sx.circle(pin[0], pin[1], 1.3, fill=color, stroke=None, opacity=100 * a)
+    sx.rect(x, y, w, h, radius=4, fill="#0A0F40", stroke=None, opacity=92 * a)
+    sx.rect(x, y, w, h, radius=4, fill=None, stroke=color, width=0.7, opacity=90 * a)
+    return x, y
 
 
 def poster():
@@ -194,7 +204,7 @@ def poster():
             old = 0.6 if k < now else 1.0                              # earlier rounds stay, quieter
             last = k == len(rounds) - 1
             stay = 1.0 if last else 1.0 - smooth((u - GROW - SWEEP - r["walk"]) / (SETTLE * 0.7))
-            swept = (u - GROW) / SWEEP * 3.2                           # how deep the target's pass has reached
+            scored = smooth((u - GROW) / (SWEEP * 0.75))               # the target's pass: every branch at once
             step = (u - GROW - SWEEP) / STEP                           # which verdict the walk is at
             for i, n in enumerate(nodes):
                 if i == 0:
@@ -217,12 +227,17 @@ def poster():
                             opacity=(46 if wrong else 26) * old * breath * stay, fill=None)
                 else:
                     lit(c, DRAFT, width, (0.55 + 0.45 * n["q"]) * old * breath)
-                # The token, and under it what the draft and the target each gave it.
                 a = grown * old * breath * (1.0 if on else 0.42 * stay if gone else 0.9)
+                if scored > 0 and not on and not gone:                              # what the target gives this token, beside it
+                    wp = (0.3 + 2.4 * n["p"]) * kk
+                    twin = curve(cam, pos[par], pos[i], scored) + np.array([0.0, width / 2 + wp / 2 + 0.9])
+                    sx.poly(twin, stroke=TARGET, width=wp, fill=None, cap="round",
+                            opacity=72 * old * breath)
+                # The token, and under it what the draft and the target each gave it.
                 sx.text(show(n["text"]), px + 3.5 * kk, py - 3.2 * kk, 5.7 * kk, fade(KEPT if on else INK, a),
                         font="JetBrains Mono")
-                if swept >= d - 0.4:
-                    b = smooth((swept - d + 0.4) / 0.5) * a
+                if scored > 0:
+                    b = scored * a
                     x0, y0, full = px + 3.5 * kk, py + 2.6 * kk, 17.0 * kk
                     sx.rect(x0, y0, max(full * n["q"], 0.3), 1.5 * kk, fill=fade(DRAFT, b), stroke=None)
                     sx.rect(x0, y0 + 2.1 * kk, max(full * n["p"], 0.3), 1.5 * kk, fill=fade(TARGET, b), stroke=None)
@@ -240,6 +255,11 @@ def poster():
                     c = curve(cam, pos[i], tip, smooth(v / 0.5))
                     sx.poly(c, stroke=DRAFT, width=0.45 + 3.3 * tk["q"], dash=[1.6, 1.8], fill=None,
                             opacity=60 * smooth((1.25 - v) / 0.4) * breath)
+            for j, i in enumerate(path):                               # the overlap met at each node of the walk
+                if nodes[i]["alpha"] is not None and step >= j + 0.9:
+                    px, py, kk = cam(pos[i])
+                    sx.tex(rf"$\alpha\,{nodes[i]['alpha']:.2f}$", px - (11 if j == 0 else 3) * kk, py + 8.5 * kk, 4.8 * kk,
+                           fade(KEPT_GLOW, 0.85 * old * breath), anchor="right")
             # The root, and the target's own token once the walk has stopped.
             px, py, kk = cam(pos[0])
             sx.circle(px, py, 2.0 * kk, fill=fade(KEPT, old * breath), stroke=None)
@@ -263,33 +283,26 @@ def poster():
                 for d in range(1, 4):
                     g = smooth((u - (d - 1) * GROW / 3.4) / (GROW / 3.4)) * stay * breath
                     dx_ = cam((pos[0][0] + d, pos[0][1], 0.0))[0]
-                    sx.tex(rf"\textit{{depth}} ${d}$", dx_, H - 44, 5.4, fade(SOFT, 0.7 * g), anchor="center")
-            # The one pass: a ring through every branch at once.
-            if k == now and GROW - 0.1 < u < GROW + SWEEP + 0.15:
-                s = min(max((u - GROW) / SWEEP, 0.0), 1.0)
-                at = (pos[0][0] + 3.1 * s, pos[0][1], 0.0)
-                ring = np.array([cam((at[0], at[1] + 2.6 * math.cos(w), 2.6 * math.sin(w)))[:2]
-                                 for w in np.linspace(0, 2 * math.pi, 49)])
-                a = smooth((u - GROW + 0.1) / 0.2) * smooth((GROW + SWEEP + 0.15 - u) / 0.25) * breath
-                sx.poly(ring, closed=True, fill=TARGET, stroke=None, opacity=4 * a)
-                lit(ring, TARGET, 0.9, a)
-                top = ring[np.argmin(ring[:, 1])]
-                sx.tex(r"\textit{one pass of the target scores every branch}", top[0], top[1] - 5, 6.2,
-                       fade(TARGET, a), anchor="center")
+                    sx.tex(rf"\textit{{depth}} ${d}$", dx_, H - 37, 5.2, fade(SOFT, 0.7 * g), anchor="center")
+            if k == now and GROW - 0.1 < u < GROW + SWEEP + 0.2:       # say what the cyan lines are, once per round
+                a = smooth((u - GROW + 0.1) / 0.25) * smooth((GROW + SWEEP + 0.2 - u) / 0.3) * breath
+                sx.tex(r"\textit{one pass of the target gives $p$ for every branch at once}",
+                       cam((pos[0][0] + 1.6, pos[0][1], 0.0))[0], 104, 6.4, fade(TARGET, a), anchor="center")
             # Which formula is acting, and on what.
             if k == now and 0 <= step < r["kept"] + 1:
                 j, f = int(step), step - int(step)
                 node = path[j]
                 here = cam(pos[node])[:2]
                 if nodes[node]["alpha"] is not None:                   # a leaf has no guesses to compare
-                    active["alpha"] = (nodes[node]["alpha"], here, smooth(f / 0.2))
+                    active["alpha"] = (nodes[node]["alpha"], here, smooth(f / 0.2) * smooth((1 - f) / 0.12),
+                                       nodes[node])
                 if j < r["kept"] and f > 0.35:
                     nxt = nodes[path[j + 1]]
-                    mid = cam(tuple((a + b) / 2 for a, b in zip(pos[node], pos[path[j + 1]])))[:2]
-                    active["keep"] = (min(1.0, nxt["p"] / nxt["q"]), mid, smooth((f - 0.35) / 0.2))
+                    active["keep"] = (min(1.0, nxt["p"] / nxt["q"]), cam(pos[path[j + 1]])[:2],
+                                      smooth((f - 0.35) / 0.2) * smooth((1 - f) / 0.12), nxt)
             if k == now and r["kept"] + 0.35 < step < r["kept"] + 1.9:   # the target's token: lit until the round ends
                 g = smooth((step - r["kept"] - 0.35) / 0.2) * smooth((r["kept"] + 1.9 - step) / 0.3)
-                active["own"] = (r["missed"], cam(r["own"])[:2], g)
+                active["own"] = (r["missed"], cam(r["own"])[:2], g, r["bonus"])
 
         # The formulas, each where it acts while it acts, and resting in the column after.
         seen = t - (start[0] + GROW + SWEEP)                           # they appear with the first verdict
@@ -299,18 +312,45 @@ def poster():
         box(74, 44, "overlap of draft and target at this node",
             r"$\alpha=\sum_x \min\{p(x),q(x)\}=1-\mathrm{TV}(p,q)$",
             rf"${al[0]:.2f}$" if al else "", max(rest_a, (al[2] if al else 0) * breath),
-            KEPT_GLOW, al[1] if al else None)
+            KEPT_GLOW)
         kp = active["keep"]
         box(126, 44, "a guess the target agrees with is kept",
             r"$x\sim q:\ \text{keep w.p.}\ \min\!\big(1,\tfrac{p(x)}{q(x)}\big)$",
-            rf"${kp[0]:.2f}$" if kp else "", max(rest_a, (kp[2] if kp else 0) * breath), DRAFT,
-            kp[1] if kp else None)
+            rf"${kp[0]:.2f}$" if kp else "", max(rest_a, (kp[2] if kp else 0) * breath), DRAFT)
         ow = active["own"]
         missed = ow[0] if ow else True
         box(178, 44,
             "otherwise the target writes the token itself" if missed else "no guess left: the target adds a token",
             r"$y\sim (p-q)_+\,/\,\lVert (p-q)_+\rVert_1$" if missed else r"$y\sim p(\,\cdot\mid h)$",
-            "", max(rest_a, (ow[2] if ow else 0) * breath), TARGET, ow[1] if ow else None)
+            "", max(rest_a, (ow[2] if ow else 0) * breath), TARGET)
+        # The same formulas with this node's numbers in them, pinned to the node.
+        if al and al[2] * breath > 0.01:
+            a, (nx, ny), n = al[2] * breath, al[1], al[3]
+            top = [tk for tk in n["next"] if tk["q"] is not None][:4]
+            w, h = 14 + 17 * len(top) + 50, 38
+            x, y = card(nx, 78, w, h, KEPT_GLOW, a, (nx, ny - 5))
+            for j, tk in enumerate(top):
+                bx, by = x + 8 + 17 * j, y + h - 10
+                sx.rect(bx, by - 18 * tk["q"], 5, max(18 * tk["q"], 0.3), fill=fade(DRAFT, a), stroke=None)
+                sx.rect(bx + 6, by - 18 * tk["p"], 5, max(18 * tk["p"], 0.3), fill=fade(TARGET, a), stroke=None)
+                m = min(tk["p"], tk["q"])
+                sx.rect(bx, by - 18 * m, 11, max(18 * m, 0.3), fill=fade(KEPT, a), stroke=None)
+                sx.text(show(tk["text"])[:5], bx + 5.5, by + 5.5, 3.3, fade(SOFT, a), font="JetBrains Mono",
+                        anchor="center")
+            sx.tex(rf"$\alpha={al[0]:.2f}$", x + w - 8, y + h - 12, 8.2, fade(KEPT_GLOW, a), anchor="right")
+            sx.tex(r"\textit{likeliest next tokens}", x + w - 8, y + 10, 4.3, fade(SOFT, a), anchor="right")
+        if kp and kp[2] * breath > 0.01:
+            a, (nx, ny), n = kp[2] * breath, kp[1], kp[3]
+            x, y = card(nx, 272, 118, 18, DRAFT, a, (nx, ny + 11))
+            sx.tex(rf"$\min\!\big(1,\,\tfrac{{p}}{{q}}\big)=\min\!\big(1,\,\tfrac{{\textcolor[HTML]{{5FE3FF}}{{{n['p']:.2f}}}}}"
+                   rf"{{\textcolor[HTML]{{8D86FF}}{{{n['q']:.2f}}}}}\big)={kp[0]:.2f}$\ \ \textit{{kept}}",
+                   x + 59, y + 12.2, 6.2, fade(INK, a), anchor="center")
+        if ow and ow[2] * breath > 0.01:
+            a, (nx, ny) = ow[2] * breath, ow[1]
+            x, y = card(nx, 272, 118, 18, TARGET, a, (nx, ny + 17))
+            lead = r"$y\sim\tfrac{(p-q)_+}{\lVert (p-q)_+\rVert_1}\ \Rightarrow$" if ow[0] else r"$y\sim p(\,\cdot\mid h)\ \Rightarrow$"
+            w0 = sx.tex(lead, x + 9, y + 12.2, 6.2, fade(INK, a))
+            sx.text(show(ow[3]), x + 14 + w0, y + 12.0, 6.0, fade(TARGET, a), font="JetBrains Mono")
         box(230, 58, "tokens per pass: the simple model, and these rounds",
             rf"$\mathbb{{E}}[\tau]=\dfrac{{1-\alpha^{{\gamma+1}}}}{{1-\alpha}}={predicted:.1f}$",
             rf"$\bar\tau={measured:.1f}$", end, KEPT)
@@ -320,11 +360,11 @@ def poster():
 
         # The poster's type, and how to read the marks.
         sx.tex(r"\textbf{Slipstream}", 30, 50, 27, fade(INK, 1))
-        sx.tex(r"\textit{guess ahead, check once, keep what the model agrees with}", 31, 66, 7.8, fade(SOFT, 1))
         y = H - 22
         sx.line(31, y - 2, 47, y - 2, stroke=DRAFT, width=3.2, cap="round")
-        sx.line(51, y - 2, 63, y - 2, stroke=DRAFT, width=0.7, cap="round")
-        x = 68 + sx.tex(r"branch width $=q$, the draft's probability of the token", 68, y, 5.6, SOFT) + 14
+        sx.line(51, y - 2.4, 63, y - 2.4, stroke=DRAFT, width=0.7, cap="round")
+        sx.line(51, y + 0.6, 63, y + 0.6, stroke=TARGET, width=0.7, cap="round")
+        x = 68 + sx.tex(r"branch width $=q$ (draft); the cyan line beside it $=p$ (target)", 68, y, 5.6, SOFT) + 14
         sx.rect(x, y - 5.2, 12, 1.6, fill=DRAFT, stroke=None)
         sx.rect(x, y - 2.6, 9, 1.6, fill=TARGET, stroke=None)
         x = x + 16 + sx.tex(r"$q$ and $p$ of the token; bright: $\min(p,q)$", x + 16, y, 5.6, SOFT) + 14
